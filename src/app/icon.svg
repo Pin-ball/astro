@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Astro</title>
+  <style>
+    path { stroke: #171717 }
+    circle { fill: #171717 }
+    @media (prefers-color-scheme: dark) {
+      path { stroke: #f4f4f6 }
+      circle { fill: #f4f4f6 }
+    }
+  </style>
+  <path d="M32 32V7M32 32 53.65 44.5M32 32V57M32 32 10.35 44.5M32 32 10.35 19.5" fill="none" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="52.5" cy="20" r="6.5"/>
+</svg>

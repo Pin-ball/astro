@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.code-workspace
+.DS_Store
+*.swp
+
+# Local scratch
+.untracked/
+*.untracked
+*.untracked.*
+
+# Claude Code runtime
+.claude/scheduled_tasks.lock
+.claude/settings.local.json
+.superpowers/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Vercel
+.vercel

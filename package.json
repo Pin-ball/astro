@@ -1,0 +1,59 @@
+{
+  "name": "astro",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": "26.x"
+  },
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write . && prisma contract format --config .config/prisma.config.ts",
+    "test": "vitest run --config .config/vitest.config.ts",
+    "check": "biome check . && next typegen && tsc --noEmit && vitest run --config .config/vitest.config.ts",
+    "db:up": "docker compose --file docker/compose.yaml --project-directory . up --detach --wait",
+    "db:down": "docker compose --file docker/compose.yaml --project-directory . down",
+    "db:emit": "prisma contract emit --config .config/prisma.config.ts",
+    "db:plan": "prisma migration plan --config .config/prisma.config.ts",
+    "db:migrate": "prisma db migrate --config .config/prisma.config.ts"
+  },
+  "postcss": {
+    "plugins": {
+      "@tailwindcss/postcss": {}
+    }
+  },
+  "dependencies": {
+    "@prisma/orm-family-sql": "~8.0.1",
+    "@prisma/orm-framework": "~8.0.1",
+    "@prisma/orm-postgres": "~8.0.1",
+    "@prisma/orm-target-postgres": "~8.0.1",
+    "@prisma/orm-toolchain": "~8.0.1",
+    "cn": "^0.5.2",
+    "next": "^16.5.3",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "shadcn": "^4.24.1",
+    "temporal-polyfill": "^1.0.9",
+    "tw-animate-css": "^1.5.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "dotenv": "^18.0.10",
+    "prisma": "~8.0.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

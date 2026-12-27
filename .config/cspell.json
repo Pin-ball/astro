@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json",
+  "version": "0.2",
+  "language": "en,fr",
+  "words": [
+    "brevo",
+    "coolify",
+    "dbaeumer",
+    "dbname",
+    "dokploy",
+    "esbenp",
+    "esbuild",
+    "esnext",
+    "geist",
+    "github",
+    "healthcheck",
+    "isready",
+    "lockfiles",
+    "playhub",
+    "postgres",
+    "postgresql",
+    "prisma",
+    "sbom",
+    "shadcn",
+    "sslmode",
+    "supabase",
+    "tailwindcss",
+    "unconfigured",
+    "vercel",
+    "wireframes"
+  ],
+  "ignorePaths": [
+    "pnpm-lock.yaml",
+    "src/db/contract.json",
+    "src/db/contract.d.ts",
+    "src/db/migrations"
+  ]
+}
