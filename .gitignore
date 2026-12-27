@@ -6,6 +6,9 @@ node_modules/
 .env.*
 !.env.example
 
+# Development certificates
+.config/certs/
+
 # Logs
 *.log
 
@@ -36,3 +39,6 @@ next-env.d.ts
 
 # Vercel
 .vercel
+
+# Neon
+.neon

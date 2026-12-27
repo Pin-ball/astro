@@ -1,0 +1,25 @@
+{
+  "Home": {
+    "database": "Database",
+    "databaseUnconfigured": "Not configured: DATABASE_URL is missing from the .env file",
+    "databaseFailed": "Connection failed ({code})",
+    "databaseReady": "Connected, PostgreSQL {version}",
+    "signOut": "Sign out"
+  },
+  "SignIn": {
+    "title": "Sign in",
+    "submit": "Continue with GitHub",
+    "unavailable": "Sign-in is unavailable. The server log gives the reason.",
+    "notOwner": "This GitHub account does not have access to Astro.",
+    "cancelled": "Sign-in cancelled on GitHub.",
+    "failed": "Sign-in failed. Try again."
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "home": "Back to home"
+  },
+  "ErrorPage": {
+    "title": "Something went wrong",
+    "reload": "Reload Astro"
+  }
+}

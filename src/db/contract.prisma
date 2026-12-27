@@ -3,3 +3,134 @@ capabilities {
   +postgres18
   +postgresDriver
 }
+
+enum ProjectState {
+  @@type("pg/text@1")
+  active = "active"
+  paused = "paused"
+  archived = "archived"
+}
+
+enum Usage {
+  @@type("pg/text@1")
+  repository = "repository"
+  hosting = "hosting"
+  database = "database"
+  auth = "auth"
+  email = "email"
+  domain = "domain"
+  storage = "storage"
+  payment = "payment"
+  errorTracking = "errorTracking"
+  analytics = "analytics"
+  other = "other"
+}
+
+enum LinkEnvironment {
+  @@type("pg/text@1")
+  all = "all"
+  production = "production"
+  preview = "preview"
+}
+
+enum EvidenceKind {
+  @@type("pg/text@1")
+  package = "package"
+  variable = "variable"
+  file = "file"
+}
+
+model Project {
+  id                  String              @id @onCreate(uuid(7))
+  name                String
+  state               ProjectState        @default(active)
+  detectedDescription String?
+  manualDescription   String?
+  detectedAddress     String?
+  manualAddress       String?
+  createdAt           temporal.CreatedAt
+  updatedAt           temporal.UpdatedAt
+  links               Link[]
+  repositories        ProjectRepository[]
+
+  @@index(expression: sql`lower(name)`, unique: true, name: "projects_name_key")
+  @@map("projects")
+}
+
+model Service {
+  id         String             @id @onCreate(uuid(7))
+  catalogKey String?            @unique
+  name       String?
+  usage      Usage?
+  createdAt  temporal.CreatedAt
+  updatedAt  temporal.UpdatedAt
+  links      Link[]
+
+  @@check(expression: sql`num_nonnulls("catalogKey", name) = 1 AND (name IS NULL) = (usage IS NULL)`, name: "service_origin")
+  @@index(expression: sql`lower(name)`, unique: true, name: "services_name_key")
+  @@map("services")
+}
+
+model Link {
+  id                  String             @id @onCreate(uuid(7))
+  projectId           String
+  serviceId           String
+  detectionKey        String?
+  detectedUsage       Usage?
+  manualUsage         Usage?
+  detectedResource    String?
+  manualResource      String?
+  detectedEnvironment LinkEnvironment?
+  manualEnvironment   LinkEnvironment?
+  rejectedAt          DateTime?
+  createdAt           temporal.CreatedAt
+  updatedAt           temporal.UpdatedAt
+  project             Project            @relation(fields: [projectId], references: [id], onDelete: Cascade, index: false)
+  service             Service            @relation(fields: [serviceId], references: [id])
+  evidence            Evidence[]
+
+  @@check(expression: sql`"detectionKey" IS NOT NULL OR "manualUsage" IS NOT NULL`, name: "manual_link_usage")
+  @@unique([projectId, detectionKey])
+  @@map("links")
+}
+
+model Repository {
+  id             String              @id @onCreate(uuid(7))
+  fullName       String
+  defaultBranch  String
+  analyzedCommit String?
+  createdAt      temporal.CreatedAt
+  updatedAt      temporal.UpdatedAt
+  projects       ProjectRepository[]
+  evidence       Evidence[]
+
+  @@index(expression: sql`lower("fullName")`, unique: true, name: "repositories_full_name_key")
+  @@map("repositories")
+}
+
+model ProjectRepository {
+  projectId    String
+  repositoryId String
+  path         String     @default("")
+  project      Project    @relation(fields: [projectId], references: [id], onDelete: Cascade, index: false)
+  repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, repositoryId, path])
+  @@map("project_repositories")
+}
+
+model Evidence {
+  id           String       @id @onCreate(uuid(7))
+  linkId       String
+  repositoryId String
+  commit       String
+  file         String
+  line         Int?
+  kind         EvidenceKind
+  signal       String
+  link         Link         @relation(fields: [linkId], references: [id], onDelete: Cascade, index: false)
+  repository   Repository   @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@unique([linkId, repositoryId, file, kind, signal])
+  @@map("evidence")
+}

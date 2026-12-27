@@ -1,7 +1,7 @@
 import { resolve } from 'node:path'
 import { defineConfig } from 'vitest/config'
 
-const LOCAL_TEST_DATABASE_URL = 'postgresql://astro:astro@127.0.0.1:5433/astro_test'
+const LOCAL_TEST_DATABASE_URL = 'postgresql://astro:astro@127.0.0.1:5432/astro_test'
 
 export default defineConfig({
   resolve: {
@@ -11,6 +11,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    globalSetup: resolve(import.meta.dirname, '../tests/db/migrateTestDatabase.ts'),
     include: ['tests/**/*.test.ts'],
     env: {
       TEST_DATABASE_URL: process.env['TEST_DATABASE_URL'] ?? LOCAL_TEST_DATABASE_URL,

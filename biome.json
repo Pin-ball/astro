@@ -75,6 +75,33 @@
   },
   "overrides": [
     {
+      "includes": ["src/**", "!src/db/**", "!src/domain/**", "!src/connectors/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@prisma/**",
+                      "prisma",
+                      "prisma/**",
+                      "pg",
+                      "@src/db/contract*",
+                      "../**/db/contract*"
+                    ],
+                    "message": "Only src/db talks to Prisma: call its functions instead."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["src/domain/**", "src/connectors/**"],
       "linter": {
         "rules": {
@@ -87,6 +114,8 @@
                     "group": [
                       "next",
                       "next/**",
+                      "next-intl",
+                      "next-intl/**",
                       "react",
                       "react/**",
                       "react-dom",
@@ -106,6 +135,12 @@
                       "@src/components",
                       "@src/components/**",
                       "../**/components/**",
+                      "@src/access",
+                      "@src/access/**",
+                      "../**/access/**",
+                      "@src/i18n",
+                      "@src/i18n/**",
+                      "../**/i18n/**",
                       "@src/config",
                       "@src/config/**",
                       "../**/config/**",

@@ -1,0 +1,131 @@
+import { resolveLink } from '@src/domain/link'
+import type { ProjectState } from '@src/domain/project'
+import { parseProjectAddress } from '@src/domain/projectAddress'
+import { projectNameRefusal } from '@src/domain/projectName'
+import { RefusalError } from '@src/domain/refusal'
+import { manualText, newManualText, resolveField } from '@src/domain/resolveField'
+import { refuseSecrets } from '@src/domain/secrets'
+import { describeService } from '@src/domain/service'
+import type { DatabaseSession, Transaction } from './client'
+import { lockProjects } from './lockTable'
+
+export type NewProject = {
+  readonly name: string
+  readonly description: string
+  readonly address: string
+}
+
+export type ProjectChanges = Partial<NewProject & { readonly state: ProjectState }>
+
+export type Project = Awaited<ReturnType<typeof readProjects>>[number]
+
+async function refuseUnavailableName(
+  transaction: Transaction,
+  name: string,
+  projectId?: string,
+): Promise<void> {
+  const projects = await transaction.orm.public.Project.select('id', 'name').all()
+  const otherNames = projects
+    .filter((project) => project.id !== projectId)
+    .map((project) => project.name)
+
+  const refusal = projectNameRefusal(name, otherNames)
+  if (refusal) throw new RefusalError(refusal)
+}
+
+export async function readProjects(database: DatabaseSession) {
+  const projects = await database.orm.public.Project.include('links', (links) =>
+    links
+      .orderBy([(link) => link.createdAt.asc(), (link) => link.id.asc()])
+      .include('service')
+      .include('evidence', (evidence) =>
+        evidence
+          .orderBy([(item) => item.file.asc(), (item) => item.line.asc(), (item) => item.id.asc()])
+          .include('repository'),
+      ),
+  )
+    .include('repositories', (repositories) => repositories.include('repository'))
+    .orderBy((project) => project.name.asc())
+    .all()
+
+  return projects.map((project) => ({
+    id: project.id,
+    name: project.name,
+    state: project.state satisfies ProjectState,
+    description: resolveField(project.detectedDescription, project.manualDescription),
+    address: resolveField(project.detectedAddress, project.manualAddress),
+    repositories: project.repositories
+      .map(({ repository, path }) => ({ fullName: repository.fullName, path }))
+      .toSorted((a, b) => a.fullName.localeCompare(b.fullName) || a.path.localeCompare(b.path)),
+    links: project.links.map((link) => ({
+      ...resolveLink(link),
+      service: { id: link.service.id, ...describeService(link.service) },
+      evidence: link.evidence.map(({ repository, commit, file, line, kind, signal }) => ({
+        repository: repository.fullName,
+        commit,
+        file,
+        line,
+        kind,
+        signal,
+      })),
+    })),
+  }))
+}
+
+export async function createProject(
+  database: DatabaseSession,
+  values: NewProject,
+): Promise<string> {
+  const name = values.name.trim()
+  refuseSecrets(...Object.values(values))
+  const address = parseProjectAddress(values.address)
+
+  return database.transaction(async (transaction) => {
+    await lockProjects(transaction)
+    await refuseUnavailableName(transaction, name)
+
+    const project = await transaction.orm.public.Project.create({
+      name,
+      manualDescription: newManualText(values.description),
+      manualAddress: newManualText(address),
+    })
+
+    return project.id
+  })
+}
+
+export async function updateProject(
+  database: DatabaseSession,
+  id: string,
+  changes: ProjectChanges,
+): Promise<void> {
+  refuseSecrets(...Object.values(changes))
+  const address = changes.address === undefined ? undefined : parseProjectAddress(changes.address)
+
+  await database.transaction(async (transaction) => {
+    await lockProjects(transaction)
+    const project = await transaction.orm.public.Project.where({ id })
+      .include('repositories', (repositories) => repositories.count())
+      .first()
+    if (!project) throw new RefusalError('not-found')
+
+    const name = changes.name?.trim() ?? project.name
+    if (name !== project.name) {
+      if (project.repositories > 0) throw new RefusalError('name-locked')
+      await refuseUnavailableName(transaction, name, id)
+    }
+
+    await transaction.orm.public.Project.where({ id }).updateFirst({
+      name,
+      state: changes.state ?? project.state,
+      manualDescription: manualText(
+        { detected: project.detectedDescription, manual: project.manualDescription },
+        changes.description,
+      ),
+      manualAddress: manualText(
+        { detected: project.detectedAddress, manual: project.manualAddress },
+        address,
+      ),
+    })
+  })
+}

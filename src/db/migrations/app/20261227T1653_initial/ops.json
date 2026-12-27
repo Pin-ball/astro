@@ -1,0 +1,1057 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.evidence",
+    "label": "Create table \"evidence\"",
+    "summary": "Creates table \"evidence\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "evidence"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"evidence\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evidence\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"evidence\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"evidence\"",
+        "sql": "CREATE TABLE \"public\".\"evidence\" (\n  \"commit\" text NOT NULL,\n  \"file\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"kind\" text NOT NULL,\n  \"line\" int4,\n  \"linkId\" text NOT NULL,\n  \"repositoryId\" text NOT NULL,\n  \"signal\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"evidence_kind_check_141c6a56\" CHECK (\"kind\" IN ('package', 'variable', 'file'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"evidence\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"evidence\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"evidence\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.links",
+    "label": "Create table \"links\"",
+    "summary": "Creates table \"links\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "links"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"links\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"links\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"links\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"links\"",
+        "sql": "CREATE TABLE \"public\".\"links\" (\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"detectedEnvironment\" text,\n  \"detectedResource\" text,\n  \"detectedUsage\" text,\n  \"detectionKey\" text,\n  \"id\" text NOT NULL,\n  \"manualEnvironment\" text,\n  \"manualResource\" text,\n  \"manualUsage\" text,\n  \"projectId\" text NOT NULL,\n  \"rejectedAt\" timestamptz(3),\n  \"serviceId\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"links_detectedEnvironment_check_3734cf15\" CHECK (\"detectedEnvironment\" IN ('all', 'production', 'preview')),\n  CONSTRAINT \"links_detectedUsage_check_fdc09a4f\" CHECK (\"detectedUsage\" IN ('repository', 'hosting', 'database', 'auth', 'email', 'domain', 'storage', 'payment', 'errorTracking', 'analytics', 'other')),\n  CONSTRAINT \"links_manualEnvironment_check_e11770aa\" CHECK (\"manualEnvironment\" IN ('all', 'production', 'preview')),\n  CONSTRAINT \"links_manualUsage_check_9c3ff274\" CHECK (\"manualUsage\" IN ('repository', 'hosting', 'database', 'auth', 'email', 'domain', 'storage', 'payment', 'errorTracking', 'analytics', 'other')),\n  CONSTRAINT \"manual_link_usage_45ead321\" CHECK (\"detectionKey\" IS NOT NULL OR \"manualUsage\" IS NOT NULL)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"links\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"links\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"links\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.project_repositories",
+    "label": "Create table \"project_repositories\"",
+    "summary": "Creates table \"project_repositories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "project_repositories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"project_repositories\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"project_repositories\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"project_repositories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"project_repositories\"",
+        "sql": "CREATE TABLE \"public\".\"project_repositories\" (\n  \"path\" text DEFAULT '' NOT NULL,\n  \"projectId\" text NOT NULL,\n  \"repositoryId\" text NOT NULL,\n  PRIMARY KEY (\"projectId\", \"repositoryId\", \"path\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"project_repositories\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"project_repositories\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"project_repositories\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.projects",
+    "label": "Create table \"projects\"",
+    "summary": "Creates table \"projects\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "projects"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"projects\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"projects\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"projects\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"projects\"",
+        "sql": "CREATE TABLE \"public\".\"projects\" (\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"detectedAddress\" text,\n  \"detectedDescription\" text,\n  \"id\" text NOT NULL,\n  \"manualAddress\" text,\n  \"manualDescription\" text,\n  \"name\" text NOT NULL,\n  \"state\" text DEFAULT 'active' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"projects_state_check_01783ec9\" CHECK (\"state\" IN ('active', 'paused', 'archived'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"projects\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"projects\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"projects\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.repositories",
+    "label": "Create table \"repositories\"",
+    "summary": "Creates table \"repositories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "repositories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"repositories\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"repositories\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"repositories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"repositories\"",
+        "sql": "CREATE TABLE \"public\".\"repositories\" (\n  \"analyzedCommit\" text,\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"defaultBranch\" text NOT NULL,\n  \"fullName\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"repositories\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"repositories\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"repositories\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.services",
+    "label": "Create table \"services\"",
+    "summary": "Creates table \"services\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "services"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"services\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"services\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"services\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"services\"",
+        "sql": "CREATE TABLE \"public\".\"services\" (\n  \"catalogKey\" text,\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"id\" text NOT NULL,\n  \"name\" text,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"usage\" text,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"service_origin_6c6901f5\" CHECK (num_nonnulls(\"catalogKey\", name) = 1 AND (name IS NULL) = (usage IS NULL)),\n  CONSTRAINT \"services_usage_check_298471af\" CHECK (\"usage\" IN ('repository', 'hosting', 'database', 'auth', 'email', 'domain', 'storage', 'payment', 'errorTracking', 'analytics', 'other'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"services\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"services\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"services\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.evidence.evidence_linkId_repositoryId_file_kind_signal_key",
+    "label": "Add unique constraint on \"evidence\" (linkId, repositoryId, file, kind, signal)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "evidence_linkId_repositoryId_file_kind_signal_key",
+        "table": "evidence"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"evidence_linkId_repositoryId_file_kind_signal_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "evidence_linkId_repositoryId_file_kind_signal_key",
+          "public",
+          "\"public\".\"evidence\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"evidence_linkId_repositoryId_file_kind_signal_key\" on \"evidence\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"evidence_linkId_repositoryId_file_kind_signal_key\"",
+        "sql": "ALTER TABLE \"public\".\"evidence\" ADD CONSTRAINT \"evidence_linkId_repositoryId_file_kind_signal_key\" UNIQUE (\"linkId\", \"repositoryId\", \"file\", \"kind\", \"signal\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"evidence_linkId_repositoryId_file_kind_signal_key\" exists on (linkId, repositoryId, file, kind, signal)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "evidence_linkId_repositoryId_file_kind_signal_key",
+          "public",
+          "\"public\".\"evidence\"",
+          "u",
+          "[\"linkId\",\"repositoryId\",\"file\",\"kind\",\"signal\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.links.links_projectId_detectionKey_key",
+    "label": "Add unique constraint on \"links\" (projectId, detectionKey)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "links_projectId_detectionKey_key",
+        "table": "links"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"links_projectId_detectionKey_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "links_projectId_detectionKey_key",
+          "public",
+          "\"public\".\"links\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"links_projectId_detectionKey_key\" on \"links\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"links_projectId_detectionKey_key\"",
+        "sql": "ALTER TABLE \"public\".\"links\" ADD CONSTRAINT \"links_projectId_detectionKey_key\" UNIQUE (\"projectId\", \"detectionKey\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"links_projectId_detectionKey_key\" exists on (projectId, detectionKey)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "links_projectId_detectionKey_key",
+          "public",
+          "\"public\".\"links\"",
+          "u",
+          "[\"projectId\",\"detectionKey\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.services.services_catalogKey_key",
+    "label": "Add unique constraint on \"services\" (catalogKey)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "services_catalogKey_key",
+        "table": "services"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"services_catalogKey_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "services_catalogKey_key",
+          "public",
+          "\"public\".\"services\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"services_catalogKey_key\" on \"services\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"services_catalogKey_key\"",
+        "sql": "ALTER TABLE \"public\".\"services\" ADD CONSTRAINT \"services_catalogKey_key\" UNIQUE (\"catalogKey\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"services_catalogKey_key\" exists on (catalogKey)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "services_catalogKey_key",
+          "public",
+          "\"public\".\"services\"",
+          "u",
+          "[\"catalogKey\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.evidence.evidence_repositoryId_idx_dce7a8ba",
+    "label": "Create index \"evidence_repositoryId_idx_dce7a8ba\" on \"evidence\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "evidence_repositoryId_idx_dce7a8ba",
+        "table": "evidence"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"evidence_repositoryId_idx_dce7a8ba\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"evidence_repositoryId_idx_dce7a8ba\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"evidence_repositoryId_idx_dce7a8ba\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"evidence_repositoryId_idx_dce7a8ba\"",
+        "sql": "CREATE INDEX \"evidence_repositoryId_idx_dce7a8ba\" ON \"public\".\"evidence\" (\"repositoryId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"evidence_repositoryId_idx_dce7a8ba\" exists on \"evidence\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"evidence_repositoryId_idx_dce7a8ba\"",
+          "i",
+          "I",
+          "\"public\".\"evidence\"",
+          "btree",
+          "[\"repositoryId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.links.links_serviceId_idx_b5d9acbf",
+    "label": "Create index \"links_serviceId_idx_b5d9acbf\" on \"links\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "links_serviceId_idx_b5d9acbf",
+        "table": "links"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"links_serviceId_idx_b5d9acbf\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"links_serviceId_idx_b5d9acbf\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"links_serviceId_idx_b5d9acbf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"links_serviceId_idx_b5d9acbf\"",
+        "sql": "CREATE INDEX \"links_serviceId_idx_b5d9acbf\" ON \"public\".\"links\" (\"serviceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"links_serviceId_idx_b5d9acbf\" exists on \"links\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"links_serviceId_idx_b5d9acbf\"",
+          "i",
+          "I",
+          "\"public\".\"links\"",
+          "btree",
+          "[\"serviceId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.project_repositories.project_repositories_repositoryId_idx_dce7a8ba",
+    "label": "Create index \"project_repositories_repositoryId_idx_dce7a8ba\" on \"project_repositories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "project_repositories_repositoryId_idx_dce7a8ba",
+        "table": "project_repositories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"project_repositories_repositoryId_idx_dce7a8ba\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"project_repositories_repositoryId_idx_dce7a8ba\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"project_repositories_repositoryId_idx_dce7a8ba\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"project_repositories_repositoryId_idx_dce7a8ba\"",
+        "sql": "CREATE INDEX \"project_repositories_repositoryId_idx_dce7a8ba\" ON \"public\".\"project_repositories\" (\"repositoryId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"project_repositories_repositoryId_idx_dce7a8ba\" exists on \"project_repositories\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"project_repositories_repositoryId_idx_dce7a8ba\"",
+          "i",
+          "I",
+          "\"public\".\"project_repositories\"",
+          "btree",
+          "[\"repositoryId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.projects.projects_name_key_e40b0be1",
+    "label": "Create index \"projects_name_key_e40b0be1\" on \"projects\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "projects_name_key_e40b0be1",
+        "table": "projects"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"projects_name_key_e40b0be1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"projects_name_key_e40b0be1\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"projects_name_key_e40b0be1\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"projects_name_key_e40b0be1\"",
+        "sql": "CREATE UNIQUE INDEX \"projects_name_key_e40b0be1\" ON \"public\".\"projects\" (lower(name))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"projects_name_key_e40b0be1\" exists on \"projects\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"projects_name_key_e40b0be1\"",
+          "i",
+          "I",
+          "\"public\".\"projects\"",
+          "btree"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.repositories.repositories_full_name_key_70dc4ad0",
+    "label": "Create index \"repositories_full_name_key_70dc4ad0\" on \"repositories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "repositories_full_name_key_70dc4ad0",
+        "table": "repositories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"repositories_full_name_key_70dc4ad0\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"repositories_full_name_key_70dc4ad0\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"repositories_full_name_key_70dc4ad0\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"repositories_full_name_key_70dc4ad0\"",
+        "sql": "CREATE UNIQUE INDEX \"repositories_full_name_key_70dc4ad0\" ON \"public\".\"repositories\" (lower(\"fullName\"))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"repositories_full_name_key_70dc4ad0\" exists on \"repositories\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"repositories_full_name_key_70dc4ad0\"",
+          "i",
+          "I",
+          "\"public\".\"repositories\"",
+          "btree"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.services.services_name_key_e40b0be1",
+    "label": "Create index \"services_name_key_e40b0be1\" on \"services\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "services_name_key_e40b0be1",
+        "table": "services"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"services_name_key_e40b0be1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"services_name_key_e40b0be1\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"services_name_key_e40b0be1\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"services_name_key_e40b0be1\"",
+        "sql": "CREATE UNIQUE INDEX \"services_name_key_e40b0be1\" ON \"public\".\"services\" (lower(name))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"services_name_key_e40b0be1\" exists on \"services\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"services_name_key_e40b0be1\"",
+          "i",
+          "I",
+          "\"public\".\"services\"",
+          "btree"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.evidence.evidence_repositoryId_fkey",
+    "label": "Add foreign key \"evidence_repositoryId_fkey\" on \"evidence\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "evidence_repositoryId_fkey",
+        "table": "evidence"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"evidence_repositoryId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "evidence_repositoryId_fkey",
+          "public",
+          "\"public\".\"evidence\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"evidence_repositoryId_fkey\" on \"evidence\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"evidence_repositoryId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"evidence\"\nADD CONSTRAINT \"evidence_repositoryId_fkey\"\nFOREIGN KEY (\"repositoryId\")\nREFERENCES \"public\".\"repositories\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"evidence_repositoryId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "evidence_repositoryId_fkey",
+          "public",
+          "\"public\".\"evidence\"",
+          "f",
+          "[\"repositoryId\"]",
+          "\"public\".\"repositories\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.evidence.evidence_linkId_fkey",
+    "label": "Add foreign key \"evidence_linkId_fkey\" on \"evidence\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "evidence_linkId_fkey",
+        "table": "evidence"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"evidence_linkId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "evidence_linkId_fkey",
+          "public",
+          "\"public\".\"evidence\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"evidence_linkId_fkey\" on \"evidence\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"evidence_linkId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"evidence\"\nADD CONSTRAINT \"evidence_linkId_fkey\"\nFOREIGN KEY (\"linkId\")\nREFERENCES \"public\".\"links\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"evidence_linkId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "evidence_linkId_fkey",
+          "public",
+          "\"public\".\"evidence\"",
+          "f",
+          "[\"linkId\"]",
+          "\"public\".\"links\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.links.links_serviceId_fkey",
+    "label": "Add foreign key \"links_serviceId_fkey\" on \"links\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "links_serviceId_fkey",
+        "table": "links"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"links_serviceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "links_serviceId_fkey",
+          "public",
+          "\"public\".\"links\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"links_serviceId_fkey\" on \"links\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"links_serviceId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"links\"\nADD CONSTRAINT \"links_serviceId_fkey\"\nFOREIGN KEY (\"serviceId\")\nREFERENCES \"public\".\"services\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"links_serviceId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "links_serviceId_fkey",
+          "public",
+          "\"public\".\"links\"",
+          "f",
+          "[\"serviceId\"]",
+          "\"public\".\"services\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.links.links_projectId_fkey",
+    "label": "Add foreign key \"links_projectId_fkey\" on \"links\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "links_projectId_fkey",
+        "table": "links"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"links_projectId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "links_projectId_fkey",
+          "public",
+          "\"public\".\"links\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"links_projectId_fkey\" on \"links\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"links_projectId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"links\"\nADD CONSTRAINT \"links_projectId_fkey\"\nFOREIGN KEY (\"projectId\")\nREFERENCES \"public\".\"projects\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"links_projectId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "links_projectId_fkey",
+          "public",
+          "\"public\".\"links\"",
+          "f",
+          "[\"projectId\"]",
+          "\"public\".\"projects\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.project_repositories.project_repositories_repositoryId_fkey",
+    "label": "Add foreign key \"project_repositories_repositoryId_fkey\" on \"project_repositories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "project_repositories_repositoryId_fkey",
+        "table": "project_repositories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"project_repositories_repositoryId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "project_repositories_repositoryId_fkey",
+          "public",
+          "\"public\".\"project_repositories\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"project_repositories_repositoryId_fkey\" on \"project_repositories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"project_repositories_repositoryId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"project_repositories\"\nADD CONSTRAINT \"project_repositories_repositoryId_fkey\"\nFOREIGN KEY (\"repositoryId\")\nREFERENCES \"public\".\"repositories\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"project_repositories_repositoryId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "project_repositories_repositoryId_fkey",
+          "public",
+          "\"public\".\"project_repositories\"",
+          "f",
+          "[\"repositoryId\"]",
+          "\"public\".\"repositories\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.project_repositories.project_repositories_projectId_fkey",
+    "label": "Add foreign key \"project_repositories_projectId_fkey\" on \"project_repositories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "project_repositories_projectId_fkey",
+        "table": "project_repositories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"project_repositories_projectId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "project_repositories_projectId_fkey",
+          "public",
+          "\"public\".\"project_repositories\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"project_repositories_projectId_fkey\" on \"project_repositories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"project_repositories_projectId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"project_repositories\"\nADD CONSTRAINT \"project_repositories_projectId_fkey\"\nFOREIGN KEY (\"projectId\")\nREFERENCES \"public\".\"projects\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"project_repositories_projectId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "project_repositories_projectId_fkey",
+          "public",
+          "\"public\".\"project_repositories\"",
+          "f",
+          "[\"projectId\"]",
+          "\"public\".\"projects\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

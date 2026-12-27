@@ -2,8 +2,7 @@ import { inspect } from 'node:util'
 import { connectDatabase } from '@src/db/client'
 import { readDatabaseStatus } from '@src/db/readDatabaseStatus'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-
-const TEST_DATABASE_URL = process.env['TEST_DATABASE_URL'] ?? ''
+import { connectTestDatabase } from './connectTestDatabase'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -15,7 +14,7 @@ describe('readDatabaseStatus', () => {
   })
 
   it('reads the version of a standard PostgreSQL', async () => {
-    const database = connectDatabase(TEST_DATABASE_URL)
+    const database = connectTestDatabase()
 
     const status = await readDatabaseStatus(database)
     await database.close()

@@ -1,0 +1,39 @@
+import type { ResolvedField } from './resolveField'
+import { resolveField } from './resolveField'
+import type { Usage } from './usage'
+
+export const LINK_ENVIRONMENTS = ['all', 'production', 'preview'] as const
+
+export type LinkEnvironment = (typeof LINK_ENVIRONMENTS)[number]
+
+export type LinkRecord = {
+  readonly id: string
+  readonly detectionKey: string | null
+  readonly detectedUsage: Usage | null
+  readonly manualUsage: Usage | null
+  readonly detectedResource: string | null
+  readonly manualResource: string | null
+  readonly detectedEnvironment: LinkEnvironment | null
+  readonly manualEnvironment: LinkEnvironment | null
+  readonly rejectedAt: Date | null
+}
+
+export type Link = {
+  readonly id: string
+  readonly usage: ResolvedField<Usage>
+  readonly resource: ResolvedField<string>
+  readonly environment: ResolvedField<LinkEnvironment>
+  readonly isManual: boolean
+  readonly isRejected: boolean
+}
+
+export function resolveLink(record: LinkRecord): Link {
+  return {
+    id: record.id,
+    usage: resolveField(record.detectedUsage, record.manualUsage),
+    resource: resolveField(record.detectedResource, record.manualResource),
+    environment: resolveField(record.detectedEnvironment, record.manualEnvironment),
+    isManual: record.detectionKey === null,
+    isRejected: record.rejectedAt !== null,
+  }
+}

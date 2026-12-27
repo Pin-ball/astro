@@ -1,0 +1,25 @@
+{
+  "Home": {
+    "database": "Base de données",
+    "databaseUnconfigured": "Non configurée : DATABASE_URL est absente du fichier .env",
+    "databaseFailed": "Connexion impossible ({code})",
+    "databaseReady": "Connectée, PostgreSQL {version}",
+    "signOut": "Se déconnecter"
+  },
+  "SignIn": {
+    "title": "Connexion",
+    "submit": "Continuer avec GitHub",
+    "unavailable": "Connexion indisponible. Le journal du serveur en donne la raison.",
+    "notOwner": "Ce compte GitHub n’a pas accès à Astro.",
+    "cancelled": "Connexion annulée sur GitHub.",
+    "failed": "La connexion a échoué. Réessaie."
+  },
+  "NotFound": {
+    "title": "Page introuvable",
+    "home": "Revenir à l’accueil"
+  },
+  "ErrorPage": {
+    "title": "Une erreur est survenue",
+    "reload": "Recharger Astro"
+  }
+}

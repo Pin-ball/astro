@@ -8,7 +8,8 @@
     "node": "26.x"
   },
   "scripts": {
-    "dev": "next dev --hostname 127.0.0.1",
+    "dev": "next dev --hostname 127.0.0.1 --experimental-https --experimental-https-key .config/certs/dev-key.pem --experimental-https-cert .config/certs/dev.pem",
+    "certs": "mkdir -p .config/certs && mkcert -key-file .config/certs/dev-key.pem -cert-file .config/certs/dev.pem astro.localhost",
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "next typegen && tsc --noEmit",
@@ -16,8 +17,6 @@
     "format": "biome check --write . && prisma contract format --config .config/prisma.config.ts",
     "test": "vitest run --config .config/vitest.config.ts",
     "check": "biome check . && next typegen && tsc --noEmit && vitest run --config .config/vitest.config.ts",
-    "db:up": "docker compose --file docker/compose.yaml --project-directory . up --detach --wait",
-    "db:down": "docker compose --file docker/compose.yaml --project-directory . down",
     "db:emit": "prisma contract emit --config .config/prisma.config.ts",
     "db:plan": "prisma migration plan --config .config/prisma.config.ts",
     "db:migrate": "prisma db migrate --config .config/prisma.config.ts"
@@ -33,8 +32,10 @@
     "@prisma/orm-postgres": "~8.0.1",
     "@prisma/orm-target-postgres": "~8.0.1",
     "@prisma/orm-toolchain": "~8.0.1",
+    "better-auth": "^1.7.32",
     "cn": "^0.5.2",
     "next": "^16.5.3",
+    "next-intl": "^4.17.5",
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -44,6 +45,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
+    "@neon/config": "^1.20.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
