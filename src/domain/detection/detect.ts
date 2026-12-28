@@ -1,0 +1,120 @@
+import { CATALOG } from '../catalog'
+import type { Evidence } from '../project'
+import type { Usage } from '../usage'
+import type { DeclaredName } from './declaredName'
+import { readEnvNames } from './readEnvNames'
+import { readPackageNames } from './readPackageNames'
+import { isAuthored, isCommittedEnv, isEnvTemplate, isPackageManifest } from './repositoryFiles'
+import type { ServiceSignals } from './serviceSignals'
+import { SERVICE_SIGNALS } from './serviceSignals'
+import { namesExternalAccess, withoutFrameworkPrefix } from './variableName'
+
+export type RepositoryFiles = {
+  readonly paths: readonly string[]
+  readonly contents: ReadonlyMap<string, string>
+}
+
+export type Signal = Pick<Evidence, 'kind' | 'signal' | 'file' | 'line'>
+
+export type DetectedService = {
+  readonly catalogKey: string
+  readonly usage: Usage | null
+  readonly signals: readonly Signal[]
+}
+
+export type Detection = {
+  readonly services: readonly DetectedService[]
+  readonly unknownSignals: readonly Signal[]
+  readonly committedEnvFiles: readonly string[]
+  readonly unreadableFiles: readonly string[]
+}
+
+type UsageMatch = {
+  readonly usage: Usage | null
+  readonly signal: Signal
+}
+
+function toSignals(
+  kind: Signal['kind'],
+  file: string,
+  declarations: readonly DeclaredName[],
+): Signal[] {
+  return declarations.map(({ name, line }) => ({ kind, signal: name, file, line }))
+}
+
+function readSignals(path: string, content: string | undefined): Signal[] | undefined {
+  if (isPackageManifest(path)) {
+    const packages = content === undefined ? undefined : readPackageNames(content)
+    return packages && toSignals('package', path, packages)
+  }
+  if (isEnvTemplate(path)) {
+    const names = content === undefined ? undefined : readEnvNames(content)
+    return names && toSignals('variable', path, names)
+  }
+
+  return [{ kind: 'file', signal: path, file: path, line: null }]
+}
+
+function comparedText({ kind, signal }: Signal): string {
+  return kind === 'variable' ? withoutFrameworkPrefix(signal) : signal
+}
+
+function findOnlyUsage(catalogKey: string): Usage | null {
+  const [usage, ...otherUsages] = CATALOG.get(catalogKey)?.usages ?? []
+  return usage !== undefined && otherUsages.length === 0 ? usage : null
+}
+
+function groupByUsage(catalogKey: string, matches: readonly UsageMatch[]): DetectedService[] {
+  if (matches.length === 0) return []
+
+  const preciseUsages = new Set(matches.flatMap(({ usage }) => usage ?? []))
+  const usages = preciseUsages.size === 0 ? [null] : [...preciseUsages]
+
+  return usages.map((usage) => ({
+    catalogKey,
+    usage,
+    signals: matches
+      .filter((match) => match.usage === usage || match.usage === null)
+      .map(({ signal }) => signal),
+  }))
+}
+
+function detectService(
+  catalogKey: string,
+  rules: ServiceSignals,
+  signals: readonly Signal[],
+): DetectedService[] {
+  const onlyUsage = findOnlyUsage(catalogKey)
+  const matches = signals.flatMap((signal) => {
+    const text = comparedText(signal)
+    const rule = rules[signal.kind]?.find(({ pattern }) => pattern.test(text))
+    return rule ? [{ usage: rule.usage ?? onlyUsage, signal }] : []
+  })
+
+  return groupByUsage(catalogKey, matches)
+}
+
+export function detect({ paths, contents }: RepositoryFiles): Detection {
+  const authoredPaths = paths.filter(isAuthored)
+  const files = authoredPaths.map((path) => ({
+    path,
+    signals: readSignals(path, contents.get(path)),
+  }))
+  const signals = files.flatMap((file) => file.signals ?? [])
+  const services = Object.entries(SERVICE_SIGNALS).flatMap(([catalogKey, rules]) =>
+    detectService(catalogKey, rules, signals),
+  )
+  const recognizedSignals = new Set(services.flatMap((service) => service.signals))
+
+  return {
+    services,
+    unknownSignals: signals.filter(
+      (signal) =>
+        signal.kind === 'variable' &&
+        !recognizedSignals.has(signal) &&
+        namesExternalAccess(comparedText(signal)),
+    ),
+    committedEnvFiles: authoredPaths.filter(isCommittedEnv),
+    unreadableFiles: files.filter((file) => !file.signals).map(({ path }) => path),
+  }
+}

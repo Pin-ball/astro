@@ -1,0 +1,94 @@
+import type { z } from 'zod'
+import type { ConnectorFailure } from './ConnectorError'
+import { ConnectorError } from './ConnectorError'
+
+export type RequestHeaders = Readonly<Record<string, string>>
+
+const TIMEOUT_MS = 15_000
+
+const FAILURES: Readonly<Record<number, ConnectorFailure>> = {
+  401: 'unauthorized',
+  403: 'forbidden',
+  404: 'not-found',
+  429: 'rate-limited',
+}
+
+function failureOf({ status, headers }: Response): ConnectorFailure {
+  const isLimited = headers.has('retry-after') || headers.get('x-ratelimit-remaining') === '0'
+  if (status === 403 && isLimited) return 'rate-limited'
+
+  return FAILURES[status] ?? (status >= 500 ? 'unavailable' : 'unexpected-response')
+}
+
+function areSendable(headers: RequestHeaders): boolean {
+  try {
+    new Headers(headers)
+    return true
+  } catch {
+    return false
+  }
+}
+
+async function send(url: URL, headers: RequestHeaders): Promise<Response> {
+  if (!areSendable(headers)) throw new ConnectorError('unauthorized')
+
+  const response = await fetch(url, { headers, signal: AbortSignal.timeout(TIMEOUT_MS) }).catch(
+    () => undefined,
+  )
+  if (!response) throw new ConnectorError('unavailable')
+  if (!response.ok) throw new ConnectorError(failureOf(response), response.status)
+
+  return response
+}
+
+async function readText(response: Response): Promise<string> {
+  const text = await response.text().catch(() => undefined)
+  if (text === undefined) throw new ConnectorError('unavailable')
+
+  return text
+}
+
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text)
+  } catch {
+    throw new ConnectorError('unexpected-response')
+  }
+}
+
+async function readJson<Schema extends z.ZodType>(
+  response: Response,
+  schema: Schema,
+): Promise<z.output<Schema>> {
+  const parsed = schema.safeParse(parseJson(await readText(response)))
+  if (!parsed.success) throw new ConnectorError('unexpected-response')
+
+  return parsed.data
+}
+
+export async function requestText(url: URL, headers: RequestHeaders): Promise<string> {
+  return readText(await send(url, headers))
+}
+
+export async function requestJson<Schema extends z.ZodType>(
+  url: URL,
+  headers: RequestHeaders,
+  schema: Schema,
+): Promise<z.output<Schema>> {
+  return readJson(await send(url, headers), schema)
+}
+
+export async function* requestPages<Schema extends z.ZodType>(
+  url: URL,
+  headers: RequestHeaders,
+  schema: Schema,
+): AsyncGenerator<z.output<Schema>> {
+  for (let page = 1, hasNext = true; hasNext; page += 1) {
+    const pageUrl = new URL(url)
+    pageUrl.searchParams.set('page', String(page))
+    const response = await send(pageUrl, headers)
+    hasNext = response.headers.get('link')?.includes('rel="next"') ?? false
+
+    yield await readJson(response, schema)
+  }
+}
