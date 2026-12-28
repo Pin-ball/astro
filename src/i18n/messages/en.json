@@ -1,15 +1,178 @@
 {
-  "Home": {
-    "database": "Database",
-    "databaseUnconfigured": "Not configured: DATABASE_URL is missing from the .env file",
-    "databaseFailed": "Connection failed ({code})",
-    "databaseReady": "Connected, PostgreSQL {version}",
+  "Sidebar": {
+    "label": "Navigation",
+    "projects": "Projects",
+    "services": "Services",
+    "settings": "Settings",
     "signOut": "Sign out"
+  },
+  "Actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "undo": "Undo",
+    "edit": "Edit",
+    "editTitle": "Edit {name}",
+    "retry": "Try again",
+    "loading": "Loading",
+    "failed": "Your change was not saved. Try again.",
+    "corrected": "Value corrected manually",
+    "revertTo": "Revert to “{value}”"
+  },
+  "List": {
+    "filter": "Filter",
+    "sort": "Sort",
+    "currentSort": "Current sort: {sort}",
+    "searchFilter": "Search filters",
+    "choices": "{filter}: {count} selected",
+    "or": " or ",
+    "removeFilter": "Remove the {filter} filter",
+    "visible": "{visible} of {total}",
+    "noResult": "No results.",
+    "showAll": "Show all",
+    "projects": {
+      "search": "{count, plural, =0 {Search projects} one {Search projects} other {Search # projects}}",
+      "add": "Add project",
+      "empty": "No projects yet."
+    },
+    "services": {
+      "search": "{count, plural, =0 {Search services} one {Search services} other {Search # services}}",
+      "add": "Add service",
+      "empty": "No services yet."
+    },
+    "sortByName": "Name"
+  },
+  "Projects": {
+    "title": "Projects",
+    "state": "State",
+    "service": "Service",
+    "serviceCount": "Number of services",
+    "visit": "Visit site",
+    "add": "Add project",
+    "create": "Add project",
+    "name": "Project name",
+    "nameLocked": "This name comes from the repository",
+    "description": "Description",
+    "optionalDescription": "Description (optional)",
+    "address": "Site URL",
+    "optionalAddress": "Site URL (optional)",
+    "created": "Project added. Now add the services it uses.",
+    "saved": "Project saved",
+    "archived": "Project archived",
+    "emptyTitle": "No projects yet",
+    "emptyDescription": "Add your first project, then the services it uses.",
+    "stateHints": {
+      "active": "In progress or live",
+      "paused": "Set aside for now",
+      "archived": "No longer counted in services"
+    }
+  },
+  "Services": {
+    "title": "Services",
+    "projectCount": "Number of projects",
+    "subtitle": "{count, plural, one {# project} other {# projects}}, {usages}",
+    "summary": "{usages}. {count, plural, =0 {No project depends on it} one {One project depends on it} other {# projects depend on it}}.",
+    "add": "Add service",
+    "saved": "Service saved",
+    "name": "Service name",
+    "create": "Create “{name}”",
+    "alreadyLinked": "Already added",
+    "usedBy": "Used by",
+    "unused": "No project uses this service.",
+    "resourceOf": "{project}: database, account or domain",
+    "addProject": "Add project",
+    "addAnotherProject": "Add another project",
+    "removeProject": "Remove {project}",
+    "linked": "{name} added to {count, plural, one {one project} other {# projects}}",
+    "emptyTitle": "No services yet",
+    "emptyDescription": "A service appears here as soon as a project uses it.",
+    "submit": "Add service"
+  },
+  "Links": {
+    "title": "Services used",
+    "add": "Add service",
+    "link": "Add",
+    "usage": "Purpose",
+    "environment": "Environment",
+    "resource": "Database, account or domain",
+    "manual": "Added manually",
+    "unknownUsage": "Purpose not set",
+    "empty": "No services yet.",
+    "rejectedLinks": "Removed services",
+    "edit": "Edit how {service} is used",
+    "reject": "Remove {service}",
+    "restore": "Restore",
+    "saved": "Changes saved",
+    "linked": "{service} added to the project",
+    "rejected": "{service} removed from the project",
+    "restored": "{service} restored to the project"
+  },
+  "Settings": {
+    "title": "Settings",
+    "appearance": "Appearance",
+    "scope": "These choices only apply to this browser.",
+    "theme": "Theme",
+    "language": "Language",
+    "browserLanguage": "Browser language",
+    "themes": {
+      "dark": "Dark",
+      "light": "Light",
+      "system": "System"
+    }
+  },
+  "Shortcuts": {
+    "title": "Keyboard shortcuts",
+    "move": "Next or previous item",
+    "search": "Search the list",
+    "close": "Close the menu or clear the search",
+    "help": "Show this help",
+    "dismiss": "Close"
+  },
+  "Database": {
+    "unavailable": "Database unavailable",
+    "unconfigured": "The DATABASE_URL environment variable is not set.",
+    "failed": "The connection failed ({code}). Check that PostgreSQL is running."
+  },
+  "States": {
+    "active": "Active",
+    "paused": "Paused",
+    "archived": "Archived"
+  },
+  "Environments": {
+    "all": "All environments",
+    "production": "Production",
+    "preview": "Preview"
+  },
+  "Usages": {
+    "repository": "Repository",
+    "hosting": "Hosting",
+    "database": "Database",
+    "auth": "Authentication",
+    "email": "Email",
+    "domain": "Domain",
+    "storage": "Storage",
+    "payment": "Payment",
+    "errorTracking": "Error tracking",
+    "analytics": "Analytics",
+    "other": "Other"
+  },
+  "Refusals": {
+    "address-invalid": "This URL is not valid. Example: example.com",
+    "link-exists": "This project already uses this service for this purpose, with the same database, account or domain.",
+    "name-invalid": "Unaccented letters, digits, dots, hyphens and underscores only.",
+    "name-locked": "This name cannot be changed.",
+    "name-missing": "Enter a name.",
+    "name-taken": "This name is already in use.",
+    "not-found": "This item no longer exists. Reload the page.",
+    "project-missing": "Choose at least one project.",
+    "secret": "This looks like a secret key. Astro will not save it.",
+    "text-too-long": "This text exceeds the 500-character limit.",
+    "usage-missing": "Choose a purpose.",
+    "usage-unsupported": "This service does not support this purpose."
   },
   "SignIn": {
     "title": "Sign in",
     "submit": "Continue with GitHub",
-    "unavailable": "Sign-in is unavailable. The server log gives the reason.",
+    "unavailable": "Sign-in is unavailable. Check the server log to find out why.",
     "notOwner": "This GitHub account does not have access to Astro.",
     "cancelled": "Sign-in cancelled on GitHub.",
     "failed": "Sign-in failed. Try again."

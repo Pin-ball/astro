@@ -96,6 +96,8 @@ model Link {
 
 model Repository {
   id             String              @id @onCreate(uuid(7))
+  platform       String
+  externalId     String
   fullName       String
   defaultBranch  String
   analyzedCommit String?
@@ -104,7 +106,7 @@ model Repository {
   projects       ProjectRepository[]
   evidence       Evidence[]
 
-  @@index(expression: sql`lower("fullName")`, unique: true, name: "repositories_full_name_key")
+  @@unique([platform, externalId])
   @@map("repositories")
 }
 
@@ -128,6 +130,7 @@ model Evidence {
   line         Int?
   kind         EvidenceKind
   signal       String
+  url          String
   link         Link         @relation(fields: [linkId], references: [id], onDelete: Cascade, index: false)
   repository   Repository   @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 

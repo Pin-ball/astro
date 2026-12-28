@@ -1,8 +1,8 @@
 import type { AccessSettings } from '@src/config/readAccessConfig'
+import { PATHS } from '@src/paths'
 import type { BetterAuthPlugin } from 'better-auth'
 import { betterAuth } from 'better-auth'
 import { nextCookies } from 'better-auth/next-js'
-import { HOME_PATH, SIGN_IN_PATH } from './paths'
 
 type SessionCheck = {
   readonly isOwner: boolean
@@ -32,7 +32,7 @@ function createAuth(
   return betterAuth({
     baseURL: appUrl,
     secret,
-    onAPIError: { errorURL: `${appUrl}${SIGN_IN_PATH}` },
+    onAPIError: { errorURL: `${appUrl}${PATHS.signIn}` },
     socialProviders: {
       github: {
         clientId,
@@ -89,7 +89,7 @@ export function createAccess(settings: AccessSettings): Access {
       const { response, headers: responseHeaders } = await cookieWriter.api.signInSocial({
         headers,
         returnHeaders: true,
-        body: { provider: 'github', callbackURL: HOME_PATH, errorCallbackURL: SIGN_IN_PATH },
+        body: { provider: 'github', callbackURL: PATHS.home, errorCallbackURL: PATHS.signIn },
       })
       if (!response.url) throw new Error('GitHub sign-in returned no address')
 

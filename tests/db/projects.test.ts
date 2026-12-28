@@ -1,5 +1,6 @@
 import type { Transaction } from '@src/db/client'
 import { createProject, readProjects, updateProject } from '@src/db/projects'
+import type { Evidence } from '@src/domain/project'
 import { describe, expect, it } from 'vitest'
 import { createNamedProject } from './createNamedProject'
 import { inRolledBackTransaction } from './inRolledBackTransaction'
@@ -8,6 +9,8 @@ const FAKE_TOKEN = 'ghp_A1b2C3d4E5f6G7h8I9j0'
 
 async function attachRepository(transaction: Transaction, projectId: string): Promise<string> {
   const repository = await transaction.orm.public.Repository.create({
+    platform: 'gitlab',
+    externalId: '42',
     fullName: 'owner/astro',
     defaultBranch: 'main',
   })
@@ -28,13 +31,14 @@ describe('readProjects', () => {
         serviceId: service.id,
         detectionKey: 'brevo:email',
       })
-      const evidence = {
+      const evidence: Omit<Evidence, 'id' | 'repository'> = {
         commit: 'c07be11',
         file: '.env.example',
         line: 4,
         kind: 'variable',
         signal: 'BREVO_API_KEY',
-      } as const
+        url: 'https://gitlab.example/owner/astro/-/blob/c07be11/.env.example#L4',
+      }
       const row = { ...evidence, linkId: link.id, repositoryId }
       await transaction.orm.public.Evidence.create({ ...row, line: 9, signal: 'BREVO_SENDER' })
       await transaction.orm.public.Evidence.create(row)

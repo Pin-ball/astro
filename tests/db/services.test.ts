@@ -1,6 +1,8 @@
 import type { Transaction } from '@src/db/client'
 import { linkService } from '@src/db/links'
+import type { ManualServiceValues } from '@src/db/services'
 import { readServices, updateService } from '@src/db/services'
+import type { Refusal } from '@src/domain/refusal'
 import type { Usage } from '@src/domain/usage'
 import { describe, expect, it } from 'vitest'
 import { createNamedProject } from './createNamedProject'
@@ -64,13 +66,13 @@ describe('updateService', () => {
     }),
   )
 
-  it.each([
+  it.each<[string, ManualServiceValues, Refusal]>([
     ['Plausible', { name: 'Brevo', usage: 'email' }, 'name-taken'],
     ['Plausible', { name: 'umami', usage: 'analytics' }, 'name-taken'],
     ['Plausible', { name: 'napi_A1b2C3d4E5f6G7h8', usage: 'analytics' }, 'secret'],
     ['Brevo', { name: 'Mailer', usage: 'email' }, 'name-locked'],
     ['Unknown', { name: 'Mailer', usage: 'email' }, 'not-found'],
-  ] as const)('refuses to turn %s into %j', (name, values, refusal) =>
+  ])('refuses to turn %s into %j', (name, values, refusal) =>
     inRolledBackTransaction(async (transaction) => {
       await linkNewProject(transaction, 'astro', 'Plausible', 'analytics')
       await linkNewProject(transaction, 'playhub', 'Umami', 'analytics')
@@ -84,12 +86,12 @@ describe('updateService', () => {
 })
 
 describe('services table', () => {
-  it.each([
+  it.each<{ catalogKey?: string; name?: string; usage?: Usage }>([
     { catalogKey: 'brevo', name: 'Mailer', usage: 'email' },
     { catalogKey: 'brevo', usage: 'email' },
     { name: 'Mailer' },
     {},
-  ] as const)('refuses the mixed origin %j', (values) =>
+  ])('refuses the mixed origin %j', (values) =>
     inRolledBackTransaction(async (transaction) => {
       const creation = transaction.orm.public.Service.create(values)
 

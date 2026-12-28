@@ -13,13 +13,13 @@ describe('readDatabaseStatus', () => {
     expect(await readDatabaseStatus(undefined)).toEqual({ state: 'unconfigured' })
   })
 
-  it('reads the version of a standard PostgreSQL', async () => {
+  it('connects to a standard PostgreSQL', async () => {
     const database = connectTestDatabase()
 
     const status = await readDatabaseStatus(database)
     await database.close()
 
-    expect(status).toEqual({ state: 'ready', version: expect.stringMatching(/^\d+\.\d+/) })
+    expect(status).toEqual({ state: 'ready' })
   })
 
   it('reports a failed connection without logging its password', async () => {

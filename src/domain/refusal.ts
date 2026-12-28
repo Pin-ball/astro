@@ -8,14 +8,18 @@ export type Refusal =
   | 'not-found'
   | 'project-missing'
   | 'secret'
+  | 'text-too-long'
+  | 'usage-missing'
   | 'usage-unsupported'
 
 export class RefusalError extends Error {
   readonly refusal: Refusal
+  readonly field: string | undefined
 
-  constructor(refusal: Refusal) {
+  constructor(refusal: Refusal, field?: string) {
     super(`Refused: ${refusal}`)
     this.name = 'RefusalError'
     this.refusal = refusal
+    this.field = field
   }
 }

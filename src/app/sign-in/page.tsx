@@ -1,8 +1,8 @@
 import { signIn } from '@src/access/actions'
-import { HOME_PATH } from '@src/access/paths'
 import { isOwner } from '@src/access/requireOwner'
 import { access } from '@src/access/server'
 import icon from '@src/app/icon.svg'
+import { PATHS } from '@src/paths'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import { redirect } from 'next/navigation'
@@ -50,7 +50,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SignInPage({ searchParams }: PageProps<'/sign-in'>) {
-  if (await isOwner()) redirect(HOME_PATH)
+  if (await isOwner()) redirect(PATHS.home)
 
   const { error } = await searchParams
   const errorCode = Array.isArray(error) ? error[0] : error

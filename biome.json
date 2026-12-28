@@ -93,6 +93,10 @@
                       "../**/db/contract*"
                     ],
                     "message": "Only src/db talks to Prisma: call its functions instead."
+                  },
+                  {
+                    "group": ["@src/connectors", "@src/connectors/**", "../**/connectors/**"],
+                    "message": "Only src/scan reads platforms, through the connector registry."
                   }
                 ]
               }
@@ -102,7 +106,331 @@
       }
     },
     {
-      "includes": ["src/domain/**", "src/connectors/**"],
+      "includes": ["src/scan/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@prisma/**",
+                      "prisma",
+                      "prisma/**",
+                      "pg",
+                      "@src/db/contract*",
+                      "../**/db/contract*"
+                    ],
+                    "message": "Only src/db talks to Prisma: call its functions instead."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/db/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@src/connectors", "@src/connectors/**", "../**/connectors/**"],
+                    "message": "Only src/scan reads platforms, through the connector registry."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/components/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@prisma/**",
+                      "prisma",
+                      "prisma/**",
+                      "pg",
+                      "@src/db/contract*",
+                      "../**/db/contract*"
+                    ],
+                    "message": "Only src/db talks to Prisma: call its functions instead."
+                  },
+                  {
+                    "group": ["@src/connectors", "@src/connectors/**", "../**/connectors/**"],
+                    "message": "Only src/scan reads platforms, through the connector registry."
+                  },
+                  {
+                    "group": [
+                      "@src/app",
+                      "@src/app/**",
+                      "../**/app/**",
+                      "@src/config",
+                      "@src/config/**",
+                      "../**/config/**",
+                      "@src/db",
+                      "@src/db/**",
+                      "../**/db/**",
+                      "@src/scan",
+                      "@src/scan/**",
+                      "../**/scan/**"
+                    ],
+                    "message": "Components receive domain values: no database, configuration or page here."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/components/{detail,forms,icons,layout,list,ui,workspace}/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@prisma/**",
+                      "prisma",
+                      "prisma/**",
+                      "pg",
+                      "@src/db/contract*",
+                      "../**/db/contract*"
+                    ],
+                    "message": "Only src/db talks to Prisma: call its functions instead."
+                  },
+                  {
+                    "group": ["@src/connectors", "@src/connectors/**", "../**/connectors/**"],
+                    "message": "Only src/scan reads platforms, through the connector registry."
+                  },
+                  {
+                    "group": [
+                      "@src/app",
+                      "@src/app/**",
+                      "../**/app/**",
+                      "@src/config",
+                      "@src/config/**",
+                      "../**/config/**",
+                      "@src/db",
+                      "@src/db/**",
+                      "../**/db/**",
+                      "@src/scan",
+                      "@src/scan/**",
+                      "../**/scan/**"
+                    ],
+                    "message": "Components receive domain values: no database, configuration or page here."
+                  },
+                  {
+                    "group": [
+                      "@src/components/links/**",
+                      "../links/**",
+                      "@src/components/projects/**",
+                      "../projects/**",
+                      "@src/components/services/**",
+                      "../services/**",
+                      "@src/components/settings/**",
+                      "../settings/**"
+                    ],
+                    "message": "Shared components know no feature."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/components/{ui,workspace}/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@prisma/**",
+                      "prisma",
+                      "prisma/**",
+                      "pg",
+                      "@src/db/contract*",
+                      "../**/db/contract*"
+                    ],
+                    "message": "Only src/db talks to Prisma: call its functions instead."
+                  },
+                  {
+                    "group": ["@src/connectors", "@src/connectors/**", "../**/connectors/**"],
+                    "message": "Only src/scan reads platforms, through the connector registry."
+                  },
+                  {
+                    "group": [
+                      "@src/app",
+                      "@src/app/**",
+                      "../**/app/**",
+                      "@src/config",
+                      "@src/config/**",
+                      "../**/config/**",
+                      "@src/db",
+                      "@src/db/**",
+                      "../**/db/**",
+                      "@src/scan",
+                      "@src/scan/**",
+                      "../**/scan/**"
+                    ],
+                    "message": "Components receive domain values: no database, configuration or page here."
+                  },
+                  {
+                    "group": ["@src/components/**", "../**"],
+                    "message": "Base components depend on no other component folder."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/components/services/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@prisma/**",
+                      "prisma",
+                      "prisma/**",
+                      "pg",
+                      "@src/db/contract*",
+                      "../**/db/contract*"
+                    ],
+                    "message": "Only src/db talks to Prisma: call its functions instead."
+                  },
+                  {
+                    "group": ["@src/connectors", "@src/connectors/**", "../**/connectors/**"],
+                    "message": "Only src/scan reads platforms, through the connector registry."
+                  },
+                  {
+                    "group": [
+                      "@src/app",
+                      "@src/app/**",
+                      "../**/app/**",
+                      "@src/config",
+                      "@src/config/**",
+                      "../**/config/**",
+                      "@src/db",
+                      "@src/db/**",
+                      "../**/db/**",
+                      "@src/scan",
+                      "@src/scan/**",
+                      "../**/scan/**"
+                    ],
+                    "message": "Components receive domain values: no database, configuration or page here."
+                  },
+                  {
+                    "group": [
+                      "@src/components/links/**",
+                      "../links/**",
+                      "@src/components/projects/**",
+                      "../projects/**",
+                      "@src/components/settings/**",
+                      "../settings/**"
+                    ],
+                    "message": "Order of features: projects, then links, then services."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/components/links/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@prisma/**",
+                      "prisma",
+                      "prisma/**",
+                      "pg",
+                      "@src/db/contract*",
+                      "../**/db/contract*"
+                    ],
+                    "message": "Only src/db talks to Prisma: call its functions instead."
+                  },
+                  {
+                    "group": ["@src/connectors", "@src/connectors/**", "../**/connectors/**"],
+                    "message": "Only src/scan reads platforms, through the connector registry."
+                  },
+                  {
+                    "group": [
+                      "@src/app",
+                      "@src/app/**",
+                      "../**/app/**",
+                      "@src/config",
+                      "@src/config/**",
+                      "../**/config/**",
+                      "@src/db",
+                      "@src/db/**",
+                      "../**/db/**",
+                      "@src/scan",
+                      "@src/scan/**",
+                      "../**/scan/**"
+                    ],
+                    "message": "Components receive domain values: no database, configuration or page here."
+                  },
+                  {
+                    "group": [
+                      "@src/components/projects/**",
+                      "../projects/**",
+                      "@src/components/settings/**",
+                      "../settings/**"
+                    ],
+                    "message": "Order of features: projects, then links, then services."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/domain/**"],
       "linter": {
         "rules": {
           "style": {
@@ -138,6 +466,84 @@
                       "@src/access",
                       "@src/access/**",
                       "../**/access/**",
+                      "@src/actions",
+                      "@src/actions/**",
+                      "../**/actions/**",
+                      "@src/preferences",
+                      "@src/preferences/**",
+                      "../**/preferences/**",
+                      "@src/paths",
+                      "../**/paths",
+                      "@src/i18n",
+                      "@src/i18n/**",
+                      "../**/i18n/**",
+                      "@src/config",
+                      "@src/config/**",
+                      "../**/config/**",
+                      "@src/db",
+                      "@src/db/**",
+                      "../**/db/**",
+                      "@src/scan",
+                      "@src/scan/**",
+                      "../**/scan/**",
+                      "@src/connectors",
+                      "@src/connectors/**",
+                      "../**/connectors/**"
+                    ],
+                    "message": "Lower layer: application layers depend on it, never the reverse."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/connectors/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "next",
+                      "next/**",
+                      "next-intl",
+                      "next-intl/**",
+                      "react",
+                      "react/**",
+                      "react-dom",
+                      "react-dom/**",
+                      "@prisma/**",
+                      "prisma",
+                      "prisma/**",
+                      "pg"
+                    ],
+                    "message": "Pure layer: no framework and no database here."
+                  },
+                  {
+                    "group": [
+                      "@src/app",
+                      "@src/app/**",
+                      "../**/app/**",
+                      "@src/components",
+                      "@src/components/**",
+                      "../**/components/**",
+                      "@src/access",
+                      "@src/access/**",
+                      "../**/access/**",
+                      "@src/actions",
+                      "@src/actions/**",
+                      "../**/actions/**",
+                      "@src/preferences",
+                      "@src/preferences/**",
+                      "../**/preferences/**",
+                      "@src/paths",
+                      "../**/paths",
                       "@src/i18n",
                       "@src/i18n/**",
                       "../**/i18n/**",
@@ -152,6 +558,77 @@
                       "../**/scan/**"
                     ],
                     "message": "Lower layer: application layers depend on it, never the reverse."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/connectors/*/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "next",
+                      "next/**",
+                      "next-intl",
+                      "next-intl/**",
+                      "react",
+                      "react/**",
+                      "react-dom",
+                      "react-dom/**",
+                      "@prisma/**",
+                      "prisma",
+                      "prisma/**",
+                      "pg"
+                    ],
+                    "message": "Pure layer: no framework and no database here."
+                  },
+                  {
+                    "group": [
+                      "@src/app",
+                      "@src/app/**",
+                      "../**/app/**",
+                      "@src/components",
+                      "@src/components/**",
+                      "../**/components/**",
+                      "@src/access",
+                      "@src/access/**",
+                      "../**/access/**",
+                      "@src/actions",
+                      "@src/actions/**",
+                      "../**/actions/**",
+                      "@src/preferences",
+                      "@src/preferences/**",
+                      "../**/preferences/**",
+                      "@src/paths",
+                      "../**/paths",
+                      "@src/i18n",
+                      "@src/i18n/**",
+                      "../**/i18n/**",
+                      "@src/config",
+                      "@src/config/**",
+                      "../**/config/**",
+                      "@src/db",
+                      "@src/db/**",
+                      "../**/db/**",
+                      "@src/scan",
+                      "@src/scan/**",
+                      "../**/scan/**"
+                    ],
+                    "message": "Lower layer: application layers depend on it, never the reverse."
+                  },
+                  {
+                    "group": ["../*/**", "../../*/**", "@src/connectors/*/**"],
+                    "message": "A connector never depends on another one: share through the contract."
                   }
                 ]
               }

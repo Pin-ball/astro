@@ -1,13 +1,15 @@
+import { PATHS } from '@src/paths'
 import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
 import { contentSecurityPolicy } from './contentSecurityPolicy'
 import type { Access } from './createAccess'
-import { PUBLIC_PATHS, SIGN_IN_PATH } from './paths'
 
 type Guard = (request: NextRequest) => Promise<NextResponse>
 
 const CSP_HEADER = 'Content-Security-Policy'
 const READ_METHODS = ['GET', 'HEAD']
+
+const PUBLIC_PATHS: readonly string[] = [PATHS.signIn, PATHS.signInCallback, PATHS.icon]
 
 function isRead(request: NextRequest): boolean {
   return READ_METHODS.includes(request.method)
@@ -16,7 +18,7 @@ function isRead(request: NextRequest): boolean {
 function refuse(request: NextRequest): NextResponse {
   if (!isRead(request)) return new NextResponse(null, { status: 401 })
 
-  return NextResponse.redirect(new URL(SIGN_IN_PATH, request.nextUrl))
+  return NextResponse.redirect(new URL(PATHS.signIn, request.nextUrl))
 }
 
 function accept(request: NextRequest, isDevelopment: boolean): NextResponse {

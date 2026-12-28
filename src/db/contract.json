@@ -198,6 +198,13 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "url": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -259,6 +266,9 @@
                 },
                 "signal": {
                   "column": "signal"
+                },
+                "url": {
+                  "column": "url"
                 }
               },
               "namespaceId": "public",
@@ -731,6 +741,13 @@
                   "kind": "scalar"
                 }
               },
+              "externalId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "fullName": {
                 "nullable": false,
                 "type": {
@@ -739,6 +756,13 @@
                 }
               },
               "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "platform": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -799,11 +823,17 @@
                 "defaultBranch": {
                   "column": "defaultBranch"
                 },
+                "externalId": {
+                  "column": "externalId"
+                },
                 "fullName": {
                   "column": "fullName"
                 },
                 "id": {
                   "column": "id"
+                },
+                "platform": {
+                  "column": "platform"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -972,6 +1002,11 @@
                   "nullable": false
                 },
                 "signal": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "url": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
@@ -1420,12 +1455,22 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "externalId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "fullName": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
                 },
                 "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "platform": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
@@ -1440,20 +1485,20 @@
                 }
               },
               "foreignKeys": [],
-              "indexes": [
-                {
-                  "expression": "lower(\"fullName\")",
-                  "name": "repositories_full_name_key_70dc4ad0",
-                  "prefix": "repositories_full_name_key",
-                  "unique": true
-                }
-              ],
+              "indexes": [],
               "primaryKey": {
                 "columns": [
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "platform",
+                    "externalId"
+                  ]
+                }
+              ]
             },
             "services": {
               "checks": [
@@ -1582,7 +1627,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "949857a63e7e4eb995b021941b71903ff44c05b86e60c4704c8f036785ff8f54"
+    "storageHash": "d048aa945f084b541a3550cee65f923b3948471ec93249646faaaf7be710465b"
   },
   "execution": {
     "executionHash": "370e4f5e1ed6bec8de63d0f736d42eb9f4d878bb9fc472b822baae70f2cfa5fe",

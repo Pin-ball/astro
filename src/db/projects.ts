@@ -1,7 +1,8 @@
 import { resolveLink } from '@src/domain/link'
-import type { ProjectState } from '@src/domain/project'
+import type { Project } from '@src/domain/project'
 import { parseProjectAddress } from '@src/domain/projectAddress'
 import { projectNameRefusal } from '@src/domain/projectName'
+import type { ProjectState } from '@src/domain/projectState'
 import { RefusalError } from '@src/domain/refusal'
 import { manualText, newManualText, resolveField } from '@src/domain/resolveField'
 import { refuseSecrets } from '@src/domain/secrets'
@@ -17,8 +18,6 @@ export type NewProject = {
 
 export type ProjectChanges = Partial<NewProject & { readonly state: ProjectState }>
 
-export type Project = Awaited<ReturnType<typeof readProjects>>[number]
-
 async function refuseUnavailableName(
   transaction: Transaction,
   name: string,
@@ -33,7 +32,7 @@ async function refuseUnavailableName(
   if (refusal) throw new RefusalError(refusal)
 }
 
-export async function readProjects(database: DatabaseSession) {
+export async function readProjects(database: DatabaseSession): Promise<Project[]> {
   const projects = await database.orm.public.Project.include('links', (links) =>
     links
       .orderBy([(link) => link.createdAt.asc(), (link) => link.id.asc()])
@@ -51,22 +50,27 @@ export async function readProjects(database: DatabaseSession) {
   return projects.map((project) => ({
     id: project.id,
     name: project.name,
-    state: project.state satisfies ProjectState,
+    state: project.state,
     description: resolveField(project.detectedDescription, project.manualDescription),
     address: resolveField(project.detectedAddress, project.manualAddress),
     repositories: project.repositories
-      .map(({ repository, path }) => ({ fullName: repository.fullName, path }))
-      .toSorted((a, b) => a.fullName.localeCompare(b.fullName) || a.path.localeCompare(b.path)),
+      .map(({ repository, path }) => ({ id: repository.id, fullName: repository.fullName, path }))
+      .toSorted(
+        (first, second) =>
+          first.fullName.localeCompare(second.fullName) || first.path.localeCompare(second.path),
+      ),
     links: project.links.map((link) => ({
       ...resolveLink(link),
       service: { id: link.service.id, ...describeService(link.service) },
-      evidence: link.evidence.map(({ repository, commit, file, line, kind, signal }) => ({
+      evidence: link.evidence.map(({ id, repository, commit, file, line, kind, signal, url }) => ({
+        id,
         repository: repository.fullName,
         commit,
         file,
         line,
         kind,
         signal,
+        url,
       })),
     })),
   }))

@@ -1,7 +1,9 @@
 import type { Transaction } from '@src/db/client'
-import { linkService, rejectLink, restoreLink, updateLink } from '@src/db/links'
+import type { LinkChanges, NewLinks } from '@src/db/links'
+import { clearRejection, linkService, recordRejection, updateLink } from '@src/db/links'
 import { readProjects } from '@src/db/projects'
 import { readServices } from '@src/db/services'
+import type { Refusal } from '@src/domain/refusal'
 import { describe, expect, it } from 'vitest'
 import { createNamedProject } from './createNamedProject'
 import { inRolledBackTransaction } from './inRolledBackTransaction'
@@ -35,7 +37,11 @@ describe('linkService', () => {
     inRolledBackTransaction(async (transaction) => {
       const astro = await createNamedProject(transaction, 'astro')
       const playhub = await createNamedProject(transaction, 'playhub')
-      const choice = { serviceName: 'Plausible', usage: 'analytics', environment: 'all' } as const
+      const choice: Omit<NewLinks, 'projects'> = {
+        serviceName: 'Plausible',
+        usage: 'analytics',
+        environment: 'all',
+      }
 
       await linkService(transaction, {
         ...choice,
@@ -70,22 +76,35 @@ describe('linkService', () => {
   )
 
   it(
-    'accepts a second usage of the same service and refuses the same usage twice',
+    'accepts another usage or resource of the same service, not the same use twice',
     inRolledBackTransaction(async (transaction) => {
       const projectId = await createNamedProject(transaction, 'astro')
-      const choice = {
+      const choice: Omit<NewLinks, 'usage'> = {
         serviceName: 'GitHub',
         environment: 'all',
         projects: [{ projectId, resource: '' }],
-      } as const
+      }
       await linkService(transaction, { ...choice, usage: 'repository' })
       await linkService(transaction, { ...choice, usage: 'auth' })
 
-      const duplicate = linkService(transaction, { ...choice, usage: 'auth' })
+      await linkService(transaction, {
+        ...choice,
+        usage: 'auth',
+        projects: [{ projectId, resource: 'Second app' }],
+      })
 
-      await expect(duplicate).rejects.toMatchObject({ refusal: 'link-exists' })
+      const duplicate = linkService(transaction, {
+        ...choice,
+        usage: 'auth',
+        projects: [{ projectId, resource: ' second APP ' }],
+      })
+
+      await expect(duplicate).rejects.toMatchObject({
+        refusal: 'link-exists',
+        field: 'projects.0.resource',
+      })
       expect(await readServices(transaction)).toMatchObject([
-        { name: 'GitHub', isManual: false, links: [{}, {}] },
+        { name: 'GitHub', isManual: false, links: [{}, {}, {}] },
       ])
     }),
   )
@@ -110,12 +129,12 @@ describe('linkService', () => {
     }),
   )
 
-  it.each([
+  it.each<[Pick<NewLinks, 'serviceName' | 'usage'>, string, Refusal]>([
     [{ serviceName: 'Brevo', usage: 'database' }, '', 'usage-unsupported'],
     [{ serviceName: ' ', usage: 'email' }, '', 'name-missing'],
     [{ serviceName: 'Brevo', usage: 'email' }, 'postgresql://user:password@host/base', 'secret'],
     [{ serviceName: 'xkeysib-A1b2C3d4E5f6G7h8', usage: 'email' }, '', 'secret'],
-  ] as const)('refuses %j with the resource %j', (choice, resource, refusal) =>
+  ])('refuses %j with the resource %j', (choice, resource, refusal) =>
     inRolledBackTransaction(async (transaction) => {
       const projectId = await createNamedProject(transaction, 'astro')
 
@@ -176,22 +195,13 @@ describe('updateLink', () => {
   )
 
   it(
-    'edits the resource alone, even beside a manual link of the same usage',
+    'records only the values that differ from the detected ones',
     inRolledBackTransaction(async (transaction) => {
-      const { id, projectId } = await createDetectedLink(transaction)
-      await rejectLink(transaction, id)
-      await linkService(transaction, {
-        serviceName: 'Supabase',
-        usage: 'database',
-        environment: 'all',
-        projects: [{ projectId, resource: '' }],
-      })
-      const link = transaction.orm.public.Link.where({ id })
-      await link.updateFirst({ rejectedAt: null })
+      const { id } = await createDetectedLink(transaction)
 
       await updateLink(transaction, id, { usage: 'database', resource: 'corrected' })
 
-      expect(await link.first()).toMatchObject({
+      expect(await transaction.orm.public.Link.where({ id }).first()).toMatchObject({
         manualUsage: null,
         manualResource: 'corrected',
         manualEnvironment: null,
@@ -199,18 +209,19 @@ describe('updateLink', () => {
     }),
   )
 
-  it.each([
+  it.each<[LinkChanges, Refusal]>([
     [{ usage: 'email' }, 'usage-unsupported'],
     [{ resource: 'sbp_A1b2C3d4E5f6G7h8' }, 'secret'],
     [{ usage: 'storage' }, 'link-exists'],
-  ] as const)('refuses %j', (changes, refusal) =>
+    [{ usage: 'storage', resource: 'First-Scan' }, 'link-exists'],
+  ])('refuses %j', (changes, refusal) =>
     inRolledBackTransaction(async (transaction) => {
       const { id, projectId } = await createDetectedLink(transaction)
       await linkService(transaction, {
         serviceName: 'Supabase',
         usage: 'storage',
         environment: 'all',
-        projects: [{ projectId, resource: '' }],
+        projects: [{ projectId, resource: 'first-scan' }],
       })
 
       const update = updateLink(transaction, id, changes)
@@ -223,12 +234,12 @@ describe('updateLink', () => {
     'gives a rejected link the usage of an active one',
     inRolledBackTransaction(async (transaction) => {
       const { id, projectId } = await createDetectedLink(transaction)
-      await rejectLink(transaction, id)
+      await recordRejection(transaction, id)
       await linkService(transaction, {
         serviceName: 'Supabase',
         usage: 'storage',
         environment: 'all',
-        projects: [{ projectId, resource: '' }],
+        projects: [{ projectId, resource: 'first-scan' }],
       })
 
       await updateLink(transaction, id, { usage: 'storage' })
@@ -238,17 +249,34 @@ describe('updateLink', () => {
       })
     }),
   )
+
+  it(
+    'refuses the resource of another link of the same usage',
+    inRolledBackTransaction(async (transaction) => {
+      const { id, projectId } = await createDetectedLink(transaction)
+      await linkService(transaction, {
+        serviceName: 'Supabase',
+        usage: 'database',
+        environment: 'all',
+        projects: [{ projectId, resource: 'second-base' }],
+      })
+
+      const update = updateLink(transaction, id, { resource: 'second-base' })
+
+      await expect(update).rejects.toMatchObject({ refusal: 'link-exists' })
+    }),
+  )
 })
 
-describe('rejectLink and restoreLink', () => {
+describe('recordRejection and clearRejection', () => {
   it(
     'keeps a rejected link listed with its values, then restores it',
     inRolledBackTransaction(async (transaction) => {
       const { id } = await createDetectedLink(transaction)
 
-      await rejectLink(transaction, id)
+      await recordRejection(transaction, id)
       const rejected = await onlyLink(transaction)
-      await restoreLink(transaction, id)
+      await clearRejection(transaction, id)
       const restored = await onlyLink(transaction)
 
       expect(rejected).toMatchObject({ id, isRejected: true, usage: { value: 'database' } })
@@ -260,19 +288,21 @@ describe('rejectLink and restoreLink', () => {
     'refuses to restore a link replaced in the meantime',
     inRolledBackTransaction(async (transaction) => {
       const { id, projectId } = await createDetectedLink(transaction)
-      await rejectLink(transaction, id)
+      await recordRejection(transaction, id)
       await linkService(transaction, {
         serviceName: 'Supabase',
         usage: 'database',
         environment: 'all',
-        projects: [{ projectId, resource: '' }],
+        projects: [{ projectId, resource: 'first-scan' }],
       })
 
-      await expect(restoreLink(transaction, id)).rejects.toMatchObject({ refusal: 'link-exists' })
+      await expect(clearRejection(transaction, id)).rejects.toMatchObject({
+        refusal: 'link-exists',
+      })
     }),
   )
 
-  it.each([rejectLink, restoreLink])('%o refuses an unknown link', (change) =>
+  it.each([recordRejection, clearRejection])('%o refuses an unknown link', (change) =>
     inRolledBackTransaction(async (transaction) => {
       await expect(change(transaction, 'unknown')).rejects.toMatchObject({ refusal: 'not-found' })
     })(),

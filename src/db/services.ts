@@ -1,6 +1,7 @@
 import { resolveLink } from '@src/domain/link'
 import { RefusalError } from '@src/domain/refusal'
 import { refuseSecrets } from '@src/domain/secrets'
+import type { Service } from '@src/domain/service'
 import { describeService } from '@src/domain/service'
 import { serviceNameRefusal } from '@src/domain/serviceName'
 import type { Usage } from '@src/domain/usage'
@@ -12,13 +13,9 @@ export type ManualServiceValues = {
   readonly usage: Usage
 }
 
-export type Service = Awaited<ReturnType<typeof readServices>>[number]
-
-export async function readServices(database: DatabaseSession) {
+export async function readServices(database: DatabaseSession): Promise<Service[]> {
   const services = await database.orm.public.Service.include('links', (links) =>
-    links
-      .orderBy([(link) => link.createdAt.asc(), (link) => link.id.asc()])
-      .include('project', (project) => project.select('id', 'name', 'state')),
+    links.orderBy([(link) => link.createdAt.asc(), (link) => link.id.asc()]).include('project'),
   )
     .orderBy([(service) => service.createdAt.asc(), (service) => service.id.asc()])
     .all()
@@ -26,7 +23,14 @@ export async function readServices(database: DatabaseSession) {
   return services.map((service) => ({
     id: service.id,
     ...describeService(service),
-    links: service.links.map((link) => ({ ...resolveLink(link), project: link.project })),
+    links: service.links.map((link) => ({
+      ...resolveLink(link),
+      project: {
+        id: link.project.id,
+        name: link.project.name,
+        state: link.project.state,
+      },
+    })),
   }))
 }
 

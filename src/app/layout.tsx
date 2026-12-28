@@ -1,24 +1,29 @@
+import { readPreferences } from '@src/preferences/readPreferences'
 import type { Metadata } from 'next'
-import { Geist } from 'next/font/google'
+import { Inter } from 'next/font/google'
 import { connection } from 'next/server'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
 import type { ReactNode } from 'react'
 import '@src/styles/globals.css'
+import { TITLE_TEMPLATE } from './titleTemplate'
 
-const geist = Geist({ subsets: ['latin'], variable: '--font-geist' })
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 
 export const metadata: Metadata = {
-  title: { default: 'Astro', template: '%s · Astro' },
+  title: { default: 'Astro', template: TITLE_TEMPLATE },
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   await connection()
-  const locale = await getLocale()
-  const { ErrorPage } = await getMessages()
+  const [locale, { ErrorPage }, { theme }] = await Promise.all([
+    getLocale(),
+    getMessages(),
+    readPreferences(),
+  ])
 
   return (
-    <html lang={locale} className={geist.variable}>
+    <html lang={locale} data-theme={theme} className={inter.variable}>
       <body className="min-h-dvh antialiased">
         <NextIntlClientProvider messages={{ ErrorPage }}>{children}</NextIntlClientProvider>
       </body>

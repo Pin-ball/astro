@@ -8,6 +8,7 @@ export type CatalogService = {
 export const CATALOG: ReadonlyMap<string, CatalogService> = new Map(
   Object.entries<CatalogService>({
     github: { name: 'GitHub', usages: ['repository', 'auth'] },
+    gitlab: { name: 'GitLab', usages: ['repository', 'auth'] },
     vercel: { name: 'Vercel', usages: ['hosting'] },
     neon: { name: 'Neon', usages: ['database'] },
     supabase: { name: 'Supabase', usages: ['database', 'auth', 'storage'] },

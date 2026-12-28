@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'949857a63e7e4eb995b021941b71903ff44c05b86e60c4704c8f036785ff8f54'>;
+  StorageHashBase<'d048aa945f084b541a3550cee65f923b3948471ec93249646faaaf7be710465b'>;
 export type ExecutionHash =
   ExecutionHashBase<'370e4f5e1ed6bec8de63d0f736d42eb9f4d878bb9fc472b822baae70f2cfa5fe'>;
 export type ProfileHash =
@@ -545,6 +545,7 @@ export namespace Models {
     linkId: FieldOutputTypes['public']['Evidence']['linkId'];
     repositoryId: FieldOutputTypes['public']['Evidence']['repositoryId'];
     signal: FieldOutputTypes['public']['Evidence']['signal'];
+    url: FieldOutputTypes['public']['Evidence']['url'];
     link: public_Link;
     repository: public_Repository;
     readonly [RelationKeys]?: 'link' | 'repository';
@@ -594,8 +595,10 @@ export namespace Models {
     analyzedCommit: FieldOutputTypes['public']['Repository']['analyzedCommit'];
     createdAt: FieldOutputTypes['public']['Repository']['createdAt'];
     defaultBranch: FieldOutputTypes['public']['Repository']['defaultBranch'];
+    externalId: FieldOutputTypes['public']['Repository']['externalId'];
     fullName: FieldOutputTypes['public']['Repository']['fullName'];
     id: FieldOutputTypes['public']['Repository']['id'];
+    platform: FieldOutputTypes['public']['Repository']['platform'];
     updatedAt: FieldOutputTypes['public']['Repository']['updatedAt'];
     evidence: public_Evidence[];
     projects: public_ProjectRepository[];
@@ -687,6 +690,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly signal: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly url: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
@@ -1011,6 +1020,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly externalId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly fullName: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1018,6 +1033,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly platform: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
@@ -1032,15 +1053,8 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: 'repositories_full_name_key_70dc4ad0';
-                  readonly prefix: 'repositories_full_name_key';
-                  readonly expression: 'lower("fullName")';
-                  readonly unique: true;
-                },
-              ];
+              uniques: readonly [{ readonly columns: readonly ['platform', 'externalId'] }];
+              indexes: readonly [];
               foreignKeys: readonly [];
             };
             readonly services: {
@@ -1188,6 +1202,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly url: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
             };
             readonly relations: {
               readonly link: {
@@ -1224,6 +1242,7 @@ type ContractBase = Omit<
                 readonly linkId: { readonly column: 'linkId' };
                 readonly repositoryId: { readonly column: 'repositoryId' };
                 readonly signal: { readonly column: 'signal' };
+                readonly url: { readonly column: 'url' };
               };
             };
           };
@@ -1504,11 +1523,19 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly externalId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly fullName: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly platform: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -1552,8 +1579,10 @@ type ContractBase = Omit<
                 readonly analyzedCommit: { readonly column: 'analyzedCommit' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly defaultBranch: { readonly column: 'defaultBranch' };
+                readonly externalId: { readonly column: 'externalId' };
                 readonly fullName: { readonly column: 'fullName' };
                 readonly id: { readonly column: 'id' };
+                readonly platform: { readonly column: 'platform' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };

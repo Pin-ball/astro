@@ -1,15 +1,178 @@
 {
-  "Home": {
-    "database": "Base de données",
-    "databaseUnconfigured": "Non configurée : DATABASE_URL est absente du fichier .env",
-    "databaseFailed": "Connexion impossible ({code})",
-    "databaseReady": "Connectée, PostgreSQL {version}",
+  "Sidebar": {
+    "label": "Navigation",
+    "projects": "Projets",
+    "services": "Services",
+    "settings": "Réglages",
     "signOut": "Se déconnecter"
+  },
+  "Actions": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "undo": "Annuler",
+    "edit": "Modifier",
+    "editTitle": "Modifier {name}",
+    "retry": "Réessayer",
+    "loading": "Chargement",
+    "failed": "Modification non enregistrée. Réessaie.",
+    "corrected": "Valeur corrigée à la main",
+    "revertTo": "Revenir à « {value} »"
+  },
+  "List": {
+    "filter": "Filtrer",
+    "sort": "Trier",
+    "currentSort": "Tri actuel : {sort}",
+    "searchFilter": "Rechercher un filtre",
+    "choices": "{filter} : {count} choix",
+    "or": " ou ",
+    "removeFilter": "Retirer le filtre {filter}",
+    "visible": "{visible} sur {total}",
+    "noResult": "Aucun résultat.",
+    "showAll": "Tout afficher",
+    "projects": {
+      "search": "{count, plural, =0 {Rechercher un projet} one {Rechercher un projet} other {Rechercher parmi # projets}}",
+      "add": "Ajouter un projet",
+      "empty": "Aucun projet pour le moment."
+    },
+    "services": {
+      "search": "{count, plural, =0 {Rechercher un service} one {Rechercher un service} other {Rechercher parmi # services}}",
+      "add": "Ajouter un service",
+      "empty": "Aucun service pour le moment."
+    },
+    "sortByName": "Nom"
+  },
+  "Projects": {
+    "title": "Projets",
+    "state": "État",
+    "service": "Service",
+    "serviceCount": "Nombre de services",
+    "visit": "Voir le site",
+    "add": "Ajouter un projet",
+    "create": "Ajouter le projet",
+    "name": "Nom du projet",
+    "nameLocked": "Ce nom vient du dépôt",
+    "description": "Description",
+    "optionalDescription": "Description (facultative)",
+    "address": "Adresse du site",
+    "optionalAddress": "Adresse du site (facultative)",
+    "created": "Projet ajouté. Ajoute maintenant les services qu’il utilise.",
+    "saved": "Projet enregistré",
+    "archived": "Projet archivé",
+    "emptyTitle": "Aucun projet",
+    "emptyDescription": "Ajoute ton premier projet, puis les services qu’il utilise.",
+    "stateHints": {
+      "active": "En cours ou en ligne",
+      "paused": "Mis de côté pour l’instant",
+      "archived": "N’est plus compté dans les services"
+    }
+  },
+  "Services": {
+    "title": "Services",
+    "projectCount": "Nombre de projets",
+    "subtitle": "{count, plural, one {# projet} other {# projets}}, {usages}",
+    "summary": "{usages}. {count, plural, =0 {Aucun projet n’en dépend} one {Un projet en dépend} other {# projets en dépendent}}.",
+    "add": "Ajouter un service",
+    "saved": "Service enregistré",
+    "name": "Nom du service",
+    "create": "Créer « {name} »",
+    "alreadyLinked": "Déjà ajouté",
+    "usedBy": "Utilisé par",
+    "unused": "Aucun projet n’utilise ce service.",
+    "resourceOf": "{project} : base, compte ou domaine",
+    "addProject": "Ajouter un projet",
+    "addAnotherProject": "Ajouter un autre projet",
+    "removeProject": "Retirer {project}",
+    "linked": "{name} ajouté à {count, plural, one {un projet} other {# projets}}",
+    "emptyTitle": "Aucun service",
+    "emptyDescription": "Un service apparaît ici dès qu’un projet l’utilise.",
+    "submit": "Ajouter le service"
+  },
+  "Links": {
+    "title": "Services utilisés",
+    "add": "Ajouter un service",
+    "link": "Ajouter",
+    "usage": "Usage",
+    "environment": "Environnement",
+    "resource": "Base, compte ou domaine",
+    "manual": "Ajouté à la main",
+    "unknownUsage": "Usage à préciser",
+    "empty": "Aucun service pour le moment.",
+    "rejectedLinks": "Services retirés",
+    "edit": "Modifier l’utilisation de {service}",
+    "reject": "Retirer {service}",
+    "restore": "Rétablir",
+    "saved": "Modifications enregistrées",
+    "linked": "{service} ajouté au projet",
+    "rejected": "{service} retiré du projet",
+    "restored": "{service} rétabli dans le projet"
+  },
+  "Settings": {
+    "title": "Réglages",
+    "appearance": "Apparence",
+    "scope": "Ces choix ne s’appliquent qu’à ce navigateur.",
+    "theme": "Thème",
+    "language": "Langue",
+    "browserLanguage": "Langue du navigateur",
+    "themes": {
+      "dark": "Sombre",
+      "light": "Clair",
+      "system": "Système"
+    }
+  },
+  "Shortcuts": {
+    "title": "Raccourcis clavier",
+    "move": "Élément suivant ou précédent",
+    "search": "Rechercher dans la liste",
+    "close": "Fermer le menu ou effacer la recherche",
+    "help": "Afficher cette aide",
+    "dismiss": "Fermer"
+  },
+  "Database": {
+    "unavailable": "Base de données inaccessible",
+    "unconfigured": "La variable d’environnement DATABASE_URL n’est pas définie.",
+    "failed": "La connexion a échoué ({code}). Vérifie que PostgreSQL est démarré."
+  },
+  "States": {
+    "active": "Actif",
+    "paused": "En pause",
+    "archived": "Archivé"
+  },
+  "Environments": {
+    "all": "Tous les environnements",
+    "production": "Production",
+    "preview": "Préproduction"
+  },
+  "Usages": {
+    "repository": "Dépôt",
+    "hosting": "Hébergement",
+    "database": "Base de données",
+    "auth": "Authentification",
+    "email": "E-mail",
+    "domain": "Domaine",
+    "storage": "Stockage",
+    "payment": "Paiement",
+    "errorTracking": "Suivi des erreurs",
+    "analytics": "Mesure d’audience",
+    "other": "Autre"
+  },
+  "Refusals": {
+    "address-invalid": "Cette adresse n’est pas valide. Exemple : example.com",
+    "link-exists": "Ce projet utilise déjà ce service pour cet usage, avec la même base, le même compte ou le même domaine.",
+    "name-invalid": "Lettres sans accent, chiffres, points, tirets et tirets bas uniquement.",
+    "name-locked": "Ce nom ne peut pas être modifié.",
+    "name-missing": "Indique un nom.",
+    "name-taken": "Ce nom est déjà utilisé.",
+    "not-found": "Cet élément n’existe plus. Recharge la page.",
+    "project-missing": "Choisis au moins un projet.",
+    "secret": "Ce texte ressemble à une clé secrète. Astro refuse de l’enregistrer.",
+    "text-too-long": "Ce texte dépasse la limite de 500 caractères.",
+    "usage-missing": "Choisis un usage.",
+    "usage-unsupported": "Ce service ne propose pas cet usage."
   },
   "SignIn": {
     "title": "Connexion",
     "submit": "Continuer avec GitHub",
-    "unavailable": "Connexion indisponible. Le journal du serveur en donne la raison.",
+    "unavailable": "Connexion indisponible. Consulte le journal du serveur pour en connaître la cause.",
     "notOwner": "Ce compte GitHub n’a pas accès à Astro.",
     "cancelled": "Connexion annulée sur GitHub.",
     "failed": "La connexion a échoué. Réessaie."

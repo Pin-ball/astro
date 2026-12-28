@@ -1,4 +1,4 @@
-import { preferredLocale } from '@src/i18n/locale'
+import { parseLocale, preferredLocale } from '@src/i18n/locale'
 import { describe, expect, it } from 'vitest'
 
 describe('preferredLocale', () => {
@@ -13,5 +13,15 @@ describe('preferredLocale', () => {
     ['', 'en'],
   ])('reads %j as %s', (acceptLanguage, locale) => {
     expect(preferredLocale(acceptLanguage)).toBe(locale)
+  })
+})
+
+describe('parseLocale', () => {
+  it.each([
+    ['fr', 'fr'],
+    ['de', undefined],
+    [undefined, undefined],
+  ])('reads the stored choice %j as %j', (value, locale) => {
+    expect(parseLocale(value)).toBe(locale)
   })
 })

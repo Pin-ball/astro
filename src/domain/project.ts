@@ -1,3 +1,47 @@
-export const PROJECT_STATES = ['active', 'paused', 'archived'] as const
+import { compareNames } from './compareNames'
+import type { Link } from './link'
+import type { ProjectState } from './projectState'
+import { PROJECT_STATES } from './projectState'
+import type { ResolvedField } from './resolveField'
+import type { ServiceDescription } from './service'
 
-export type ProjectState = (typeof PROJECT_STATES)[number]
+export type Evidence = {
+  readonly id: string
+  readonly repository: string
+  readonly commit: string
+  readonly file: string
+  readonly line: number | null
+  readonly kind: 'package' | 'variable' | 'file'
+  readonly signal: string
+  readonly url: string
+}
+
+export type ProjectLink = Link & {
+  readonly service: ServiceDescription & { readonly id: string }
+  readonly evidence: readonly Evidence[]
+}
+
+export type ProjectRepository = {
+  readonly id: string
+  readonly fullName: string
+  readonly path: string
+}
+
+export type Project = {
+  readonly id: string
+  readonly name: string
+  readonly state: ProjectState
+  readonly description: ResolvedField<string>
+  readonly address: ResolvedField<string>
+  readonly repositories: readonly ProjectRepository[]
+  readonly links: readonly ProjectLink[]
+}
+
+type OrderedProject = Pick<Project, 'name' | 'state'>
+
+export function compareProjects(first: OrderedProject, second: OrderedProject): number {
+  return (
+    PROJECT_STATES.indexOf(first.state) - PROJECT_STATES.indexOf(second.state) ||
+    compareNames(first, second)
+  )
+}

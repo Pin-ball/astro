@@ -1,0 +1,37 @@
+import { RefusalError } from '@src/domain/refusal'
+import { refuseSecrets } from '@src/domain/secrets'
+import type { Usage } from '@src/domain/usage'
+import { USAGES } from '@src/domain/usage'
+import { z } from 'zod'
+
+const MAX_TEXT_LENGTH = 500
+
+function refuseLongText(text: string): void {
+  if (text.length > MAX_TEXT_LENGTH) throw new RefusalError('text-too-long')
+}
+
+export function refusing<Value>(check: (value: Value) => unknown) {
+  return (value: Value, context: z.RefinementCtx<Value>): void => {
+    try {
+      check(value)
+    } catch (error) {
+      if (!(error instanceof RefusalError)) throw error
+      context.addIssue({ code: 'custom', params: { error } })
+    }
+  }
+}
+
+export const ID = z.uuid()
+
+export const TEXT = z
+  .string()
+  .superRefine(refusing(refuseLongText))
+  .superRefine(refusing(refuseSecrets))
+
+export const USAGE = z.string().transform((value, context): Usage => {
+  const usage = USAGES.find((candidate) => candidate === value)
+  if (usage) return usage
+
+  context.addIssue({ code: 'custom', params: { error: new RefusalError('usage-missing') } })
+  return z.NEVER
+})

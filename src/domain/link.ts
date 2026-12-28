@@ -1,3 +1,4 @@
+import { isSameText } from '@src/lib/isSameText'
 import type { ResolvedField } from './resolveField'
 import { resolveField } from './resolveField'
 import type { Usage } from './usage'
@@ -36,4 +37,20 @@ export function resolveLink(record: LinkRecord): Link {
     isManual: record.detectionKey === null,
     isRejected: record.rejectedAt !== null,
   }
+}
+
+export function activeLinks<ActiveLink extends Pick<Link, 'isRejected'>>(
+  links: readonly ActiveLink[],
+): ActiveLink[] {
+  return links.filter((link) => !link.isRejected)
+}
+
+export function hasSameUse(
+  first: Pick<Link, 'usage' | 'resource'>,
+  second: Pick<Link, 'usage' | 'resource'>,
+): boolean {
+  return (
+    first.usage.value === second.usage.value &&
+    isSameText(first.resource.value ?? '', second.resource.value ?? '')
+  )
 }

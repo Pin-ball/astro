@@ -1,8 +1,8 @@
 import type { Access } from '@src/access/createAccess'
 import { createAccess } from '@src/access/createAccess'
 import { createGuard } from '@src/access/createGuard'
-import { CALLBACK_PATH } from '@src/access/paths'
 import type { AccessSettings } from '@src/config/readAccessConfig'
+import { PATHS } from '@src/paths'
 import { NextRequest } from 'next/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -58,7 +58,7 @@ async function signIn(access: Access, profileId: number) {
   browser.store(headers)
 
   const state = new URL(url).searchParams.get('state') ?? ''
-  const callback = `${APP_URL}${CALLBACK_PATH}?code=code&state=${state}`
+  const callback = `${APP_URL}${PATHS.signInCallback}?code=code&state=${state}`
   const response = await access.finishSignIn(new Request(callback, { headers: browser.headers }))
   browser.store(response.headers)
 
@@ -94,7 +94,7 @@ describe('without a session', () => {
     expect((await visit(createAccess(SETTINGS), '/', undefined, 'POST')).status).toBe(401)
   })
 
-  it.each(['/sign-in', '/icon.svg', CALLBACK_PATH])('opens %s', async (path) => {
+  it.each(['/sign-in', '/icon.svg', PATHS.signInCallback])('opens %s', async (path) => {
     expect((await visit(createAccess(SETTINGS), path)).status).toBe(200)
   })
 

@@ -4,6 +4,12 @@ export const LOCALES = [DEFAULT_LOCALE, 'fr'] as const
 
 export type Locale = (typeof LOCALES)[number]
 
+export const LOCALE_COOKIE = 'locale'
+
+export function parseLocale(value: string | undefined): Locale | undefined {
+  return LOCALES.find((locale) => locale === value)
+}
+
 function parsePreference(entry: string): { language: string; quality: number } {
   const [tag = '', ...parameters] = entry.split(';').map((part) => part.trim().toLowerCase())
   const [language = ''] = tag.split('-')

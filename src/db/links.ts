@@ -1,12 +1,13 @@
-import type { LinkEnvironment } from '@src/domain/link'
-import { resolveLink } from '@src/domain/link'
+import type { Link, LinkEnvironment } from '@src/domain/link'
+import { hasSameUse, resolveLink } from '@src/domain/link'
 import { RefusalError } from '@src/domain/refusal'
-import { manualText, manualValue, newManualText } from '@src/domain/resolveField'
+import { manualText, manualValue, newManualText, resolveField } from '@src/domain/resolveField'
 import { refuseSecrets } from '@src/domain/secrets'
 import type { ServiceOrigin } from '@src/domain/service'
 import { describeService } from '@src/domain/service'
-import { findCatalogKey, normalizeServiceName } from '@src/domain/serviceName'
+import { findCatalogKey } from '@src/domain/serviceName'
 import type { Usage } from '@src/domain/usage'
+import { isSameText } from '@src/lib/isSameText'
 import type { DatabaseSession, Transaction } from './client'
 import { lockServices } from './lockTable'
 
@@ -23,10 +24,9 @@ export type LinkChanges = {
   readonly environment?: LinkEnvironment
 }
 
-type LinkTarget = {
+type LinkTarget = Pick<Link, 'usage' | 'resource'> & {
   readonly projectId: string
   readonly serviceId: string
-  readonly usage: Usage | null
 }
 
 function refuseUnsupportedUsage(service: ServiceOrigin, usage: Usage): void {
@@ -41,10 +41,7 @@ async function findOrCreateService(transaction: Transaction, name: string, usage
   }
 
   const manualServices = await services.where({ catalogKey: null }).all()
-  const normalizedName = normalizeServiceName(name)
-  const existingService = manualServices.find(
-    (service) => normalizeServiceName(service.name ?? '') === normalizedName,
-  )
+  const existingService = manualServices.find((service) => isSameText(service.name ?? '', name))
 
   return existingService ?? (await services.create({ name, usage }))
 }
@@ -56,16 +53,17 @@ async function lockProject(transaction: Transaction, id: string): Promise<void> 
 
 async function refuseDuplicate(
   transaction: Transaction,
-  { projectId, serviceId, usage }: LinkTarget,
+  target: LinkTarget,
+  field?: string,
 ): Promise<void> {
   const activeLinks = await transaction.orm.public.Link.where({
-    projectId,
-    serviceId,
+    projectId: target.projectId,
+    serviceId: target.serviceId,
     rejectedAt: null,
   }).all()
 
-  const isDuplicate = activeLinks.some((link) => resolveLink(link).usage.value === usage)
-  if (isDuplicate) throw new RefusalError('link-exists')
+  const isDuplicate = activeLinks.some((link) => hasSameUse(resolveLink(link), target))
+  if (isDuplicate) throw new RefusalError('link-exists', field)
 }
 
 async function findLinkInLockedProject(transaction: Transaction, id: string) {
@@ -80,33 +78,41 @@ async function findLinkInLockedProject(transaction: Transaction, id: string) {
   return link
 }
 
-export async function linkService(database: DatabaseSession, values: NewLinks): Promise<void> {
+export async function linkService(database: DatabaseSession, values: NewLinks): Promise<string> {
   const serviceName = values.serviceName.trim()
   if (!serviceName) throw new RefusalError('name-missing')
   if (values.projects.length === 0) throw new RefusalError('project-missing')
   refuseSecrets(serviceName, ...values.projects.map((project) => project.resource))
 
-  await database.transaction(async (transaction) => {
+  return database.transaction(async (transaction) => {
     await lockServices(transaction)
     const service = await findOrCreateService(transaction, serviceName, values.usage)
     refuseUnsupportedUsage(service, values.usage)
 
-    for (const { projectId, resource } of values.projects) {
+    for (const [index, { projectId, resource }] of values.projects.entries()) {
+      const manualResource = newManualText(resource)
       await lockProject(transaction, projectId)
-      await refuseDuplicate(transaction, {
-        projectId,
-        serviceId: service.id,
-        usage: values.usage,
-      })
+      await refuseDuplicate(
+        transaction,
+        {
+          projectId,
+          serviceId: service.id,
+          usage: resolveField(null, values.usage),
+          resource: resolveField(null, manualResource),
+        },
+        `projects.${index}.resource`,
+      )
 
       await transaction.orm.public.Link.create({
         projectId,
         serviceId: service.id,
         manualUsage: values.usage,
-        manualResource: newManualText(resource),
+        manualResource,
         manualEnvironment: values.environment,
       })
     }
+
+    return service.id
   })
 }
 
@@ -118,15 +124,13 @@ export async function updateLink(
   if (changes.resource !== undefined) refuseSecrets(changes.resource)
 
   await database.transaction(async (transaction) => {
+    await lockServices(transaction)
     const link = await findLinkInLockedProject(transaction, id)
-    const { usage } = changes
-    if (usage !== undefined && usage !== resolveLink(link).usage.value) {
-      refuseUnsupportedUsage(link.service, usage)
-      if (link.rejectedAt === null) await refuseDuplicate(transaction, { ...link, usage })
-    }
-
-    await transaction.orm.public.Link.where({ id }).updateFirst({
-      manualUsage: manualValue({ detected: link.detectedUsage, manual: link.manualUsage }, usage),
+    const corrections = {
+      manualUsage: manualValue(
+        { detected: link.detectedUsage, manual: link.manualUsage },
+        changes.usage,
+      ),
       manualResource: manualText(
         { detected: link.detectedResource, manual: link.manualResource },
         changes.resource,
@@ -135,21 +139,32 @@ export async function updateLink(
         { detected: link.detectedEnvironment, manual: link.manualEnvironment },
         changes.environment,
       ),
-    })
+    }
+    const current = resolveLink(link)
+    const next = resolveLink({ ...link, ...corrections })
+
+    if (next.usage.value !== null && next.usage.value !== current.usage.value) {
+      refuseUnsupportedUsage(link.service, next.usage.value)
+    }
+    if (!(current.isRejected || hasSameUse(current, next))) {
+      await refuseDuplicate(transaction, { ...link, ...next })
+    }
+
+    await transaction.orm.public.Link.where({ id }).updateFirst(corrections)
   })
 }
 
-export async function rejectLink(database: DatabaseSession, id: string): Promise<void> {
+export async function recordRejection(database: DatabaseSession, id: string): Promise<void> {
   const link = await database.orm.public.Link.where({ id }).updateFirst({ rejectedAt: new Date() })
   if (!link) throw new RefusalError('not-found')
 }
 
-export async function restoreLink(database: DatabaseSession, id: string): Promise<void> {
+export async function clearRejection(database: DatabaseSession, id: string): Promise<void> {
   await database.transaction(async (transaction) => {
     const link = await findLinkInLockedProject(transaction, id)
     if (link.rejectedAt === null) return
 
-    await refuseDuplicate(transaction, { ...link, usage: resolveLink(link).usage.value })
+    await refuseDuplicate(transaction, { ...link, ...resolveLink(link) })
     await transaction.orm.public.Link.where({ id }).updateFirst({ rejectedAt: null })
   })
 }
