@@ -1,12 +1,7 @@
-export type RepositoryReference = {
-  readonly externalId: string
-  readonly fullName: string
-  readonly defaultBranch: string
-}
+import type { DeployedEnvironment } from '@src/domain/deployment'
+import type { RepositoryDescription, RepositoryReference } from '@src/domain/repositoryReading'
 
-export type RemoteRepository = RepositoryReference & {
-  readonly description: string | null
-  readonly address: string | null
+export type RemoteRepository = RepositoryDescription & {
   readonly isArchived: boolean
   readonly isFork: boolean
   readonly pushedAt: Date | null
@@ -22,26 +17,13 @@ export type FileLocation = {
   readonly path: string
 }
 
-export type Deployment = {
-  readonly commit: string
-  readonly status: 'pending' | 'succeeded' | 'failed' | 'replaced'
-  readonly address: string | null
-  readonly createdAt: Date
-}
-
-export type DeployedEnvironment = {
-  readonly name: string
-  readonly isProduction: boolean
-  readonly latest: Deployment
-  readonly online: Deployment | null
-  readonly isTruncated: boolean
-}
-
 export type CodeReader = {
   readonly listRepositories: () => Promise<RemoteRepository[]>
+  readonly refreshRepository: (repository: RepositoryReference) => Promise<RemoteRepository>
   readonly findLastCommit: (repository: RepositoryReference) => Promise<string | null>
   readonly listFiles: (repository: RepositoryReference, commit: string) => Promise<FileTree>
   readonly readFile: (repository: RepositoryReference, location: FileLocation) => Promise<string>
+  readonly repositoryUrl: (repository: RepositoryReference) => string
   readonly fileUrl: (
     repository: RepositoryReference,
     location: FileLocation,

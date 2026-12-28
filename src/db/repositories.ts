@@ -1,0 +1,108 @@
+import { detectedAddress, detectedText } from '@src/domain/detectedText'
+import { projectNameRefusal, projectNamesFor } from '@src/domain/projectName'
+import { RefusalError } from '@src/domain/refusal'
+import type { RepositoryDescription } from '@src/domain/repositoryReading'
+import { isSameText } from '@src/lib/isSameText'
+import type { DatabaseSession, Transaction } from './client'
+import { lockProjects } from './lockTable'
+
+export type TrackedRepository = RepositoryDescription & { readonly platform: string }
+
+export type TrackedChoice = {
+  readonly platforms: readonly string[]
+  readonly repositories: readonly TrackedRepository[]
+}
+
+type NamedRepository = Pick<TrackedRepository, 'platform' | 'fullName'>
+
+function findFreeName(repository: NamedRepository, takenNames: readonly string[]): string {
+  const names = projectNamesFor(repository.platform, repository.fullName)
+  const name = names.find((candidate) => !projectNameRefusal(candidate, takenNames))
+  if (name === undefined) throw new RefusalError('name-taken')
+
+  return name
+}
+
+async function findOrCreateProject(
+  transaction: Transaction,
+  repository: TrackedRepository,
+): Promise<string> {
+  const projects = await transaction.orm.public.Project.include('repositories').all()
+  const [shortName = ''] = projectNamesFor(repository.platform, repository.fullName)
+  const manualProject = projects.find(
+    ({ name, repositories }) => repositories.length === 0 && isSameText(name, shortName),
+  )
+  if (manualProject) return manualProject.id
+
+  const takenNames = projects.map(({ name }) => name)
+  const project = await transaction.orm.public.Project.create({
+    name: findFreeName(repository, takenNames),
+  })
+
+  return project.id
+}
+
+async function trackRepository(
+  transaction: Transaction,
+  repository: TrackedRepository,
+): Promise<void> {
+  const { platform, externalId, fullName, defaultBranch } = repository
+  const repositories = transaction.orm.public.Repository
+  const knownRepository = await repositories.where({ platform, externalId }).first()
+  if (knownRepository) {
+    await repositories.where({ id: knownRepository.id }).updateFirst({ isTracked: true })
+    return
+  }
+
+  const { id } = await repositories.create({ platform, externalId, fullName, defaultBranch })
+  const projectId = await findOrCreateProject(transaction, repository)
+  await transaction.orm.public.ProjectRepository.create({ projectId, repositoryId: id })
+  await transaction.orm.public.Project.where({ id: projectId }).updateFirst({
+    detectedDescription: detectedText(repository.description),
+    detectedAddress: detectedAddress(repository.address),
+  })
+}
+
+export async function saveTrackedRepositories(
+  database: DatabaseSession,
+  { platforms, repositories }: TrackedChoice,
+): Promise<void> {
+  await database.transaction(async (transaction) => {
+    await lockProjects(transaction)
+    for (const platform of platforms) {
+      await transaction.orm.public.Repository.where({ platform }).updateAll({ isTracked: false })
+    }
+    for (const repository of repositories) await trackRepository(transaction, repository)
+  })
+}
+
+export async function saveDescription(
+  transaction: Transaction,
+  repositoryId: string,
+  { fullName, defaultBranch, description, address }: RepositoryDescription,
+): Promise<void> {
+  const repositories = transaction.orm.public.Repository.where({ id: repositoryId })
+  const previous = await repositories.firstOrThrow()
+
+  await repositories.updateFirst({ fullName, defaultBranch })
+
+  const projects = await transaction.orm.public.Project.include('repositories').all()
+  const describedProjects = projects.filter(
+    (project) =>
+      project.repositories.length === 1 && project.repositories[0]?.repositoryId === repositoryId,
+  )
+
+  for (const { id, name } of describedProjects) {
+    const isNamedAfterRepository = projectNamesFor(previous.platform, previous.fullName).some(
+      (repositoryName) => isSameText(repositoryName, name),
+    )
+    const otherNames = projects.filter((other) => other.id !== id).map((other) => other.name)
+    const isRenamed = isNamedAfterRepository && previous.fullName !== fullName
+
+    await transaction.orm.public.Project.where({ id }).updateFirst({
+      name: isRenamed ? findFreeName({ platform: previous.platform, fullName }, otherNames) : name,
+      detectedDescription: detectedText(description),
+      detectedAddress: detectedAddress(address),
+    })
+  }
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env -S node
-import type { Contract as End } from '../../snapshots/d048aa945f084b541a3550cee65f923b3948471ec93249646faaaf7be710465b/contract';
-import endContract from '../../snapshots/d048aa945f084b541a3550cee65f923b3948471ec93249646faaaf7be710465b/contract.json' with { type: 'json' };
+import type { Contract as End } from '../../snapshots/0d00c5200ef43a57b9824272709e0ee97b49c06788a9b3aedd145d74ea4125e5/contract';
+import endContract from '../../snapshots/0d00c5200ef43a57b9824272709e0ee97b49c06788a9b3aedd145d74ea4125e5/contract.json' with { type: 'json' };
 import {
   Migration,
   MigrationCLI,
@@ -19,10 +19,34 @@ export default class M extends Migration<never, End> {
       this.createSchema({ schema: 'public' }),
       this.createTable({
         schema: 'public',
+        table: 'deployments',
+        columns: [
+          col('address', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('commit', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('deployedAt', 'timestamptz(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+          col('environment', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('isProduction', 'bool', { notNull: true, codecRef: { codecId: 'pg/bool@1' } }),
+          col('repositoryId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('status', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+        ],
+        constraints: [
+          primaryKey(['id']),
+          checkExpression(
+            'deployments_status_check_6f5d4d72',
+            sql`"status" IN ('pending', 'succeeded', 'failed', 'replaced')`,
+          ),
+        ],
+      }),
+      this.createTable({
+        schema: 'public',
         table: 'evidence',
         columns: [
-          col('commit', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
-          col('file', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('commit', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('file', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('kind', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('line', 'int4', { codecRef: { codecId: 'pg/int4@1' } }),
@@ -34,8 +58,8 @@ export default class M extends Migration<never, End> {
         constraints: [
           primaryKey(['id']),
           checkExpression(
-            'evidence_kind_check_141c6a56',
-            sql`"kind" IN ('package', 'variable', 'file')`,
+            'evidence_kind_check_27d8ffd0',
+            sql`"kind" IN ('package', 'variable', 'file', 'deployment', 'repository')`,
           ),
         ],
       }),
@@ -55,6 +79,9 @@ export default class M extends Migration<never, End> {
           col('manualEnvironment', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('manualResource', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('manualUsage', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('missingSince', 'timestamptz(3)', {
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
           col('projectId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('rejectedAt', 'timestamptz(3)', {
             codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
@@ -148,8 +175,81 @@ export default class M extends Migration<never, End> {
           col('externalId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('fullName', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('isTracked', 'bool', {
+            notNull: true,
+            default: lit(true),
+            codecRef: { codecId: 'pg/bool@1' },
+          }),
           col('platform', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('updatedAt', 'timestamptz(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+        ],
+        constraints: [primaryKey(['id'])],
+      }),
+      this.createTable({
+        schema: 'public',
+        table: 'scan_steps',
+        columns: [
+          col('failure', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('finishedAt', 'timestamptz(3)', {
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+          col('hasNewCode', 'bool', {
+            notNull: true,
+            default: lit(false),
+            codecRef: { codecId: 'pg/bool@1' },
+          }),
+          col('hasNewVersion', 'bool', {
+            notNull: true,
+            default: lit(false),
+            codecRef: { codecId: 'pg/bool@1' },
+          }),
+          col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('isPartial', 'bool', {
+            notNull: true,
+            default: lit(false),
+            codecRef: { codecId: 'pg/bool@1' },
+          }),
+          col('missingLinks', 'int4', {
+            notNull: true,
+            default: lit(0),
+            codecRef: { codecId: 'pg/int4@1' },
+          }),
+          col('newLinks', 'int4', {
+            notNull: true,
+            default: lit(0),
+            codecRef: { codecId: 'pg/int4@1' },
+          }),
+          col('repositoryId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('scanId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('startedAt', 'timestamptz(3)', {
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+          col('state', 'text', {
+            notNull: true,
+            default: lit('pending'),
+            codecRef: { codecId: 'pg/text@1' },
+          }),
+        ],
+        constraints: [
+          primaryKey(['id']),
+          checkExpression(
+            'scan_steps_state_check_daf82d99',
+            sql`"state" IN ('pending', 'running', 'done', 'failed')`,
+          ),
+        ],
+      }),
+      this.createTable({
+        schema: 'public',
+        table: 'scans',
+        columns: [
+          col('finishedAt', 'timestamptz(3)', {
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+          col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('startedAt', 'timestamptz(3)', {
             notNull: true,
             codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
           }),
@@ -205,9 +305,21 @@ export default class M extends Migration<never, End> {
       }),
       this.addUnique({
         schema: 'public',
+        table: 'scan_steps',
+        constraint: 'scan_steps_scanId_repositoryId_key',
+        columns: ['scanId', 'repositoryId'],
+      }),
+      this.addUnique({
+        schema: 'public',
         table: 'services',
         constraint: 'services_catalogKey_key',
         columns: ['catalogKey'],
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'deployments',
+        index: 'deployments_repositoryId_idx_dce7a8ba',
+        columns: ['repositoryId'],
       }),
       this.createIndex({
         schema: 'public',
@@ -236,10 +348,33 @@ export default class M extends Migration<never, End> {
       }),
       this.createIndex({
         schema: 'public',
+        table: 'scan_steps',
+        index: 'scan_steps_repositoryId_idx_dce7a8ba',
+        columns: ['repositoryId'],
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'scans',
+        index: 'scans_active_key_0c2ae03c',
+        expression: sql`("finishedAt" IS NULL)`,
+        extras: { where: sql`"finishedAt" IS NULL`, unique: true },
+      }),
+      this.createIndex({
+        schema: 'public',
         table: 'services',
         index: 'services_name_key_e40b0be1',
         expression: sql`lower(name)`,
         extras: { unique: true },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'deployments',
+        foreignKey: {
+          name: 'deployments_repositoryId_fkey',
+          columns: ['repositoryId'],
+          references: { schema: 'public', table: 'repositories', columns: ['id'] },
+          onDelete: 'cascade',
+        },
       }),
       this.addForeignKey({
         schema: 'public',
@@ -297,6 +432,26 @@ export default class M extends Migration<never, End> {
           name: 'project_repositories_projectId_fkey',
           columns: ['projectId'],
           references: { schema: 'public', table: 'projects', columns: ['id'] },
+          onDelete: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'scan_steps',
+        foreignKey: {
+          name: 'scan_steps_repositoryId_fkey',
+          columns: ['repositoryId'],
+          references: { schema: 'public', table: 'repositories', columns: ['id'] },
+          onDelete: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'scan_steps',
+        foreignKey: {
+          name: 'scan_steps_scanId_fkey',
+          columns: ['scanId'],
+          references: { schema: 'public', table: 'scans', columns: ['id'] },
           onDelete: 'cascade',
         },
       }),

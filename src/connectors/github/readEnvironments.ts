@@ -1,4 +1,4 @@
-import type { DeployedEnvironment, Deployment } from '../contract'
+import type { DeployedEnvironment, Deployment, DeploymentStatus } from '@src/domain/deployment'
 import type { RequestHeaders } from '../request'
 import { requestJson, requestPages } from '../request'
 import type { GithubDeployment, GithubDeploymentState } from './schemas'
@@ -8,7 +8,7 @@ const MAX_PAGES = 5
 const MAX_ENVIRONMENTS = 5
 const MAX_DEPLOYMENTS_PER_ENVIRONMENT = 10
 
-const STATUSES: Record<GithubDeploymentState, Deployment['status']> = {
+const STATUSES: Record<GithubDeploymentState, DeploymentStatus> = {
   error: 'failed',
   failure: 'failed',
   inactive: 'replaced',

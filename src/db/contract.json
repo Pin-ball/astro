@@ -4,6 +4,10 @@
   "target": "postgres",
   "profileHash": "920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7",
   "roots": {
+    "deployments": {
+      "model": "Deployment",
+      "namespace": "public"
+    },
     "evidence": {
       "model": "Evidence",
       "namespace": "public"
@@ -24,6 +28,14 @@
       "model": "Repository",
       "namespace": "public"
     },
+    "scan_steps": {
+      "model": "ScanStep",
+      "namespace": "public"
+    },
+    "scans": {
+      "model": "Scan",
+      "namespace": "public"
+    },
     "services": {
       "model": "Service",
       "namespace": "public"
@@ -33,6 +45,27 @@
     "namespaces": {
       "public": {
         "enum": {
+          "DeploymentStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "pending",
+                "value": "pending"
+              },
+              {
+                "name": "succeeded",
+                "value": "succeeded"
+              },
+              {
+                "name": "failed",
+                "value": "failed"
+              },
+              {
+                "name": "replaced",
+                "value": "replaced"
+              }
+            ]
+          },
           "EvidenceKind": {
             "codecId": "pg/text@1",
             "members": [
@@ -47,6 +80,14 @@
               {
                 "name": "file",
                 "value": "file"
+              },
+              {
+                "name": "deployment",
+                "value": "deployment"
+              },
+              {
+                "name": "repository",
+                "value": "repository"
               }
             ]
           },
@@ -81,6 +122,27 @@
               {
                 "name": "archived",
                 "value": "archived"
+              }
+            ]
+          },
+          "ScanStepState": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "pending",
+                "value": "pending"
+              },
+              {
+                "name": "running",
+                "value": "running"
+              },
+              {
+                "name": "done",
+                "value": "done"
+              },
+              {
+                "name": "failed",
+                "value": "failed"
               }
             ]
           },
@@ -135,8 +197,15 @@
           }
         },
         "models": {
-          "Evidence": {
+          "Deployment": {
             "fields": {
+              "address": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "commit": {
                 "nullable": false,
                 "type": {
@@ -144,8 +213,118 @@
                   "kind": "scalar"
                 }
               },
-              "file": {
+              "deployedAt": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "environment": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "isProduction": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "repositoryId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "DeploymentStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "repository": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "repositoryId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Repository",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "address": {
+                  "column": "address"
+                },
+                "commit": {
+                  "column": "commit"
+                },
+                "deployedAt": {
+                  "column": "deployedAt"
+                },
+                "environment": {
+                  "column": "environment"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isProduction": {
+                  "column": "isProduction"
+                },
+                "repositoryId": {
+                  "column": "repositoryId"
+                },
+                "status": {
+                  "column": "status"
+                }
+              },
+              "namespaceId": "public",
+              "table": "deployments"
+            }
+          },
+          "Evidence": {
+            "fields": {
+              "commit": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "file": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -367,6 +546,16 @@
                   "plane": "domain"
                 }
               },
+              "missingSince": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "projectId": {
                 "nullable": false,
                 "type": {
@@ -479,6 +668,9 @@
                 },
                 "manualUsage": {
                   "column": "manualUsage"
+                },
+                "missingSince": {
+                  "column": "missingSince"
                 },
                 "projectId": {
                   "column": "projectId"
@@ -762,6 +954,13 @@
                   "kind": "scalar"
                 }
               },
+              "isTracked": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "platform": {
                 "nullable": false,
                 "type": {
@@ -781,6 +980,21 @@
               }
             },
             "relations": {
+              "deployments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "repositoryId"
+                  ]
+                },
+                "to": {
+                  "model": "Deployment",
+                  "namespace": "public"
+                }
+              },
               "evidence": {
                 "cardinality": "1:N",
                 "on": {
@@ -810,6 +1024,21 @@
                   "model": "ProjectRepository",
                   "namespace": "public"
                 }
+              },
+              "scanSteps": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "repositoryId"
+                  ]
+                },
+                "to": {
+                  "model": "ScanStep",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -832,6 +1061,9 @@
                 "id": {
                   "column": "id"
                 },
+                "isTracked": {
+                  "column": "isTracked"
+                },
                 "platform": {
                   "column": "platform"
                 },
@@ -841,6 +1073,245 @@
               },
               "namespaceId": "public",
               "table": "repositories"
+            }
+          },
+          "Scan": {
+            "fields": {
+              "finishedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "startedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "steps": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "scanId"
+                  ]
+                },
+                "to": {
+                  "model": "ScanStep",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "finishedAt": {
+                  "column": "finishedAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "startedAt": {
+                  "column": "startedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "scans"
+            }
+          },
+          "ScanStep": {
+            "fields": {
+              "failure": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "finishedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "hasNewCode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "hasNewVersion": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "isPartial": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "missingLinks": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "newLinks": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "repositoryId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "scanId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "startedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "state": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ScanStepState",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "repository": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "repositoryId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Repository",
+                  "namespace": "public"
+                }
+              },
+              "scan": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "scanId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Scan",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "failure": {
+                  "column": "failure"
+                },
+                "finishedAt": {
+                  "column": "finishedAt"
+                },
+                "hasNewCode": {
+                  "column": "hasNewCode"
+                },
+                "hasNewVersion": {
+                  "column": "hasNewVersion"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isPartial": {
+                  "column": "isPartial"
+                },
+                "missingLinks": {
+                  "column": "missingLinks"
+                },
+                "newLinks": {
+                  "column": "newLinks"
+                },
+                "repositoryId": {
+                  "column": "repositoryId"
+                },
+                "scanId": {
+                  "column": "scanId"
+                },
+                "startedAt": {
+                  "column": "startedAt"
+                },
+                "state": {
+                  "column": "state"
+                }
+              },
+              "namespaceId": "public",
+              "table": "scan_steps"
             }
           },
           "Service": {
@@ -951,11 +1422,109 @@
       "public": {
         "entries": {
           "table": {
+            "deployments": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('pending', 'succeeded', 'failed', 'replaced')",
+                  "name": "deployments_status_check_6f5d4d72",
+                  "prefix": "deployments_status_check"
+                }
+              ],
+              "columns": {
+                "address": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "commit": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "deployedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "environment": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "isProduction": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "nullable": false
+                },
+                "repositoryId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "DeploymentStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "deployments_repositoryId_idx_dce7a8ba"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "repositoryId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "deployments"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "repositories"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "repositoryId"
+                  ],
+                  "name": "deployments_repositoryId_idx_dce7a8ba",
+                  "prefix": "deployments_repositoryId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "evidence": {
               "checks": [
                 {
-                  "expression": "\"kind\" IN ('package', 'variable', 'file')",
-                  "name": "evidence_kind_check_141c6a56",
+                  "expression": "\"kind\" IN ('package', 'variable', 'file', 'deployment', 'repository')",
+                  "name": "evidence_kind_check_27d8ffd0",
                   "prefix": "evidence_kind_check"
                 }
               ],
@@ -963,12 +1532,12 @@
                 "commit": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "file": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "id": {
                   "codecId": "pg/text@1",
@@ -1177,6 +1746,14 @@
                     "entityName": "Usage",
                     "namespaceId": "public",
                     "plane": "storage"
+                  }
+                },
+                "missingSince": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
                   }
                 },
                 "projectId": {
@@ -1470,6 +2047,15 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "isTracked": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
                 "platform": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1499,6 +2085,216 @@
                   ]
                 }
               ]
+            },
+            "scan_steps": {
+              "checks": [
+                {
+                  "expression": "\"state\" IN ('pending', 'running', 'done', 'failed')",
+                  "name": "scan_steps_state_check_daf82d99",
+                  "prefix": "scan_steps_state_check"
+                }
+              ],
+              "columns": {
+                "failure": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "finishedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "hasNewCode": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "hasNewVersion": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "isPartial": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "missingLinks": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "newLinks": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "repositoryId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "scanId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "startedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "state": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "pending"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ScanStepState",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "scan_steps_repositoryId_idx_dce7a8ba"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "repositoryId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "scan_steps"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "repositories"
+                  }
+                },
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "scanId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "scan_steps"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "scans"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "repositoryId"
+                  ],
+                  "name": "scan_steps_repositoryId_idx_dce7a8ba",
+                  "prefix": "scan_steps_repositoryId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "scanId",
+                    "repositoryId"
+                  ]
+                }
+              ]
+            },
+            "scans": {
+              "columns": {
+                "finishedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "startedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "expression": "(\"finishedAt\" IS NULL)",
+                  "name": "scans_active_key_0c2ae03c",
+                  "prefix": "scans_active_key",
+                  "unique": true,
+                  "where": "\"finishedAt\" IS NULL"
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
             },
             "services": {
               "checks": [
@@ -1581,12 +2377,23 @@
             }
           },
           "valueSet": {
+            "DeploymentStatus": {
+              "kind": "valueSet",
+              "values": [
+                "pending",
+                "succeeded",
+                "failed",
+                "replaced"
+              ]
+            },
             "EvidenceKind": {
               "kind": "valueSet",
               "values": [
                 "package",
                 "variable",
-                "file"
+                "file",
+                "deployment",
+                "repository"
               ]
             },
             "LinkEnvironment": {
@@ -1603,6 +2410,15 @@
                 "active",
                 "paused",
                 "archived"
+              ]
+            },
+            "ScanStepState": {
+              "kind": "valueSet",
+              "values": [
+                "pending",
+                "running",
+                "done",
+                "failed"
               ]
             },
             "Usage": {
@@ -1627,12 +2443,23 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d048aa945f084b541a3550cee65f923b3948471ec93249646faaaf7be710465b"
+    "storageHash": "0d00c5200ef43a57b9824272709e0ee97b49c06788a9b3aedd145d74ea4125e5"
   },
   "execution": {
-    "executionHash": "370e4f5e1ed6bec8de63d0f736d42eb9f4d878bb9fc472b822baae70f2cfa5fe",
+    "executionHash": "f638e4ec22e7e4a7da0cca8638a4481d7a79832ce139db40161852a2cff3ea01",
     "mutations": {
       "defaults": [
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "deployments",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
         {
           "onCreate": {
             "id": "uuidv7",
@@ -1779,6 +2606,42 @@
           "ref": {
             "entry": "repositories",
             "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "scan_steps",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "scans",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "scans",
+            "field": "startedAt",
             "namespace": "public"
           }
         },

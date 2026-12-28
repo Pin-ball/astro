@@ -5,13 +5,15 @@ import { PROJECT_STATES } from './projectState'
 import type { ResolvedField } from './resolveField'
 import type { ServiceDescription } from './service'
 
+export type EvidenceKind = 'package' | 'variable' | 'file' | 'deployment' | 'repository'
+
 export type Evidence = {
   readonly id: string
   readonly repository: string
-  readonly commit: string
-  readonly file: string
+  readonly commit: string | null
+  readonly file: string | null
   readonly line: number | null
-  readonly kind: 'package' | 'variable' | 'file'
+  readonly kind: EvidenceKind
   readonly signal: string
   readonly url: string
 }

@@ -104,7 +104,11 @@
     "saved": "Changes saved",
     "linked": "{service} added to the project",
     "rejected": "{service} removed from the project",
-    "restored": "{service} restored to the project"
+    "restored": "{service} restored to the project",
+    "evidence": {
+      "deployment": "Online deployment",
+      "repository": "Project repository"
+    }
   },
   "Settings": {
     "title": "Settings",
@@ -164,6 +168,7 @@
     "name-taken": "This name is already in use.",
     "not-found": "This item no longer exists. Reload the page.",
     "project-missing": "Choose at least one project.",
+    "repository-missing": "Choose at least one repository.",
     "secret": "This looks like a secret key. Astro will not save it.",
     "text-too-long": "This text exceeds the 500-character limit.",
     "usage-missing": "Choose a purpose.",

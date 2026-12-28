@@ -5,7 +5,11 @@ import { SERVICE_SIGNALS } from '@src/domain/detection/serviceSignals'
 import { describe, expect, it } from 'vitest'
 
 function detectIn(files: Readonly<Record<string, string>>) {
-  return detect({ paths: Object.keys(files), contents: new Map(Object.entries(files)) })
+  return detect({
+    paths: Object.keys(files),
+    contents: new Map(Object.entries(files)),
+    deployedHosts: [],
+  })
 }
 
 function describeServices(files: Readonly<Record<string, string>>) {
@@ -105,7 +109,7 @@ describe('detect', () => {
       ['.env.example', 'KEY=-----BEGIN KEY-----'],
     ])
 
-    const detection = detect({ paths, contents })
+    const detection = detect({ paths, contents, deployedHosts: [] })
 
     expect(detection.unreadableFiles).toEqual(paths)
   })
@@ -120,7 +124,7 @@ describe('detect', () => {
       '.envrc',
     ]
 
-    expect(detect({ paths, contents: new Map() }).committedEnvFiles).toEqual([
+    expect(detect({ paths, contents: new Map(), deployedHosts: [] }).committedEnvFiles).toEqual([
       '.env',
       'web/.env.local',
     ])

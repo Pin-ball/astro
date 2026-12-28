@@ -1,5 +1,5 @@
 import { CATALOG } from '../catalog'
-import type { Evidence } from '../project'
+import type { Evidence, EvidenceKind } from '../project'
 import type { Usage } from '../usage'
 import type { DeclaredName } from './declaredName'
 import { readEnvNames } from './readEnvNames'
@@ -9,9 +9,10 @@ import type { ServiceSignals } from './serviceSignals'
 import { SERVICE_SIGNALS } from './serviceSignals'
 import { namesExternalAccess, withoutFrameworkPrefix } from './variableName'
 
-export type RepositoryFiles = {
+export type RepositoryContent = {
   readonly paths: readonly string[]
   readonly contents: ReadonlyMap<string, string>
+  readonly deployedHosts: readonly string[]
 }
 
 export type Signal = Pick<Evidence, 'kind' | 'signal' | 'file' | 'line'>
@@ -35,7 +36,7 @@ type UsageMatch = {
 }
 
 function toSignals(
-  kind: Signal['kind'],
+  kind: EvidenceKind,
   file: string,
   declarations: readonly DeclaredName[],
 ): Signal[] {
@@ -94,13 +95,16 @@ function detectService(
   return groupByUsage(catalogKey, matches)
 }
 
-export function detect({ paths, contents }: RepositoryFiles): Detection {
+export function detect({ paths, contents, deployedHosts }: RepositoryContent): Detection {
   const authoredPaths = paths.filter(isAuthored)
   const files = authoredPaths.map((path) => ({
     path,
     signals: readSignals(path, contents.get(path)),
   }))
-  const signals = files.flatMap((file) => file.signals ?? [])
+  const deploymentSignals = deployedHosts.map(
+    (host): Signal => ({ kind: 'deployment', signal: host, file: null, line: null }),
+  )
+  const signals = [...files.flatMap((file) => file.signals ?? []), ...deploymentSignals]
   const services = Object.entries(SERVICE_SIGNALS).flatMap(([catalogKey, rules]) =>
     detectService(catalogKey, rules, signals),
   )

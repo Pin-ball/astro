@@ -1,0 +1,51 @@
+import type { RepositoryReading } from '@src/domain/repositoryReading'
+import type { DatabaseSession } from './client'
+import { saveDeployments } from './deployments'
+import { saveDetectedLinks } from './detectedLinks'
+import { lockProjects, lockServices } from './lockTable'
+import { saveDescription } from './repositories'
+import type { RunningStep } from './scans'
+import { finishStep, isStillClaimed } from './scans'
+
+export async function saveReading(
+  database: DatabaseSession,
+  step: RunningStep,
+  reading: RepositoryReading,
+): Promise<void> {
+  const repositoryId = step.repository.id
+
+  await database.transaction(async (transaction) => {
+    await lockProjects(transaction)
+    await lockServices(transaction)
+    if (!(await isStillClaimed(transaction, step))) return
+
+    const repositories = transaction.orm.public.Repository.where({ id: repositoryId })
+    const { analyzedCommit } = await repositories.firstOrThrow()
+    const isKnown = analyzedCommit !== null
+
+    await saveDescription(transaction, repositoryId, reading)
+    const hasOtherVersion = await saveDeployments(transaction, repositoryId, reading.environments)
+
+    const attachments = await transaction.orm.public.ProjectRepository.where({ repositoryId }).all()
+    let newLinks = 0
+    let missingLinks = 0
+
+    for (const { projectId } of attachments) {
+      const changes = await saveDetectedLinks(transaction, { projectId, repositoryId }, reading)
+      newLinks += changes.newLinks
+      missingLinks += changes.missingLinks
+    }
+
+    await repositories.updateFirst({ analyzedCommit: reading.commit })
+
+    await finishStep(transaction, step, {
+      state: 'done',
+      isPartial:
+        reading.isCodePartial || reading.environments.some(({ isTruncated }) => isTruncated),
+      newLinks,
+      missingLinks,
+      hasNewCode: isKnown && analyzedCommit !== reading.commit,
+      hasNewVersion: isKnown && hasOtherVersion,
+    })
+  })
+}

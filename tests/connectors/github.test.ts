@@ -75,6 +75,25 @@ describe('GitHub connector', () => {
     })
   })
 
+  it('reads a repository by its identifier, whatever its name has become', async () => {
+    const renamed = {
+      id: 7,
+      full_name: 'owner/renamed',
+      default_branch: 'main',
+      description: 'App',
+      homepage: null,
+      archived: false,
+      fork: false,
+      pushed_at: null,
+    }
+    answer({ '/repositories/7': { body: renamed } })
+
+    const repository = await connect().refreshRepository(REPOSITORY)
+
+    expect(repository).toMatchObject({ externalId: '7', fullName: 'owner/renamed' })
+    expect(connect().repositoryUrl(repository)).toBe('https://github.com/owner/renamed')
+  })
+
   it.each([
     [{ body: { sha: 'abc' } }, 'abc'],
     [{ status: 409, body: { message: 'Git Repository is empty.' } }, null],

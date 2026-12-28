@@ -1,8 +1,10 @@
+import type { RepositoryReference } from '@src/domain/repositoryReading'
 import { ConnectorError } from '../ConnectorError'
-import type { Connector, RemoteRepository, RepositoryReference } from '../contract'
+import type { Connector, RemoteRepository } from '../contract'
 import { requestJson, requestPages, requestText } from '../request'
 import { readEnvironments } from './readEnvironments'
-import { COMMIT, REPOSITORIES, TREE } from './schemas'
+import type { GithubRepository } from './schemas'
+import { COMMIT, REPOSITORIES, REPOSITORY, TREE } from './schemas'
 
 const API_URL = 'https://api.github.com'
 const SITE_URL = 'https://github.com'
@@ -14,8 +16,21 @@ function encodePath(path: string): string {
   return path.split('/').map(encodeURIComponent).join('/')
 }
 
-function repositoryUrl({ fullName }: RepositoryReference, path: string): URL {
-  return new URL(`${API_URL}/repos/${encodePath(fullName)}/${path}`)
+function apiUrl({ fullName }: RepositoryReference, path: string): URL {
+  return new URL(`${API_URL}/repos/${encodePath(fullName)}${path}`)
+}
+
+function toRemoteRepository(repository: GithubRepository): RemoteRepository {
+  return {
+    externalId: String(repository.id),
+    fullName: repository.full_name,
+    defaultBranch: repository.default_branch,
+    description: repository.description || null,
+    address: repository.homepage || null,
+    isArchived: repository.archived,
+    isFork: repository.fork,
+    pushedAt: repository.pushed_at,
+  }
 }
 
 export function connectGithub(token: string): Connector {
@@ -32,21 +47,16 @@ export function connectGithub(token: string): Connector {
         const url = new URL(`${API_URL}/user/repos?per_page=100&sort=pushed`)
         const repositories: RemoteRepository[] = []
         for await (const page of requestPages(url, headers, REPOSITORIES)) {
-          repositories.push(
-            ...page.map((repository) => ({
-              externalId: String(repository.id),
-              fullName: repository.full_name,
-              defaultBranch: repository.default_branch,
-              description: repository.description || null,
-              address: repository.homepage || null,
-              isArchived: repository.archived,
-              isFork: repository.fork,
-              pushedAt: repository.pushed_at,
-            })),
-          )
+          repositories.push(...page.map(toRemoteRepository))
         }
 
         return repositories
+      },
+
+      refreshRepository: async ({ externalId }) => {
+        const url = new URL(`${API_URL}/repositories/${encodeURIComponent(externalId)}`)
+
+        return toRemoteRepository(await requestJson(url, headers, REPOSITORY))
       },
 
       findLastCommit: async (repository) => {
@@ -54,7 +64,7 @@ export function connectGithub(token: string): Connector {
 
         try {
           const commit = await requestJson(
-            repositoryUrl(repository, `commits/${branch}`),
+            apiUrl(repository, `/commits/${branch}`),
             headers,
             COMMIT,
           )
@@ -70,7 +80,7 @@ export function connectGithub(token: string): Connector {
       },
 
       listFiles: async (repository, commit) => {
-        const url = repositoryUrl(repository, `git/trees/${commit}?recursive=1`)
+        const url = apiUrl(repository, `/git/trees/${commit}?recursive=1`)
         const { tree, truncated } = await requestJson(url, headers, TREE)
         const files = tree.filter(({ type, mode }) => type === 'blob' && mode !== SYMLINK_MODE)
 
@@ -78,10 +88,12 @@ export function connectGithub(token: string): Connector {
       },
 
       readFile: (repository, { commit, path }) =>
-        requestText(repositoryUrl(repository, `contents/${encodePath(path)}?ref=${commit}`), {
+        requestText(apiUrl(repository, `/contents/${encodePath(path)}?ref=${commit}`), {
           ...headers,
           Accept: RAW_CONTENT,
         }),
+
+      repositoryUrl: ({ fullName }) => `${SITE_URL}/${encodePath(fullName)}`,
 
       fileUrl: ({ fullName }, { commit, path }, line) => {
         const url = `${SITE_URL}/${encodePath(fullName)}/blob/${commit}/${encodePath(path)}`
@@ -89,7 +101,7 @@ export function connectGithub(token: string): Connector {
       },
 
       listEnvironments: (repository) =>
-        readEnvironments(repositoryUrl(repository, 'deployments'), headers),
+        readEnvironments(apiUrl(repository, '/deployments'), headers),
     },
   }
 }

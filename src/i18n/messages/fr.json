@@ -104,7 +104,11 @@
     "saved": "Modifications enregistrées",
     "linked": "{service} ajouté au projet",
     "rejected": "{service} retiré du projet",
-    "restored": "{service} rétabli dans le projet"
+    "restored": "{service} rétabli dans le projet",
+    "evidence": {
+      "deployment": "Déploiement en ligne",
+      "repository": "Dépôt du projet"
+    }
   },
   "Settings": {
     "title": "Réglages",
@@ -164,6 +168,7 @@
     "name-taken": "Ce nom est déjà utilisé.",
     "not-found": "Cet élément n’existe plus. Recharge la page.",
     "project-missing": "Choisis au moins un projet.",
+    "repository-missing": "Choisis au moins un dépôt.",
     "secret": "Ce texte ressemble à une clé secrète. Astro refuse de l’enregistrer.",
     "text-too-long": "Ce texte dépasse la limite de 500 caractères.",
     "usage-missing": "Choisis un usage.",

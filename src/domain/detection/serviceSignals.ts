@@ -1,4 +1,4 @@
-import type { Evidence } from '../project'
+import type { EvidenceKind } from '../project'
 import type { Usage } from '../usage'
 
 type SignalRule = {
@@ -6,7 +6,7 @@ type SignalRule = {
   readonly usage?: Usage
 }
 
-export type ServiceSignals = Readonly<Partial<Record<Evidence['kind'], readonly SignalRule[]>>>
+export type ServiceSignals = Readonly<Partial<Record<EvidenceKind, readonly SignalRule[]>>>
 
 export const SERVICE_SIGNALS: Readonly<Record<string, ServiceSignals>> = {
   github: {
@@ -23,6 +23,7 @@ export const SERVICE_SIGNALS: Readonly<Record<string, ServiceSignals>> = {
     ],
     variable: [{ pattern: /^VERCEL_/ }],
     file: [{ pattern: /(?:^|\/)vercel\.(?:json|[cm]?[jt]s)$/ }],
+    deployment: [{ pattern: /\.vercel\.app$/ }],
   },
   neon: {
     package: [{ pattern: /^@neon(?:database)?\// }],

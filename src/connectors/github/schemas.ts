@@ -2,18 +2,18 @@ import { z } from 'zod'
 
 const DATE = z.iso.datetime({ offset: true }).transform((text) => new Date(text))
 
-export const REPOSITORIES = z.array(
-  z.object({
-    id: z.number(),
-    full_name: z.string(),
-    default_branch: z.string(),
-    description: z.string().nullable(),
-    homepage: z.string().nullable(),
-    archived: z.boolean(),
-    fork: z.boolean(),
-    pushed_at: DATE.nullable(),
-  }),
-)
+export const REPOSITORY = z.object({
+  id: z.number(),
+  full_name: z.string(),
+  default_branch: z.string(),
+  description: z.string().nullable(),
+  homepage: z.string().nullable(),
+  archived: z.boolean(),
+  fork: z.boolean(),
+  pushed_at: DATE.nullable(),
+})
+
+export const REPOSITORIES = z.array(REPOSITORY)
 
 export const COMMIT = z.object({ sha: z.string() })
 
@@ -48,5 +48,6 @@ export const DEPLOYMENT_STATUSES = z.array(
   }),
 )
 
+export type GithubRepository = z.output<typeof REPOSITORY>
 export type GithubDeployment = z.output<typeof DEPLOYMENTS>[number]
 export type GithubDeploymentState = z.output<typeof DEPLOYMENT_STATUSES>[number]['state']

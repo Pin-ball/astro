@@ -38,6 +38,24 @@ enum EvidenceKind {
   package = "package"
   variable = "variable"
   file = "file"
+  deployment = "deployment"
+  repository = "repository"
+}
+
+enum DeploymentStatus {
+  @@type("pg/text@1")
+  pending = "pending"
+  succeeded = "succeeded"
+  failed = "failed"
+  replaced = "replaced"
+}
+
+enum ScanStepState {
+  @@type("pg/text@1")
+  pending = "pending"
+  running = "running"
+  done = "done"
+  failed = "failed"
 }
 
 model Project {
@@ -83,6 +101,7 @@ model Link {
   detectedEnvironment LinkEnvironment?
   manualEnvironment   LinkEnvironment?
   rejectedAt          DateTime?
+  missingSince        DateTime?
   createdAt           temporal.CreatedAt
   updatedAt           temporal.UpdatedAt
   project             Project            @relation(fields: [projectId], references: [id], onDelete: Cascade, index: false)
@@ -101,10 +120,13 @@ model Repository {
   fullName       String
   defaultBranch  String
   analyzedCommit String?
+  isTracked      Boolean             @default(true)
   createdAt      temporal.CreatedAt
   updatedAt      temporal.UpdatedAt
   projects       ProjectRepository[]
   evidence       Evidence[]
+  deployments    Deployment[]
+  scanSteps      ScanStep[]
 
   @@unique([platform, externalId])
   @@map("repositories")
@@ -125,8 +147,8 @@ model Evidence {
   id           String       @id @onCreate(uuid(7))
   linkId       String
   repositoryId String
-  commit       String
-  file         String
+  commit       String?
+  file         String?
   line         Int?
   kind         EvidenceKind
   signal       String
@@ -136,4 +158,48 @@ model Evidence {
 
   @@unique([linkId, repositoryId, file, kind, signal])
   @@map("evidence")
+}
+
+model Deployment {
+  id           String           @id @onCreate(uuid(7))
+  repositoryId String
+  environment  String
+  isProduction Boolean
+  commit       String
+  status       DeploymentStatus
+  address      String?
+  deployedAt   DateTime
+  repository   Repository       @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@map("deployments")
+}
+
+model Scan {
+  id         String             @id @onCreate(uuid(7))
+  startedAt  temporal.CreatedAt
+  finishedAt DateTime?
+  steps      ScanStep[]
+
+  @@index(expression: sql`("finishedAt" IS NULL)`, where: sql`"finishedAt" IS NULL`, unique: true, name: "scans_active_key")
+  @@map("scans")
+}
+
+model ScanStep {
+  id            String        @id @onCreate(uuid(7))
+  scanId        String
+  repositoryId  String
+  state         ScanStepState @default(pending)
+  failure       String?
+  isPartial     Boolean       @default(false)
+  newLinks      Int           @default(0)
+  missingLinks  Int           @default(0)
+  hasNewCode    Boolean       @default(false)
+  hasNewVersion Boolean       @default(false)
+  startedAt     DateTime?
+  finishedAt    DateTime?
+  scan          Scan          @relation(fields: [scanId], references: [id], onDelete: Cascade, index: false)
+  repository    Repository    @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@unique([scanId, repositoryId])
+  @@map("scan_steps")
 }

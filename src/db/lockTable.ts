@@ -6,6 +6,12 @@ export async function lockProjects(transaction: Transaction): Promise<void> {
   )
 }
 
+export async function lockScans(transaction: Transaction): Promise<void> {
+  await transaction.execute(
+    transaction.raw.sql`LOCK TABLE scans IN SHARE ROW EXCLUSIVE MODE`.affectedCount().build(),
+  )
+}
+
 export async function lockServices(transaction: Transaction): Promise<void> {
   await transaction.execute(
     transaction.raw.sql`LOCK TABLE services IN SHARE ROW EXCLUSIVE MODE`.affectedCount().build(),

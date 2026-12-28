@@ -1,10 +1,9 @@
 import { RefusalError } from '@src/domain/refusal'
 import { refuseSecrets } from '@src/domain/secrets'
+import { MAX_TEXT_LENGTH } from '@src/domain/textLength'
 import type { Usage } from '@src/domain/usage'
 import { USAGES } from '@src/domain/usage'
 import { z } from 'zod'
-
-const MAX_TEXT_LENGTH = 500
 
 function refuseLongText(text: string): void {
   if (text.length > MAX_TEXT_LENGTH) throw new RefusalError('text-too-long')

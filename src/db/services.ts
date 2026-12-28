@@ -5,12 +5,18 @@ import type { Service } from '@src/domain/service'
 import { describeService } from '@src/domain/service'
 import { serviceNameRefusal } from '@src/domain/serviceName'
 import type { Usage } from '@src/domain/usage'
-import type { DatabaseSession } from './client'
+import type { DatabaseSession, Transaction } from './client'
 import { lockServices } from './lockTable'
 
 export type ManualServiceValues = {
   readonly name: string
   readonly usage: Usage
+}
+
+export async function findOrCreateCatalogService(transaction: Transaction, catalogKey: string) {
+  const services = transaction.orm.public.Service
+
+  return (await services.where({ catalogKey }).first()) ?? (await services.create({ catalogKey }))
 }
 
 export async function readServices(database: DatabaseSession): Promise<Service[]> {

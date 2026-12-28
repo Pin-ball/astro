@@ -1,0 +1,130 @@
+import { RefusalError } from '@src/domain/refusal'
+import type { RepositoryReference } from '@src/domain/repositoryReading'
+import type { DatabaseSession, Transaction } from './client'
+import { lockScans } from './lockTable'
+
+export type RunningStep = {
+  readonly id: string
+  readonly scanId: string
+  readonly startedAt: Date
+  readonly repository: RepositoryReference & {
+    readonly id: string
+    readonly platform: string
+  }
+}
+
+export type StepOutcome = {
+  readonly state: 'done' | 'failed'
+  readonly failure?: string
+  readonly isPartial?: boolean
+  readonly newLinks?: number
+  readonly missingLinks?: number
+  readonly hasNewCode?: boolean
+  readonly hasNewVersion?: boolean
+}
+
+const ABANDONED_AFTER_MS = 2 * 60 * 1000
+
+async function closeFinishedScan(transaction: Transaction, id: string): Promise<void> {
+  await lockScans(transaction)
+
+  const remainingStep = await transaction.orm.public.ScanStep.where({ scanId: id })
+    .where((step) => step.state.in(['pending', 'running']))
+    .first()
+  if (remainingStep) return
+
+  await transaction.orm.public.Scan.where({ id }).updateFirst({ finishedAt: new Date() })
+}
+
+async function findResumableScan(transaction: Transaction, trackedIds: ReadonlySet<string>) {
+  const activeScans = transaction.orm.public.Scan.where({ finishedAt: null })
+  const scan = await activeScans.first()
+  if (!scan) return null
+
+  const pendingSteps = transaction.orm.public.ScanStep.where({ scanId: scan.id, state: 'pending' })
+  for (const { id, repositoryId } of await pendingSteps.all()) {
+    if (!trackedIds.has(repositoryId)) await pendingSteps.where({ id }).deleteFirst()
+  }
+  await closeFinishedScan(transaction, scan.id)
+
+  return activeScans.first()
+}
+
+export async function startScan(database: DatabaseSession): Promise<string> {
+  return database.transaction(async (transaction) => {
+    await lockScans(transaction)
+    const repositories = await transaction.orm.public.Repository.where({ isTracked: true })
+      .orderBy((repository) => repository.fullName.asc())
+      .all()
+    if (repositories.length === 0) throw new RefusalError('repository-missing')
+
+    const trackedIds = new Set(repositories.map(({ id }) => id))
+    const { id: scanId } =
+      (await findResumableScan(transaction, trackedIds)) ??
+      (await transaction.orm.public.Scan.create({}))
+
+    const steps = await transaction.orm.public.ScanStep.where({ scanId }).all()
+    const plannedIds = new Set(steps.map(({ repositoryId }) => repositoryId))
+    const missingIds = [...trackedIds].filter((id) => !plannedIds.has(id))
+    await transaction.orm.public.ScanStep.createAll(
+      missingIds.map((repositoryId) => ({ scanId, repositoryId })),
+    )
+
+    return scanId
+  })
+}
+
+export async function claimStep(
+  database: DatabaseSession,
+  scanId: string,
+): Promise<RunningStep | undefined> {
+  return database.transaction(async (transaction) => {
+    const startedAt = new Date()
+    const abandonedBefore = new Date(startedAt.getTime() - ABANDONED_AFTER_MS)
+    const steps = transaction.orm.public.ScanStep.where({ scanId })
+      .orderBy((step) => step.id.asc())
+      .forUpdate({ skipLocked: true })
+    const claimedStep =
+      (await steps.where({ state: 'pending' }).first()) ??
+      (await steps
+        .where({ state: 'running' })
+        .where((step) => step.startedAt.lt(abandonedBefore))
+        .first())
+    if (!claimedStep) return undefined
+
+    const { id, repositoryId } = claimedStep
+    await transaction.orm.public.ScanStep.where({ id }).updateFirst({ state: 'running', startedAt })
+    const repository = await transaction.orm.public.Repository.where({
+      id: repositoryId,
+    }).firstOrThrow()
+
+    return { id, scanId, startedAt, repository }
+  })
+}
+
+export async function isStillClaimed(
+  transaction: Transaction,
+  { id, startedAt }: RunningStep,
+): Promise<boolean> {
+  const step = await transaction.orm.public.ScanStep.where({ id, state: 'running', startedAt })
+    .forUpdate()
+    .first()
+
+  return step !== null
+}
+
+export async function finishStep(
+  database: DatabaseSession,
+  step: RunningStep,
+  outcome: StepOutcome,
+): Promise<void> {
+  await database.transaction(async (transaction) => {
+    if (!(await isStillClaimed(transaction, step))) return
+
+    await transaction.orm.public.ScanStep.where({ id: step.id }).updateFirst({
+      ...outcome,
+      finishedAt: new Date(),
+    })
+    await closeFinishedScan(transaction, step.scanId)
+  })
+}

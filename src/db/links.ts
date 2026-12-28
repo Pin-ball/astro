@@ -10,6 +10,7 @@ import type { Usage } from '@src/domain/usage'
 import { isSameText } from '@src/lib/isSameText'
 import type { DatabaseSession, Transaction } from './client'
 import { lockServices } from './lockTable'
+import { findOrCreateCatalogService } from './services'
 
 export type NewLinks = {
   readonly serviceName: string
@@ -34,12 +35,10 @@ function refuseUnsupportedUsage(service: ServiceOrigin, usage: Usage): void {
 }
 
 async function findOrCreateService(transaction: Transaction, name: string, usage: Usage) {
-  const services = transaction.orm.public.Service
   const catalogKey = findCatalogKey(name)
-  if (catalogKey !== undefined) {
-    return (await services.where({ catalogKey }).first()) ?? (await services.create({ catalogKey }))
-  }
+  if (catalogKey !== undefined) return findOrCreateCatalogService(transaction, catalogKey)
 
+  const services = transaction.orm.public.Service
   const manualServices = await services.where({ catalogKey: null }).all()
   const existingService = manualServices.find((service) => isSameText(service.name ?? '', name))
 
