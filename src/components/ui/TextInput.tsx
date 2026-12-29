@@ -10,7 +10,7 @@ export function TextInput({ isTitle = false, ...props }: TextInputProps) {
     <input
       autoComplete="off"
       className={cn(
-        'text-foreground placeholder:text-muted-foreground max-tablet:text-base h-full w-full min-w-0 flex-1 bg-transparent outline-none',
+        'text-foreground placeholder:text-muted-foreground max-tablet:text-base h-full w-full min-w-0 flex-1 bg-transparent text-ellipsis outline-none',
         isTitle &&
           'max-tablet:text-2xl text-2xl font-semibold tracking-tight placeholder:font-normal',
       )}

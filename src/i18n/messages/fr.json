@@ -3,10 +3,12 @@
     "label": "Navigation",
     "projects": "Projets",
     "services": "Services",
+    "map": "Carte",
     "settings": "Réglages",
     "toggle": "Afficher la barre latérale en entier"
   },
   "Actions": {
+    "resizeList": "Régler la largeur de la liste",
     "save": "Enregistrer",
     "cancel": "Annuler",
     "undo": "Annuler",
@@ -115,6 +117,36 @@
     "chooseUsage": "Choisir un usage",
     "setAside": "Écartés du suivi",
     "chooseUsageOf": "Choisir un usage pour {service}"
+  },
+  "Map": {
+    "title": "Carte",
+    "hint": "Survole un élément pour voir ses liens.",
+    "serviceImpact": "{count, plural, one {Si {service} s’arrête, # projet est touché.} other {Si {service} s’arrête, # projets sont touchés.}}",
+    "projectUse": "{count, plural, =0 {{project} n’utilise aucun service.} one {{project} utilise # service.} other {{project} utilise # services.}}",
+    "projectCount": "{count, plural, one {# projet} other {# projets}}",
+    "empty": "Aucun projet à afficher",
+    "emptyDescription": "La carte se construit à partir des projets suivis.",
+    "tooNarrow": "La carte demande un écran plus large",
+    "tooNarrowDescription": "Les mêmes informations sont dans Projets et Services.",
+    "close": "Fermer le détail",
+    "zoomIn": "Agrandir",
+    "zoomOut": "Réduire",
+    "recenter": "Tout voir",
+    "highlight": "Mettre en avant",
+    "noHighlight": "Aucun",
+    "highlights": {
+      "toCheck": "À vérifier",
+      "shared": "Services partagés"
+    },
+    "highlightHints": {
+      "toCheck": "Services non retrouvés, usages inconnus et variables sans service.",
+      "shared": "Services utilisés par plusieurs projets, hors dépôt et hébergement."
+    },
+    "groups": {
+      "hosted": "Hébergés",
+      "unhosted": "Sans hébergement",
+      "paused": "En pause"
+    }
   },
   "Settings": {
     "title": "Réglages",

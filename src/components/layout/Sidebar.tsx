@@ -1,7 +1,7 @@
 'use client'
 
 import { PATHS } from '@src/paths'
-import { Folder, Layers, Settings } from 'lucide-react'
+import { Folder, Layers, Network, Settings } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
@@ -26,6 +26,9 @@ export function Sidebar({ scanButton }: { scanButton: ReactNode }) {
       >
         <SidebarItem href={PATHS.projects.list} label={t('projects')} icon={<Folder />} />
         <SidebarItem href={PATHS.services.list} label={t('services')} icon={<Layers />} />
+        <div className="max-tablet:hidden">
+          <SidebarItem href={PATHS.map.overview} label={t('map')} icon={<Network />} />
+        </div>
       </nav>
       <div className="max-tablet:mt-0 max-tablet:ml-auto max-tablet:flex-row mt-auto flex flex-col gap-0.5">
         {scanButton}

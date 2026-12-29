@@ -15,6 +15,11 @@ export const PATHS = {
     new: '/services/new',
     detail: (id: string) => `/services/${id}`,
   },
+  map: {
+    overview: '/map',
+    project: (id: string) => `/map/projects/${id}`,
+    service: (id: string) => `/map/services/${id}`,
+  },
   settings: {
     list: '/settings',
     repositories: '/settings/repositories',

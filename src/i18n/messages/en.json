@@ -3,10 +3,12 @@
     "label": "Navigation",
     "projects": "Projects",
     "services": "Services",
+    "map": "Map",
     "settings": "Settings",
     "toggle": "Show the full sidebar"
   },
   "Actions": {
+    "resizeList": "Resize the list",
     "save": "Save",
     "cancel": "Cancel",
     "undo": "Undo",
@@ -115,6 +117,36 @@
     "chooseUsage": "Choose a purpose",
     "setAside": "Not tracked",
     "chooseUsageOf": "Choose a purpose for {service}"
+  },
+  "Map": {
+    "title": "Map",
+    "hint": "Hover an item to see its links.",
+    "serviceImpact": "{count, plural, one {If {service} goes down, # project is affected.} other {If {service} goes down, # projects are affected.}}",
+    "projectUse": "{count, plural, =0 {{project} uses no service.} one {{project} uses # service.} other {{project} uses # services.}}",
+    "projectCount": "{count, plural, one {# project} other {# projects}}",
+    "empty": "No project to show",
+    "emptyDescription": "The map is built from the tracked projects.",
+    "tooNarrow": "The map needs a wider screen",
+    "tooNarrowDescription": "The same information is in Projects and Services.",
+    "close": "Close the details",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "recenter": "Show everything",
+    "highlight": "Highlight",
+    "noHighlight": "None",
+    "highlights": {
+      "toCheck": "To check",
+      "shared": "Shared services"
+    },
+    "highlightHints": {
+      "toCheck": "Missing services, unknown purposes and variables without a service.",
+      "shared": "Services used by several projects, except repositories and hosting."
+    },
+    "groups": {
+      "hosted": "Hosted",
+      "unhosted": "Not hosted",
+      "paused": "Paused"
+    }
   },
   "Settings": {
     "title": "Settings",

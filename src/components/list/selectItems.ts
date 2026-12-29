@@ -41,6 +41,19 @@ export function keepOfferedValues<Item>(
   )
 }
 
+export function toggleFilterValue(
+  chosenValues: ListSettings['filters'],
+  key: string,
+  value: string,
+): ListSettings['filters'] {
+  const values = chosenValues[key] ?? []
+  const nextValues = values.includes(value)
+    ? values.filter((chosenValue) => chosenValue !== value)
+    : [...values, value]
+
+  return { ...chosenValues, [key]: nextValues }
+}
+
 export function filterItems<Item extends { readonly searchText: string }>(
   items: readonly Item[],
   filters: readonly ListFilter<Item>[],

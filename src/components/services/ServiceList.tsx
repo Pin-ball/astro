@@ -7,8 +7,8 @@ import { compareNames } from '@src/domain/compareNames'
 import type { ServiceSummary } from '@src/domain/service'
 import { compareServices } from '@src/domain/service'
 import type { Usage } from '@src/domain/usage'
-import { USAGES } from '@src/domain/usage'
 import { useTranslations } from 'next-intl'
+import { useUsageFilter } from './useUsageFilter'
 import { useUsageSummary } from './useUsageSummary'
 
 type ServiceItem = ListItem & {
@@ -32,23 +32,13 @@ export function ServiceList({ services }: { services: readonly ServiceSummary[] 
     }
   })
 
-  const presentUsages = USAGES.filter((usage) => items.some((item) => item.usages.includes(usage)))
+  const usageFilter = useUsageFilter(items)
 
   return (
     <ItemList
       name="services"
       items={items}
-      filters={[
-        {
-          key: 'usage',
-          label: t('Links.usage'),
-          options: presentUsages.map((usage) => ({
-            value: usage,
-            label: t(`Usages.${usage}`),
-          })),
-          matches: ({ usages }, value) => usages.some((usage) => usage === value),
-        },
-      ]}
+      filters={[usageFilter]}
       sorts={[
         {
           key: 'name',

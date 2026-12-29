@@ -14,7 +14,13 @@ import { FilterMenu } from './FilterMenu'
 import { ListRow } from './ListRow'
 import { SortMenu } from './SortMenu'
 import type { ListFilter, ListSort } from './selectItems'
-import { countMatches, filterItems, groupItems, keepOfferedValues } from './selectItems'
+import {
+  countMatches,
+  filterItems,
+  groupItems,
+  keepOfferedValues,
+  toggleFilterValue,
+} from './selectItems'
 import { useListShortcuts } from './useListShortcuts'
 
 export type ListItem = {
@@ -59,15 +65,6 @@ export function ItemList<Item extends ListItem>({
     settings.query !== '' || Object.values(settings.filters).some((values) => values.length > 0)
   const searchLabel = t(`${name}.search`, { count: items.length })
 
-  function toggleFilter({ key }: ListFilter<Item>, value: string): void {
-    const values = settings.filters[key] ?? []
-    const nextValues = values.includes(value)
-      ? values.filter((chosenValue) => chosenValue !== value)
-      : [...values, value]
-
-    change({ filters: { ...settings.filters, [key]: nextValues } })
-  }
-
   return (
     <>
       <div className="mx-3 mb-2.5 flex gap-2">
@@ -81,7 +78,9 @@ export function ItemList<Item extends ListItem>({
             filters={filters}
             chosenValues={settings.filters}
             countOf={(filter, value) => countMatches(items, filters, settings, filter, value)}
-            onToggle={toggleFilter}
+            onToggle={({ key }, value) =>
+              change({ filters: toggleFilterValue(settings.filters, key, value) })
+            }
           />
           <SortMenu sorts={sorts} current={sort} onChange={(key) => change({ sort: key })} />
         </SearchField>

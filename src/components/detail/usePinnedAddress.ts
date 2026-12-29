@@ -5,6 +5,6 @@ export function usePinnedAddress(address: string): () => void {
   const router = useRouter()
 
   return () => {
-    if (pathname !== address) router.replace(address)
+    if (!pathname.endsWith(address)) router.replace(address)
   }
 }
