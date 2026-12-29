@@ -11,6 +11,7 @@ type LinkFieldsProps = {
   readonly usageOptions: readonly SelectOption[]
   readonly values: LinkValues
   readonly usageRef?: Ref<HTMLDivElement> | undefined
+  readonly resourceRef?: Ref<HTMLInputElement> | undefined
   readonly errorOf: (field: 'usage' | 'resource') => string | undefined
   readonly onChange: (changes: Partial<LinkValues>) => void
 }
@@ -21,7 +22,14 @@ const ENVIRONMENT_ICONS = {
   preview: <CircleQuestionMark />,
 }
 
-export function LinkFields({ usageOptions, values, usageRef, errorOf, onChange }: LinkFieldsProps) {
+export function LinkFields({
+  usageOptions,
+  values,
+  usageRef,
+  resourceRef,
+  errorOf,
+  onChange,
+}: LinkFieldsProps) {
   const t = useTranslations()
 
   return (
@@ -46,8 +54,10 @@ export function LinkFields({ usageOptions, values, usageRef, errorOf, onChange }
       />
       <TextField
         label={t('Links.resource')}
+        placeholder={t('Links.optionalResource')}
         value={values.resource}
         error={errorOf('resource')}
+        inputRef={resourceRef}
         className="flex-[1_1_220px]"
         onChange={(resource) => onChange({ resource })}
       />

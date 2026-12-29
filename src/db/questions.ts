@@ -34,6 +34,8 @@ async function lockOpenQuestion(transaction: Transaction, id: string) {
   return question
 }
 
+type OpenQuestion = Awaited<ReturnType<typeof lockOpenQuestion>>
+
 async function saveDismissal(
   database: DatabaseSession,
   id: string,
@@ -80,6 +82,33 @@ export async function saveQuestions(
   return answers
 }
 
+async function saveAnswer(
+  transaction: Transaction,
+  { id, repositoryId, variable, commit, file, line, url }: OpenQuestion,
+  linkId: string,
+): Promise<void> {
+  const evidence = transaction.orm.public.Evidence
+  await evidence
+    .where({ linkId, repositoryId, kind: 'variable', signal: variable, file })
+    .deleteAll()
+  await evidence.create({
+    linkId,
+    repositoryId,
+    kind: 'variable',
+    signal: variable,
+    commit,
+    file,
+    line,
+    url,
+  })
+
+  await transaction.orm.public.Link.where({ id: linkId }).updateFirst({ missingSince: null })
+  await transaction.orm.public.VariableQuestion.where({ id }).updateFirst({
+    linkId,
+    dismissedAt: null,
+  })
+}
+
 export async function answerQuestion(
   database: DatabaseSession,
   id: string,
@@ -90,10 +119,8 @@ export async function answerQuestion(
   refuseSecrets(serviceName, answer.resource)
 
   await database.transaction(async (transaction) => {
-    const { projectId, repositoryId, variable, commit, file, line, url } = await lockOpenQuestion(
-      transaction,
-      id,
-    )
+    const question = await lockOpenQuestion(transaction, id)
+    const { projectId } = question
     await lockProject(transaction, projectId)
     const service = await findOrCreateService(transaction, serviceName, answer.usage)
 
@@ -103,26 +130,51 @@ export async function answerQuestion(
       serviceId: service.id,
     })
 
-    const evidence = transaction.orm.public.Evidence
-    await evidence
-      .where({ linkId, repositoryId, kind: 'variable', signal: variable, file })
-      .deleteAll()
-    await evidence.create({
+    await saveAnswer(transaction, question, linkId)
+  })
+}
+
+export async function attachQuestion(
+  database: DatabaseSession,
+  id: string,
+  linkId: string,
+): Promise<void> {
+  await database.transaction(async (transaction) => {
+    const question = await lockOpenQuestion(transaction, id)
+    const { projectId } = question
+    await lockProject(transaction, projectId)
+
+    const link = await transaction.orm.public.Link.where({ id: linkId, projectId }).first()
+    if (!link || link.rejectedAt !== null) throw new RefusalError('not-found')
+
+    await saveAnswer(transaction, question, linkId)
+  })
+}
+
+async function markUnproven(transaction: Transaction, linkId: string): Promise<void> {
+  const link = await transaction.orm.public.Link.where({ id: linkId })
+    .include('evidence', (evidence) => evidence.select('id'))
+    .first()
+  if (!link || link.detectionKey === null || link.evidence.length > 0) return
+
+  await transaction.orm.public.Link.where({ id: linkId }).updateFirst({ missingSince: new Date() })
+}
+
+export async function detachQuestion(database: DatabaseSession, id: string): Promise<void> {
+  await database.transaction(async (transaction) => {
+    await lockServices(transaction)
+    const question = await transaction.orm.public.VariableQuestion.where({ id }).first()
+    if (!question || question.linkId === null) throw new RefusalError('not-found')
+
+    const { linkId, projectId, variable } = question
+    await lockProject(transaction, projectId)
+    await transaction.orm.public.Evidence.where({
       linkId,
-      repositoryId,
       kind: 'variable',
       signal: variable,
-      commit,
-      file,
-      line,
-      url,
-    })
-
-    await transaction.orm.public.Link.where({ id: linkId }).updateFirst({ missingSince: null })
-    await transaction.orm.public.VariableQuestion.where({ id }).updateFirst({
-      linkId,
-      dismissedAt: null,
-    })
+    }).deleteAll()
+    await markUnproven(transaction, linkId)
+    await transaction.orm.public.VariableQuestion.where({ id }).updateFirst({ linkId: null })
   })
 }
 

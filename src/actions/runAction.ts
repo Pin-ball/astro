@@ -15,6 +15,7 @@ const FIELD_BY_REFUSAL: Partial<Record<Refusal, string>> = {
   'name-missing': 'name',
   'name-taken': 'name',
   'project-missing': 'projects',
+  'source-locked': 'usage',
   'usage-missing': 'usage',
   'usage-unsupported': 'usage',
 }

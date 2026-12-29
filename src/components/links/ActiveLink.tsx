@@ -2,11 +2,12 @@ import { rejectLink, restoreLink } from '@src/actions/links'
 import { useFocusOnClose } from '@src/components/forms/useFocusOnClose'
 import { useNotify } from '@src/components/forms/useNotify'
 import { useRequest } from '@src/components/forms/useRequest'
-import { Button } from '@src/components/ui/Button'
 import { IconButton } from '@src/components/ui/IconButton'
 import type { ProjectLink } from '@src/domain/project'
 import { Pencil, Unlink } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { useState } from 'react'
+import type { LinkField } from './LinkEditor'
 import { LinkEditor } from './LinkEditor'
 import { LinkRow } from './LinkRow'
 import { useLinkDraft } from './useLinkDraft'
@@ -19,10 +20,16 @@ export function ActiveLink({ link }: ActiveLinkProps) {
   const t = useTranslations('Links')
   const notify = useNotify()
   const draft = useLinkDraft(link)
+  const [editedField, setEditedField] = useState<LinkField | null>(draft.isOpen ? 'usage' : null)
   const editRef = useFocusOnClose<HTMLButtonElement>(draft.isOpen)
   const { send, isPending } = useRequest()
 
-  if (draft.isOpen) return <LinkEditor link={link} />
+  if (draft.isOpen) return <LinkEditor link={link} focusedField={editedField ?? 'usage'} />
+
+  function edit(field: LinkField): void {
+    setEditedField(field)
+    draft.open()
+  }
 
   function reject(): void {
     send(() => rejectLink(link.id), {
@@ -34,17 +41,14 @@ export function ActiveLink({ link }: ActiveLinkProps) {
   return (
     <LinkRow
       link={link}
+      isOpenByDefault={editedField !== null}
+      onEditResource={() => edit('resource')}
       actions={
-        <div className="flex shrink-0 items-center gap-1">
-          {link.usage.value === null && (
-            <Button variant="ghost" onClick={draft.open}>
-              {t('specifyUsage')}
-            </Button>
-          )}
+        <>
           <IconButton
             ref={editRef}
             label={t('edit', { service: link.service.name })}
-            onClick={draft.open}
+            onClick={() => edit('usage')}
           >
             <Pencil />
           </IconButton>
@@ -55,7 +59,7 @@ export function ActiveLink({ link }: ActiveLinkProps) {
           >
             <Unlink />
           </IconButton>
-        </div>
+        </>
       }
     />
   )

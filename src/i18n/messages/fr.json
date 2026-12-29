@@ -4,7 +4,7 @@
     "projects": "Projets",
     "services": "Services",
     "settings": "Réglages",
-    "signOut": "Se déconnecter"
+    "toggle": "Afficher la barre latérale en entier"
   },
   "Actions": {
     "save": "Enregistrer",
@@ -45,8 +45,6 @@
     "title": "Projets",
     "state": "État",
     "service": "Service",
-    "serviceCount": "Nombre de services",
-    "visit": "Voir le site",
     "add": "Ajouter un projet",
     "create": "Ajouter le projet",
     "name": "Nom du projet",
@@ -66,9 +64,6 @@
   },
   "Services": {
     "title": "Services",
-    "projectCount": "Nombre de projets",
-    "subtitle": "{count, plural, one {# projet} other {# projets}}, {usages}",
-    "summary": "{usages}. {count, plural, =0 {Aucun projet n’en dépend} one {Un projet en dépend} other {# projets en dépendent}}.",
     "add": "Ajouter un service",
     "saved": "Service enregistré",
     "name": "Nom du service",
@@ -92,10 +87,11 @@
     "usage": "Usage",
     "environment": "Environnement",
     "resource": "Base, compte ou domaine",
+    "optionalResource": "Base, compte ou domaine (facultatif)",
     "manual": "Ajouté à la main",
-    "unknownUsage": "Usage à préciser",
+    "unknownUsage": "Usage inconnu",
+    "toClarify": "À préciser",
     "empty": "Aucun service pour le moment.",
-    "rejectedLinks": "Services retirés",
     "edit": "Modifier l’utilisation de {service}",
     "reject": "Retirer {service}",
     "restore": "Rétablir",
@@ -108,8 +104,17 @@
       "repository": "Dépôt du projet"
     },
     "missing": "Non retrouvé",
-    "lastEvidence": "Dernière preuve :",
-    "specifyUsage": "Préciser l’usage"
+    "source": "Dépôt source du projet, non modifiable",
+    "openService": "Voir le service",
+    "resourceBranch": "Ressource",
+    "noResource": "Non renseignée",
+    "evidenceBranch": "Preuves",
+    "noEvidence": "Aucune, ajouté à la main",
+    "missingSince": "Introuvables depuis le {date}",
+    "openFile": "Voir le fichier",
+    "chooseUsage": "Choisir un usage",
+    "setAside": "Écartés du suivi",
+    "chooseUsageOf": "Choisir un usage pour {service}"
   },
   "Settings": {
     "title": "Réglages",
@@ -124,7 +129,15 @@
       "system": "Système"
     },
     "repositories": "Dépôts suivis",
-    "repositoryCount": "{count, plural, =0 {Aucun dépôt} one {# dépôt} other {# dépôts}}"
+    "repositoryCount": "{count, plural, =0 {Aucun dépôt} one {# dépôt} other {# dépôts}}",
+    "account": "Compte",
+    "accountScope": "Le compte GitHub qui ouvre Astro.",
+    "accountName": "Nom",
+    "accountLogin": "Identifiant GitHub",
+    "signedIn": "Connexion",
+    "sessionEnd": "Fin de session",
+    "sessionEndDetail": "{end}, ou après 30 jours sans visite",
+    "signOut": "Se déconnecter"
   },
   "Shortcuts": {
     "title": "Raccourcis clavier",
@@ -173,6 +186,7 @@
     "project-missing": "Choisis au moins un projet.",
     "repository-missing": "Choisis au moins un dépôt.",
     "secret": "Ce texte ressemble à une clé secrète. Astro refuse de l’enregistrer.",
+    "source-locked": "Ce dépôt est la source du projet : impossible de le retirer ou de changer son usage.",
     "text-too-long": "Ce texte dépasse la limite de 500 caractères.",
     "usage-missing": "Choisis un usage.",
     "usage-unsupported": "Ce service ne propose pas cet usage."
@@ -272,14 +286,17 @@
     }
   },
   "Questions": {
-    "title": "À préciser",
-    "ask": "À quoi sert {variable} ?",
+    "title": "{count, plural, one {Une variable sans service} other {# variables sans service}}",
     "link": "Associer à un service",
-    "dismiss": "Hors périmètre",
+    "dismiss": "Ignorer {variable}",
     "linked": "{variable} associée à {service}",
-    "dismissed": "{variable} mise hors périmètre",
-    "outOfScope": "Variables hors périmètre",
+    "dismissed": "{variable} ignorée",
     "reopen": "Rétablir",
-    "reopened": "{variable} de nouveau à préciser"
+    "reopened": "{variable} de nouveau sans service",
+    "service": "Service",
+    "other": "Autre service…",
+    "choose": "Choisir un service",
+    "detach": "Dissocier {variable}",
+    "chooseFor": "Choisir un service pour {variable}"
   }
 }

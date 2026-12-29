@@ -46,7 +46,9 @@ function answerAsGitHub(profileId: number): void {
     if (url.endsWith('/access_token')) {
       return Response.json({ access_token: ACCESS_TOKEN, token_type: 'bearer' })
     }
-    if (url.endsWith('/user')) return Response.json({ id: profileId, login: 'someone' })
+    if (url.endsWith('/user')) {
+      return Response.json({ id: profileId, login: 'someone', name: 'Some One' })
+    }
     return Response.json({ message: 'Not Found' }, { status: 404 })
   })
 }
@@ -149,6 +151,24 @@ describe('sign-in', () => {
 })
 
 describe('session', () => {
+  it('knows the account, when it signed in and when it must sign in again', async () => {
+    const access = createAccess(SETTINGS)
+    const signedInAt = new Date('2026-12-01T10:00:00Z')
+    vi.setSystemTime(signedInAt)
+    const { browser } = await signIn(access, 42)
+
+    vi.setSystemTime(signedInAt.getTime() + 2 * DAY_MS)
+    browser.store((await visit(access, '/', browser)).headers)
+    const { owner } = await access.checkSession(browser.headers)
+
+    expect(owner).toEqual({
+      name: 'Some One',
+      login: 'someone',
+      signedInAt,
+      expiresAt: new Date(signedInAt.getTime() + 90 * DAY_MS),
+    })
+  })
+
   it.each([
     ['secret', { ...SETTINGS, secret: 'Z8qP1wE6rT3yU9iO2aS5dF7gH4jK0lXc' }],
     ['owner', { ...SETTINGS, ownerId: '43' }],

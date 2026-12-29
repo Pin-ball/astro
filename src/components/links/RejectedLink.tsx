@@ -3,6 +3,7 @@ import { useNotify } from '@src/components/forms/useNotify'
 import { useRequest } from '@src/components/forms/useRequest'
 import { Button } from '@src/components/ui/Button'
 import type { ProjectLink } from '@src/domain/project'
+import { isProjectSource } from '@src/domain/project'
 import { useTranslations } from 'next-intl'
 import { LinkRow } from './LinkRow'
 
@@ -18,7 +19,10 @@ export function RejectedLink({ link }: RejectedLinkProps) {
   function restore(): void {
     send(() => restoreLink(link.id), {
       onDone: () =>
-        notify(t('restored', { service: link.service.name }), () => rejectLink(link.id)),
+        notify(
+          t('restored', { service: link.service.name }),
+          isProjectSource(link) ? undefined : () => rejectLink(link.id),
+        ),
     })
   }
 
@@ -26,7 +30,7 @@ export function RejectedLink({ link }: RejectedLinkProps) {
     <LinkRow
       link={link}
       actions={
-        <Button variant="ghost" disabled={isPending} onClick={restore}>
+        <Button disabled={isPending} onClick={restore}>
           {t('restore')}
         </Button>
       }

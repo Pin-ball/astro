@@ -54,21 +54,15 @@ export function ProjectList({ projects }: { projects: readonly ProjectSummary[] 
       ]}
       sorts={[
         {
-          key: 'state',
-          label: t('Projects.state'),
-          compare: compareProjects,
-          groupOf: ({ state }) => t(`States.${state}`),
-        },
-        {
           key: 'name',
           label: t('List.sortByName'),
           compare: compareNames,
         },
         {
-          key: 'services',
-          label: t('Projects.serviceCount'),
-          compare: (first, second) =>
-            second.serviceNames.length - first.serviceNames.length || compareNames(first, second),
+          key: 'state',
+          label: t('Projects.state'),
+          compare: compareProjects,
+          groupOf: ({ state }) => t(`States.${state}`),
         },
       ]}
       badgeOf={({ state }, sort) =>

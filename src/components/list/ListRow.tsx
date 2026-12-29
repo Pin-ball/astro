@@ -1,5 +1,6 @@
+import { SplitLink } from '@src/components/layout/SplitLink'
+import { useSplitNavigation } from '@src/components/layout/SplitNavigation'
 import { Tag } from '@src/components/ui/Tag'
-import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { useEffect, useRef } from 'react'
 
@@ -23,27 +24,33 @@ export function ListRow({
   isShownByDefault,
 }: ListRowProps) {
   const row = useRef<HTMLAnchorElement>(null)
+  const { pendingHref } = useSplitNavigation()
+  const isSelected = pendingHref === null ? isCurrent : pendingHref === href
 
   useEffect(() => {
-    if (isCurrent) row.current?.scrollIntoView({ block: 'nearest' })
-  }, [isCurrent])
+    if (isSelected) row.current?.scrollIntoView({ block: 'nearest' })
+  }, [isSelected])
 
   return (
-    <Link
+    <SplitLink
       ref={row}
       href={href}
       prefetch={false}
       data-row=""
-      data-default={isShownByDefault || undefined}
-      aria-current={isCurrent ? 'true' : undefined}
-      className="hover:bg-hover aria-[current=true]:bg-accent tablet:data-default:bg-accent flex min-h-13.5 scroll-mt-11 scroll-mb-6 items-center gap-3 rounded-[10px] px-3 py-2 -outline-offset-2"
+      data-default={(isShownByDefault && pendingHref === null) || undefined}
+      aria-current={isSelected ? 'true' : undefined}
+      className="hover:bg-hover aria-[current=true]:bg-accent tablet:data-default:bg-accent flex min-h-13.5 scroll-mt-11 scroll-mb-6 items-start gap-3 rounded-[10px] px-3 py-2 -outline-offset-2"
     >
-      {tile}
-      <span className="min-w-0 flex-1">
+      <span className="flex h-9.5 items-center">{tile}</span>
+      <span className="flex min-h-9.5 min-w-0 flex-1 flex-col justify-center">
         <span className="block font-medium wrap-anywhere">{title}</span>
         <span className="text-muted-foreground block truncate text-[12.5px]">{subtitle}</span>
       </span>
-      {badge && <Tag>{badge}</Tag>}
-    </Link>
+      {badge && (
+        <span className="flex h-9.5 items-center">
+          <Tag>{badge}</Tag>
+        </span>
+      )}
+    </SplitLink>
   )
 }

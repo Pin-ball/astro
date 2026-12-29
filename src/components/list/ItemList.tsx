@@ -1,11 +1,10 @@
+import { SplitLink } from '@src/components/layout/SplitLink'
 import { SearchField } from '@src/components/ui/SearchField'
-import { Tag } from '@src/components/ui/Tag'
 import { TextTooltip } from '@src/components/ui/TextTooltip'
 import { INITIAL_LIST_SETTINGS } from '@src/components/workspace/listSettings'
 import { useListSettings } from '@src/components/workspace/useListSettings'
 import { PATHS } from '@src/paths'
 import { Plus } from 'lucide-react'
-import Link from 'next/link'
 import { useSelectedLayoutSegment } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
@@ -87,13 +86,13 @@ export function ItemList<Item extends ListItem>({
           <SortMenu sorts={sorts} current={sort} onChange={(key) => change({ sort: key })} />
         </SearchField>
         <TextTooltip label={t(`${name}.add`)}>
-          <Link
+          <SplitLink
             href={PATHS[name].new}
             aria-label={t(`${name}.add`)}
             className="bg-hover text-muted-foreground hover:bg-accent hover:text-foreground grid size-9 shrink-0 place-items-center rounded-[9px]"
           >
             <Plus className="size-4" />
-          </Link>
+          </SplitLink>
         </TextTooltip>
       </div>
       {isNarrowed && (
@@ -109,9 +108,9 @@ export function ItemList<Item extends ListItem>({
         {groupItems(visibleItems, sort).map(({ title, items: groupedItems }) => (
           <section key={title ?? ''} aria-label={title}>
             {title && (
-              <h2 className="flex items-center gap-2 px-3 pt-4 pb-1.5 text-[13px] font-semibold">
-                <Tag>{groupedItems.length}</Tag>
+              <h2 className="text-muted-foreground after:bg-border flex items-center gap-2 px-3 pt-5 pb-2 text-xs font-medium after:h-px after:flex-1">
                 {title}
+                <span className="tabular-nums">{groupedItems.length}</span>
               </h2>
             )}
             {groupedItems.map((item) => (

@@ -13,14 +13,18 @@ import { LinkFields } from './LinkFields'
 import { LinkForm } from './LinkForm'
 import { useLinkDraft } from './useLinkDraft'
 
+export type LinkField = 'usage' | 'resource'
+
 type LinkEditorProps = {
   readonly link: ProjectLink
+  readonly focusedField: LinkField
 }
 
-export function LinkEditor({ link }: LinkEditorProps) {
+export function LinkEditor({ link, focusedField }: LinkEditorProps) {
   const t = useTranslations()
   const notify = useNotify()
   const usageRef = useFocusOnMount<HTMLDivElement>()
+  const resourceRef = useFocusOnMount<HTMLInputElement>()
   const { initialValues, values, change, discard } = useLinkDraft(link)
   const { submit, isPending, errorOf } = useSubmission()
   const usageOptions = useUsageOptions(link.service.usages)
@@ -55,15 +59,14 @@ export function LinkEditor({ link }: LinkEditorProps) {
       >
         <span className="font-medium">{link.service.name}</span>
         <LinkFields
-          usageRef={usageRef}
+          usageRef={focusedField === 'usage' ? usageRef : undefined}
+          resourceRef={focusedField === 'resource' ? resourceRef : undefined}
           usageOptions={usageOptions}
           values={values}
           errorOf={errorOf}
           onChange={change}
         />
-        <div className="text-muted-foreground text-xs">
-          <LinkEvidence link={link} />
-        </div>
+        <LinkEvidence link={link} />
       </LinkForm>
     </CardRow>
   )

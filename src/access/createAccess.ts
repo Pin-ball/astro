@@ -4,8 +4,15 @@ import type { BetterAuthPlugin } from 'better-auth'
 import { betterAuth } from 'better-auth'
 import { nextCookies } from 'better-auth/next-js'
 
+export type Owner = {
+  readonly name: string
+  readonly login: string | null
+  readonly signedInAt: Date
+  readonly expiresAt: Date
+}
+
 type SessionCheck = {
-  readonly isOwner: boolean
+  readonly owner: Owner | null
   readonly renewedCookies: readonly string[]
 }
 
@@ -38,14 +45,18 @@ function createAuth(
         clientId,
         clientSecret,
         disableDefaultScope: true,
-        mapProfileToUser: ({ id }) => ({
+        mapProfileToUser: ({ id, login }) => ({
           email: `${id}@users.noreply.github.com`,
           githubId: String(id),
+          githubLogin: login,
         }),
       },
     },
     user: {
-      additionalFields: { githubId: { type: 'string', required: true } },
+      additionalFields: {
+        githubId: { type: 'string', required: true },
+        githubLogin: { type: 'string', required: false },
+      },
       validateUserInfo: ({ source }) => {
         const isOwner = String(source.oauth?.profile?.['id']) === ownerId
         return isOwner ? undefined : { error: 'not_owner' }
@@ -75,13 +86,22 @@ export function createAccess(settings: AccessSettings): Access {
 
   return {
     checkSession: async (headers) => {
-      const { response: session, headers: responseHeaders } = await sessionReader.api.getSession({
+      const { response, headers: responseHeaders } = await sessionReader.api.getSession({
         headers,
         returnHeaders: true,
       })
+      const isOwner = response?.user.githubId === settings.ownerId
 
       return {
-        isOwner: session?.user.githubId === settings.ownerId,
+        owner:
+          response && isOwner
+            ? {
+                name: response.user.name,
+                login: response.user.githubLogin ?? null,
+                signedInAt: response.session.createdAt,
+                expiresAt: response.session.expiresAt,
+              }
+            : null,
         renewedCookies: responseHeaders.getSetCookie(),
       }
     },

@@ -1,7 +1,25 @@
-import type { VariableQuestion } from '@src/domain/project'
-import { compareProjects, countOpenQuestions } from '@src/domain/project'
+import type { Evidence, VariableQuestion } from '@src/domain/project'
+import {
+  compareProjects,
+  countOpenQuestions,
+  groupEvidence,
+  repositoryUrl,
+  resourceName,
+} from '@src/domain/project'
 import type { ProjectState } from '@src/domain/projectState'
 import { expect, it } from 'vitest'
+
+const VARIABLE: Evidence = {
+  id: 'variable',
+  repository: 'owner/app',
+  commit: 'abc',
+  file: '.env.example',
+  line: 1,
+  kind: 'variable',
+  signal: 'API_KEY',
+  url: 'https://github.com/owner/app',
+  questionId: null,
+}
 
 it('lists active projects first, then by name', () => {
   const projects: { name: string; state: ProjectState }[] = [
@@ -37,4 +55,38 @@ it('counts the questions still open across projects', () => {
       { questions: [openQuestion] },
     ]),
   ).toBe(2)
+})
+
+it('names the resource of a link, or else where it is deployed', () => {
+  const deployment: Evidence = { ...VARIABLE, kind: 'deployment', signal: 'app.vercel.app' }
+  const unnamed = { value: null, detected: null, isCorrected: false }
+  const named = { ...unnamed, value: 'main' }
+
+  expect(resourceName({ resource: named, evidence: [deployment] })).toBe('main')
+  expect(resourceName({ resource: unnamed, evidence: [VARIABLE, deployment] })).toBe(
+    'app.vercel.app',
+  )
+  expect(resourceName({ resource: unnamed, evidence: [VARIABLE] })).toBeNull()
+})
+
+it('groups the evidence found in the same file', () => {
+  const sender: Evidence = { ...VARIABLE, id: 'sender', signal: 'SENDER', line: 2 }
+  const library: Evidence = { ...VARIABLE, id: 'library', kind: 'package', file: 'package.json' }
+  const otherRepository: Evidence = { ...VARIABLE, id: 'other', repository: 'owner/api' }
+
+  const groups = groupEvidence([VARIABLE, library, sender, otherRepository])
+
+  expect(groups.map(({ items }) => items)).toEqual([
+    [VARIABLE, sender],
+    [library],
+    [otherRepository],
+  ])
+})
+
+it('finds the web address of a repository once it has been scanned', () => {
+  const source: Evidence = { ...VARIABLE, kind: 'repository', url: 'https://code.example/app' }
+  const project = { links: [{ evidence: [VARIABLE, source] }] }
+
+  expect(repositoryUrl(project, 'owner/app')).toBe('https://code.example/app')
+  expect(repositoryUrl(project, 'owner/api')).toBeNull()
 })

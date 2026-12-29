@@ -3,30 +3,44 @@ import { CardRow } from '@src/components/detail/CardRow'
 import { useFocusOnClose } from '@src/components/forms/useFocusOnClose'
 import { useNotify } from '@src/components/forms/useNotify'
 import { useRequest } from '@src/components/forms/useRequest'
-import { Button } from '@src/components/ui/Button'
-import type { VariableQuestion } from '@src/domain/project'
+import { IconButton } from '@src/components/ui/IconButton'
+import type { ProjectLink, VariableQuestion } from '@src/domain/project'
 import type { KnownService } from '@src/domain/service'
+import { suggestLinks } from '@src/domain/suggestLinks'
+import { EyeOff, Layers, ScanSearch } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { EvidenceLink } from './EvidenceLink'
+import { EvidenceRow } from './EvidenceRow'
+import { LinkBranch } from './LinkBranch'
+import { LinkBranches } from './LinkBranches'
 import { NewLinkForm } from './NewLinkForm'
+import { QuestionAnswers } from './QuestionAnswers'
+import { QuestionTile } from './QuestionTile'
 import { useNewLinkDraft } from './useNewLinkDraft'
-import { VariableSource } from './VariableSource'
 
 type OpenQuestionProps = {
   readonly question: VariableQuestion
+  readonly links: readonly ProjectLink[]
   readonly services: readonly KnownService[]
 }
 
-export function OpenQuestion({ question, services }: OpenQuestionProps) {
-  const t = useTranslations('Questions')
+export function OpenQuestion({ question, links, services }: OpenQuestionProps) {
+  const t = useTranslations()
   const notify = useNotify()
   const draft = useNewLinkDraft(`questions/${question.id}`)
-  const linkRef = useFocusOnClose<HTMLButtonElement>(draft.isOpen)
+  const selectRef = useFocusOnClose<HTMLDivElement>(draft.isOpen)
   const { send, isPending } = useRequest()
-  const { id, signal: variable } = question
+  const { id, signal: variable, file } = question
+
+  const evidence = (
+    <EvidenceRow source={file}>
+      <EvidenceLink evidence={question} />
+    </EvidenceRow>
+  )
 
   function dismiss(): void {
     send(() => dismissVariable(id), {
-      onDone: () => notify(t('dismissed', { variable }), () => reopenVariable(id)),
+      onDone: () => notify(t('Questions.dismissed', { variable }), () => reopenVariable(id)),
     })
   }
 
@@ -36,29 +50,44 @@ export function OpenQuestion({ question, services }: OpenQuestionProps) {
         <NewLinkForm
           services={services}
           draft={draft}
-          submitLabel={t('link')}
-          messageOf={(service) => t('linked', { variable, service })}
+          submitLabel={t('Questions.link')}
+          messageOf={(service) => t('Questions.linked', { variable, service })}
           save={(values) => linkVariable({ id, ...values })}
         >
-          <VariableSource question={question} />
+          <div className="text-xs">{evidence}</div>
         </NewLinkForm>
       </CardRow>
     )
   }
 
   return (
-    <CardRow>
-      <div className="min-w-0 flex-1">
-        <VariableSource question={question} />
+    <li>
+      <div className="flex min-h-14.5 items-center gap-3.5 px-4 py-2.5">
+        <QuestionTile />
+        <h3 className="min-w-0 flex-1 font-mono text-[13px] font-medium wrap-anywhere">
+          {variable}
+        </h3>
+        <IconButton
+          label={t('Questions.dismiss', { variable })}
+          disabled={isPending}
+          onClick={dismiss}
+        >
+          <EyeOff />
+        </IconButton>
       </div>
-      <div className="flex shrink-0 flex-wrap justify-end gap-1">
-        <Button ref={linkRef} onClick={draft.open}>
-          {t('link')}
-        </Button>
-        <Button variant="ghost" disabled={isPending} onClick={dismiss}>
-          {t('dismiss')}
-        </Button>
-      </div>
-    </CardRow>
+      <LinkBranches>
+        <LinkBranch icon={<Layers />} label={t('Questions.service')} isIncomplete>
+          <QuestionAnswers
+            question={question}
+            links={suggestLinks(variable, links)}
+            selectRef={selectRef}
+            onOther={draft.open}
+          />
+        </LinkBranch>
+        <LinkBranch icon={<ScanSearch />} label={t('Links.evidenceBranch')}>
+          {evidence}
+        </LinkBranch>
+      </LinkBranches>
+    </li>
   )
 }

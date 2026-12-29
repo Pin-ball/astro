@@ -1,5 +1,6 @@
 import type { Link, LinkEnvironment } from '@src/domain/link'
 import { hasSameUse, resolveLink } from '@src/domain/link'
+import { isProjectSource } from '@src/domain/project'
 import { RefusalError } from '@src/domain/refusal'
 import { manualText, manualValue, newManualText, resolveField } from '@src/domain/resolveField'
 import { refuseSecrets } from '@src/domain/secrets'
@@ -127,7 +128,10 @@ async function findLinkInLockedProject(transaction: Transaction, id: string) {
 
   await lockProject(transaction, target.projectId)
 
-  const link = await transaction.orm.public.Link.where({ id }).include('service').first()
+  const link = await transaction.orm.public.Link.where({ id })
+    .include('service')
+    .include('evidence', (evidence) => evidence.select('kind'))
+    .first()
   if (!link) throw new RefusalError('not-found')
 
   return link
@@ -196,7 +200,12 @@ export async function updateLink(
     const current = resolveLink(link)
     const next = resolveLink({ ...link, ...corrections })
 
-    if (next.usage.value !== null && next.usage.value !== current.usage.value) {
+    const isUsageChanged = next.usage.value !== current.usage.value
+    if (isProjectSource(link) && isUsageChanged && next.usage.value !== 'repository') {
+      throw new RefusalError('source-locked')
+    }
+
+    if (next.usage.value !== null && isUsageChanged) {
       refuseUnsupportedUsage(link.service, next.usage.value)
     }
     if (!(current.isRejected || hasSameUse(current, next))) {
@@ -208,8 +217,12 @@ export async function updateLink(
 }
 
 export async function recordRejection(database: DatabaseSession, id: string): Promise<void> {
-  const link = await database.orm.public.Link.where({ id }).updateFirst({ rejectedAt: new Date() })
-  if (!link) throw new RefusalError('not-found')
+  await database.transaction(async (transaction) => {
+    const link = await findLinkInLockedProject(transaction, id)
+    if (isProjectSource(link)) throw new RefusalError('source-locked')
+
+    await transaction.orm.public.Link.where({ id }).updateFirst({ rejectedAt: new Date() })
+  })
 }
 
 export async function clearRejection(database: DatabaseSession, id: string): Promise<void> {

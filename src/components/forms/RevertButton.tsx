@@ -7,13 +7,11 @@ import { useRequest } from './useRequest'
 
 type RevertButtonProps<Value extends string> = {
   readonly field: ResolvedField<Value>
-  readonly labelOf?: (value: Value) => string
   readonly onRevert: (detected: Value) => Promise<ActionResult>
 }
 
 export function RevertButton<Value extends string>({
   field: { detected, isCorrected },
-  labelOf = (value) => value,
   onRevert,
 }: RevertButtonProps<Value>) {
   const t = useTranslations('Actions')
@@ -23,7 +21,7 @@ export function RevertButton<Value extends string>({
 
   return (
     <IconButton
-      label={t('revertTo', { value: labelOf(detected) })}
+      label={t('revertTo', { value: detected })}
       detail={t('corrected')}
       disabled={isPending}
       className="-mr-0.5 ml-0.5 inline-grid size-5 align-middle [&_svg]:size-3.25"

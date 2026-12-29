@@ -3,6 +3,7 @@ import { cn } from '@src/lib/cn'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
+import { useIsSidebarOpen } from './useIsSidebarOpen'
 
 type SidebarItemProps = {
   readonly href?: string
@@ -21,30 +22,29 @@ export function SidebarItem({
   isDisabled = false,
   onClick,
 }: SidebarItemProps) {
+  const isSidebarOpen = useIsSidebarOpen()
   const pathname = usePathname()
   const isCurrent = pathname === href || pathname.startsWith(`${href}/`)
   const className =
-    'text-muted-foreground hover:bg-accent hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:text-foreground flex h-9 items-center gap-2.75 rounded-lg px-2.5 max-desktop:w-11 max-desktop:justify-center max-desktop:px-0 max-tablet:w-9 [&_svg]:size-4 [&_svg]:shrink-0'
+    'text-muted-foreground hover:bg-accent hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:text-foreground flex h-9 items-center gap-2.75 rounded-lg px-2.5 max-tablet:w-9 overflow-hidden [&_svg]:size-4 [&_svg]:shrink-0'
 
   const content = (
     <>
       {icon}
-      <span className="max-desktop:sr-only">{label}</span>
+      <span className="shrink-0">{label}</span>
       {hint && (
-        <span className="max-desktop:sr-only ml-auto text-xs font-normal whitespace-nowrap">
-          {hint}
-        </span>
+        <span className="ml-auto shrink-0 text-xs font-normal whitespace-nowrap">{hint}</span>
       )}
     </>
   )
 
   return (
-    <TextTooltip label={label} detail={hint} replacesHiddenLabel>
+    <TextTooltip label={label} detail={hint} side="right" isHiddenOnDesktop={isSidebarOpen}>
       {href === undefined ? (
         <button
-          type={onClick || isDisabled ? 'button' : 'submit'}
+          type="button"
           aria-disabled={isDisabled}
-          className={cn(className, 'desktop:w-full')}
+          className={cn(className, 'tablet:w-full')}
           onClick={isDisabled ? undefined : onClick}
         >
           {content}

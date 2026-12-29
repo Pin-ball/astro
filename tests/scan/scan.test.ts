@@ -127,6 +127,36 @@ describe('first scan', () => {
   )
 })
 
+describe('the repository of a project', () => {
+  it(
+    'can neither be removed nor change usage',
+    inRolledBackTransaction(async (transaction) => {
+      await trackAndScan(transaction, [fakeRepository({})])
+      const { id } = await findLink(transaction, 'GitLab')
+
+      await expect(recordRejection(transaction, id)).rejects.toMatchObject({
+        refusal: 'source-locked',
+      })
+      await expect(updateLink(transaction, id, { usage: 'other' })).rejects.toMatchObject({
+        refusal: 'source-locked',
+      })
+    }),
+  )
+
+  it(
+    'can be removed when it was only added by hand',
+    inRolledBackTransaction(async (transaction) => {
+      const projectId = await createNamedProject(transaction, 'app')
+      await linkByHand(transaction, projectId, 'GitLab', 'repository')
+      const { id } = await findLink(transaction, 'GitLab')
+
+      await recordRejection(transaction, id)
+
+      expect(await findLink(transaction, 'GitLab')).toMatchObject({ isRejected: true })
+    }),
+  )
+})
+
 describe('next scans', () => {
   it(
     'keep a correction, a removal and a manual link',

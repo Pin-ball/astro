@@ -17,6 +17,12 @@ export type Evidence = {
   readonly kind: EvidenceKind
   readonly signal: string
   readonly url: string
+  readonly questionId: string | null
+}
+
+export type EvidenceGroup = Pick<Evidence, 'kind' | 'file'> & {
+  readonly key: string
+  readonly items: readonly Evidence[]
 }
 
 export type ProjectLink = Link & {
@@ -24,7 +30,7 @@ export type ProjectLink = Link & {
   readonly evidence: readonly Evidence[]
 }
 
-export type VariableQuestion = Omit<Evidence, 'repository' | 'commit'> & {
+export type VariableQuestion = Omit<Evidence, 'repository' | 'commit' | 'questionId'> & {
   readonly isDismissed: boolean
 }
 
@@ -51,6 +57,47 @@ export type ProjectSummary = Pick<Project, 'id' | 'name' | 'state'> & {
 }
 
 type OrderedProject = Pick<Project, 'name' | 'state'>
+
+export function isProjectSource({
+  evidence,
+}: {
+  readonly evidence: readonly Pick<Evidence, 'kind'>[]
+}): boolean {
+  return evidence.some(({ kind }) => kind === 'repository')
+}
+
+export function repositoryUrl(
+  { links }: { readonly links: readonly Pick<ProjectLink, 'evidence'>[] },
+  fullName: string,
+): string | null {
+  const source = links
+    .flatMap(({ evidence }) => evidence)
+    .find(({ kind, repository }) => kind === 'repository' && repository === fullName)
+
+  return source?.url ?? null
+}
+
+export function resourceName({
+  resource,
+  evidence,
+}: Pick<ProjectLink, 'resource' | 'evidence'>): string | null {
+  const place = evidence.find(({ kind }) => kind === 'repository' || kind === 'deployment')
+
+  return resource.value ?? place?.signal ?? null
+}
+
+export function groupEvidence(evidence: readonly Evidence[]): EvidenceGroup[] {
+  const groups = new Map<string, EvidenceGroup>()
+
+  for (const item of evidence) {
+    const { repository, kind, file } = item
+    const key = `${repository}:${file ?? kind}`
+    const items = groups.get(key)?.items ?? []
+    groups.set(key, { key, kind, file, items: [...items, item] })
+  }
+
+  return [...groups.values()]
+}
 
 export function countOpenQuestions(projects: readonly Pick<Project, 'questions'>[]): number {
   return projects.flatMap(({ questions }) => questions).filter(({ isDismissed }) => !isDismissed)

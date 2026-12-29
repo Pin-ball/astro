@@ -4,7 +4,7 @@
     "projects": "Projects",
     "services": "Services",
     "settings": "Settings",
-    "signOut": "Sign out"
+    "toggle": "Show the full sidebar"
   },
   "Actions": {
     "save": "Save",
@@ -45,8 +45,6 @@
     "title": "Projects",
     "state": "State",
     "service": "Service",
-    "serviceCount": "Number of services",
-    "visit": "Visit site",
     "add": "Add project",
     "create": "Add project",
     "name": "Project name",
@@ -66,9 +64,6 @@
   },
   "Services": {
     "title": "Services",
-    "projectCount": "Number of projects",
-    "subtitle": "{count, plural, one {# project} other {# projects}}, {usages}",
-    "summary": "{usages}. {count, plural, =0 {No project depends on it} one {One project depends on it} other {# projects depend on it}}.",
     "add": "Add service",
     "saved": "Service saved",
     "name": "Service name",
@@ -92,10 +87,11 @@
     "usage": "Purpose",
     "environment": "Environment",
     "resource": "Database, account or domain",
+    "optionalResource": "Database, account or domain (optional)",
     "manual": "Added manually",
-    "unknownUsage": "Purpose not set",
+    "unknownUsage": "Unknown purpose",
+    "toClarify": "To clarify",
     "empty": "No services yet.",
-    "rejectedLinks": "Removed services",
     "edit": "Edit how {service} is used",
     "reject": "Remove {service}",
     "restore": "Restore",
@@ -108,8 +104,17 @@
       "repository": "Project repository"
     },
     "missing": "No longer found",
-    "lastEvidence": "Last evidence:",
-    "specifyUsage": "Set purpose"
+    "source": "Source repository of the project, cannot be changed",
+    "openService": "View service",
+    "resourceBranch": "Resource",
+    "noResource": "Not set",
+    "evidenceBranch": "Evidence",
+    "noEvidence": "None, added manually",
+    "missingSince": "Not found since {date}",
+    "openFile": "View file",
+    "chooseUsage": "Choose a purpose",
+    "setAside": "Not tracked",
+    "chooseUsageOf": "Choose a purpose for {service}"
   },
   "Settings": {
     "title": "Settings",
@@ -124,7 +129,15 @@
       "system": "System"
     },
     "repositories": "Tracked repositories",
-    "repositoryCount": "{count, plural, =0 {No repositories} one {# repository} other {# repositories}}"
+    "repositoryCount": "{count, plural, =0 {No repositories} one {# repository} other {# repositories}}",
+    "account": "Account",
+    "accountScope": "The GitHub account that opens Astro.",
+    "accountName": "Name",
+    "accountLogin": "GitHub username",
+    "signedIn": "Signed in",
+    "sessionEnd": "Session ends",
+    "sessionEndDetail": "{end}, or after 30 days without a visit",
+    "signOut": "Sign out"
   },
   "Shortcuts": {
     "title": "Keyboard shortcuts",
@@ -173,6 +186,7 @@
     "project-missing": "Choose at least one project.",
     "repository-missing": "Choose at least one repository.",
     "secret": "This looks like a secret key. Astro will not save it.",
+    "source-locked": "This repository is the source of the project: it cannot be removed and its purpose cannot be changed.",
     "text-too-long": "This text exceeds the 500-character limit.",
     "usage-missing": "Choose a purpose.",
     "usage-unsupported": "This service does not support this purpose."
@@ -272,14 +286,17 @@
     }
   },
   "Questions": {
-    "title": "To clarify",
-    "ask": "What is {variable} for?",
+    "title": "{count, plural, one {One variable without a service} other {# variables without a service}}",
     "link": "Link to a service",
-    "dismiss": "Out of scope",
+    "dismiss": "Ignore {variable}",
     "linked": "{variable} linked to {service}",
-    "dismissed": "{variable} marked out of scope",
-    "outOfScope": "Variables out of scope",
+    "dismissed": "{variable} ignored",
     "reopen": "Restore",
-    "reopened": "{variable} to clarify again"
+    "reopened": "{variable} without a service again",
+    "service": "Service",
+    "other": "Other service…",
+    "choose": "Choose a service",
+    "detach": "Unlink {variable}",
+    "chooseFor": "Choose a service for {variable}"
   }
 }

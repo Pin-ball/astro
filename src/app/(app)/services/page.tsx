@@ -2,13 +2,14 @@ import { loadServices } from '@src/app/loaders'
 import { ServiceDetail } from '@src/components/services/ServiceDetail'
 import { Button } from '@src/components/ui/Button'
 import { EmptyState } from '@src/components/ui/EmptyState'
-import { compareServices, listUsedServices } from '@src/domain/service'
+import { compareNames } from '@src/domain/compareNames'
+import { listUsedServices } from '@src/domain/service'
 import { PATHS } from '@src/paths'
 import { getTranslations } from 'next-intl/server'
 
 export default async function ServicesPage() {
   const services = await loadServices()
-  const [firstService] = listUsedServices(services).toSorted(compareServices)
+  const [firstService] = listUsedServices(services).toSorted(compareNames)
   if (firstService) return <ServiceDetail key={firstService.id} service={firstService} />
 
   const t = await getTranslations('Services')

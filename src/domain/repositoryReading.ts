@@ -2,7 +2,7 @@ import type { DeployedEnvironment } from './deployment'
 import type { Evidence } from './project'
 import type { Usage } from './usage'
 
-export type EvidenceReading = Omit<Evidence, 'id' | 'repository'>
+export type EvidenceReading = Omit<Evidence, 'id' | 'repository' | 'questionId'>
 
 export type ServiceReading = {
   readonly catalogKey: string

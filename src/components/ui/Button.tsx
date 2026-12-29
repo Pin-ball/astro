@@ -14,7 +14,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: 'border-primary bg-primary text-primary-foreground',
   secondary: 'bg-accent enabled:hover:border-ring [a]:hover:border-ring',
   ghost:
-    'text-muted-foreground enabled:hover:bg-accent enabled:hover:text-foreground border-transparent px-2.5',
+    'text-muted-foreground enabled:hover:bg-accent enabled:hover:text-foreground [a]:hover:bg-accent [a]:hover:text-foreground border-transparent px-2.5',
 }
 
 export function Button({ variant = 'secondary', ...props }: ButtonProps) {

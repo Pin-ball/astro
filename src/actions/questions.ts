@@ -1,7 +1,13 @@
 'use server'
 
 import { requireOwner } from '@src/access/requireOwner'
-import { answerQuestion, dismissQuestion, reopenQuestion } from '@src/db/questions'
+import {
+  answerQuestion,
+  attachQuestion,
+  detachQuestion,
+  dismissQuestion,
+  reopenQuestion,
+} from '@src/db/questions'
 import { z } from 'zod'
 import { ENVIRONMENT, ID, TEXT, USAGE } from './fields'
 import type { ActionResult } from './result'
@@ -15,11 +21,25 @@ const ANSWER = z.object({
   environment: ENVIRONMENT,
 })
 
+const ATTACHMENT = z.object({ id: ID, linkId: ID })
+
 export async function linkVariable(input: z.input<typeof ANSWER>): Promise<ActionResult> {
   await requireOwner()
   return runAction(ANSWER, input, (database, { id, name, ...values }) =>
     answerQuestion(database, id, { serviceName: name, ...values }),
   )
+}
+
+export async function attachVariable(input: z.input<typeof ATTACHMENT>): Promise<ActionResult> {
+  await requireOwner()
+  return runAction(ATTACHMENT, input, (database, { id, linkId }) =>
+    attachQuestion(database, id, linkId),
+  )
+}
+
+export async function detachVariable(input: string): Promise<ActionResult> {
+  await requireOwner()
+  return runAction(ID, input, detachQuestion)
 }
 
 export async function dismissVariable(input: string): Promise<ActionResult> {

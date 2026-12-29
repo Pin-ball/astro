@@ -1,13 +1,13 @@
 import { loadProjects, loadServices, needsWelcome } from '@src/app/loaders'
 import { ProjectDetail } from '@src/components/projects/ProjectDetail'
-import { compareProjects } from '@src/domain/project'
+import { compareNames } from '@src/domain/compareNames'
 import { listKnownServices } from '@src/domain/service'
 import { PATHS } from '@src/paths'
 import { redirect } from 'next/navigation'
 
 export default async function ProjectsPage() {
   const [projects, services] = await Promise.all([loadProjects(), loadServices()])
-  const [firstProject] = projects.toSorted(compareProjects)
+  const [firstProject] = projects.toSorted(compareNames)
   if (firstProject) {
     return (
       <ProjectDetail

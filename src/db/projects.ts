@@ -75,6 +75,11 @@ export async function readProjects(database: DatabaseSession): Promise<Project[]
         kind,
         signal,
         url,
+        questionId:
+          project.questions.find(
+            ({ linkId, variable }) =>
+              kind === 'variable' && linkId === link.id && variable === signal,
+          )?.id ?? null,
       })),
     })),
     questions: project.questions

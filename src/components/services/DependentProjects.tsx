@@ -8,9 +8,11 @@ import { countDependentProjects, dependentLinks } from '@src/domain/service'
 import { PATHS } from '@src/paths'
 import { ChevronRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { useUsageLabel } from './useUsageLabel'
 
 export function DependentProjects({ service }: { service: Service }) {
   const t = useTranslations()
+  const labelOfUsage = useUsageLabel()
   const links = dependentLinks(service.links).toSorted((first, second) =>
     compareNames(first.project, second.project),
   )
@@ -27,12 +29,7 @@ export function DependentProjects({ service }: { service: Service }) {
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{project.name}</span>
                 <span className="text-muted-foreground block truncate text-[13px]">
-                  {[
-                    resource.value,
-                    usage.value ? t(`Usages.${usage.value}`) : t('Links.unknownUsage'),
-                  ]
-                    .filter(Boolean)
-                    .join(', ')}
+                  {[resource.value, labelOfUsage(usage.value)].filter(Boolean).join(', ')}
                 </span>
               </span>
               {environment.value && environment.value !== 'all' && (

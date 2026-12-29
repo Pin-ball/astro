@@ -13,7 +13,6 @@ import { useUsageSummary } from './useUsageSummary'
 
 type ServiceItem = ListItem & {
   readonly usages: readonly Usage[]
-  readonly projectCount: number
 }
 
 export function ServiceList({ services }: { services: readonly ServiceSummary[] }) {
@@ -21,16 +20,15 @@ export function ServiceList({ services }: { services: readonly ServiceSummary[] 
   const summarizeUsages = useUsageSummary()
 
   const items = services.map((service): ServiceItem => {
-    const usageSummary = summarizeUsages(service.usages).toLocaleLowerCase()
+    const usageSummary = summarizeUsages(service.usages)
 
     return {
       id: service.id,
       name: service.name,
-      subtitle: t('Services.subtitle', { count: service.projectCount, usages: usageSummary }),
+      subtitle: usageSummary,
       searchText: `${service.name} ${usageSummary}`,
       tile: <ServiceIcon service={service} />,
       usages: service.usages,
-      projectCount: service.projectCount,
     }
   })
 
@@ -53,21 +51,15 @@ export function ServiceList({ services }: { services: readonly ServiceSummary[] 
       ]}
       sorts={[
         {
+          key: 'name',
+          label: t('List.sortByName'),
+          compare: compareNames,
+        },
+        {
           key: 'usage',
           label: t('Links.usage'),
           compare: compareServices,
           groupOf: ({ usages: [usage = 'other'] }) => t(`Usages.${usage}`),
-        },
-        {
-          key: 'projects',
-          label: t('Services.projectCount'),
-          compare: (first, second) =>
-            second.projectCount - first.projectCount || compareNames(first, second),
-        },
-        {
-          key: 'name',
-          label: t('List.sortByName'),
-          compare: compareNames,
         },
       ]}
     />

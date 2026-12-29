@@ -139,7 +139,7 @@ export function NewService({ services, projects }: NewServiceProps) {
                 <span className="font-medium">{project.name}</span>
                 <TextField
                   label={t('Services.resourceOf', { project: project.name })}
-                  placeholder={t('Links.resource')}
+                  placeholder={t('Links.optionalResource')}
                   value={resources.values[project.id] ?? ''}
                   error={errorOf(`projects.${index}.resource`)}
                   form={formId}

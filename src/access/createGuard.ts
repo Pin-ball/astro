@@ -37,7 +37,7 @@ export function createGuard(access: Access | undefined, isDevelopment: boolean):
     if (PUBLIC_PATHS.includes(request.nextUrl.pathname)) return accept(request, isDevelopment)
 
     const session = await access?.checkSession(request.headers)
-    if (!session?.isOwner) return refuse(request)
+    if (!session?.owner) return refuse(request)
 
     const response = accept(request, isDevelopment)
     if (!isRead(request)) return response

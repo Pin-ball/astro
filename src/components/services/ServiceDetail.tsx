@@ -5,9 +5,8 @@ import { DetailHeader } from '@src/components/detail/DetailHeader'
 import { usePinnedAddress } from '@src/components/detail/usePinnedAddress'
 import { useFocusOnClose } from '@src/components/forms/useFocusOnClose'
 import { ServiceIcon } from '@src/components/icons/ServiceIcon'
-import { Button } from '@src/components/ui/Button'
+import { IconButton } from '@src/components/ui/IconButton'
 import type { Service } from '@src/domain/service'
-import { countDependentProjects } from '@src/domain/service'
 import { PATHS } from '@src/paths'
 import { Pencil } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -30,23 +29,17 @@ export function ServiceDetail({ service }: { service: Service }) {
 
   if (draft.isOpen) return <ServiceEditor service={service} />
 
-  const projectCount = countDependentProjects(service.links)
-
   return (
     <Detail title={service.name} parent={{ href: PATHS.services.list, label: t('Services.title') }}>
       <DetailHeader
         tile={<ServiceIcon service={service} size="large" />}
         title={service.name}
-        subtitle={t('Services.summary', {
-          usages: summarizeUsages(service.usages),
-          count: projectCount,
-        })}
+        subtitle={summarizeUsages(service.usages)}
         actions={
           service.isManual && (
-            <Button ref={editRef} onClick={edit}>
+            <IconButton ref={editRef} label={t('Actions.edit')} onClick={edit}>
               <Pencil />
-              {t('Actions.edit')}
-            </Button>
+            </IconButton>
           )
         }
         facts={service.isManual && <span>{t('Links.manual')}</span>}

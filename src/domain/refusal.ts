@@ -9,6 +9,7 @@ export type Refusal =
   | 'project-missing'
   | 'repository-missing'
   | 'secret'
+  | 'source-locked'
   | 'text-too-long'
   | 'usage-missing'
   | 'usage-unsupported'

@@ -1,9 +1,16 @@
 import type { Transaction } from '@src/db/client'
 import { recordRejection } from '@src/db/links'
 import type { QuestionAnswer } from '@src/db/questions'
-import { answerQuestion, dismissQuestion, reopenQuestion } from '@src/db/questions'
-import type { VariableQuestion } from '@src/domain/project'
+import {
+  answerQuestion,
+  attachQuestion,
+  detachQuestion,
+  dismissQuestion,
+  reopenQuestion,
+} from '@src/db/questions'
+import type { ProjectLink, VariableQuestion } from '@src/domain/project'
 import { describe, expect, it } from 'vitest'
+import { createNamedProject } from '../db/createNamedProject'
 import { inRolledBackTransaction } from '../db/inRolledBackTransaction'
 import { fakeRepository } from './createFakePlatform'
 import { onlyProject } from './onlyProject'
@@ -31,6 +38,13 @@ async function onlyQuestion(transaction: Transaction): Promise<VariableQuestion>
 async function findNeonLinks(transaction: Transaction) {
   const { links } = await onlyProject(transaction)
   return links.filter(({ service }) => service.name === 'Neon')
+}
+
+async function onlyNeonLink(transaction: Transaction): Promise<ProjectLink> {
+  const [link, ...others] = await findNeonLinks(transaction)
+  if (!link || others.length > 0) throw new Error('Expected exactly one Neon link')
+
+  return link
 }
 
 describe('questions about variables', () => {
@@ -108,12 +122,107 @@ describe('questions about variables', () => {
   )
 
   it(
+    'attach the variable to a service of the project without changing it',
+    inRolledBackTransaction(async (transaction) => {
+      await trackAndScan(transaction, [repositoryWith('NEON_API_KEY=\nDATABASE_URL=')])
+      const link = await onlyNeonLink(transaction)
+
+      await attachQuestion(transaction, (await onlyQuestion(transaction)).id, link.id)
+
+      expect(await findNeonLinks(transaction)).toMatchObject([
+        {
+          id: link.id,
+          usage: link.usage,
+          evidence: [{ signal: 'NEON_API_KEY' }, { signal: 'DATABASE_URL' }],
+        },
+      ])
+      expect((await onlyProject(transaction)).questions).toEqual([])
+    }),
+  )
+
+  it(
+    'come back when the variable is detached, even after the next scan',
+    inRolledBackTransaction(async (transaction) => {
+      const rescan = await trackAndScan(transaction, [
+        repositoryWith('NEON_API_KEY=\nDATABASE_URL='),
+      ])
+      const link = await onlyNeonLink(transaction)
+      const { id } = await onlyQuestion(transaction)
+      await attachQuestion(transaction, id, link.id)
+      const [attached] = await findNeonLinks(transaction)
+
+      await detachQuestion(transaction, id)
+      await rescan()
+
+      expect(attached?.evidence).toMatchObject([
+        { signal: 'NEON_API_KEY', questionId: null },
+        { signal: 'DATABASE_URL', questionId: id },
+      ])
+      expect((await findNeonLinks(transaction)).map(({ evidence }) => evidence)).toMatchObject([
+        [{ signal: 'NEON_API_KEY' }],
+      ])
+      expect(await onlyQuestion(transaction)).toMatchObject({ id, isDismissed: false })
+    }),
+  )
+
+  it(
+    'leave the service marked as missing when they were its last proof',
+    inRolledBackTransaction(async (transaction) => {
+      const repository = repositoryWith('NEON_API_KEY=\nDATABASE_URL=')
+      const rescan = await trackAndScan(transaction, [repository])
+      const link = await onlyNeonLink(transaction)
+      const { id } = await onlyQuestion(transaction)
+      await attachQuestion(transaction, id, link.id)
+      repository.files = { '.env.example': 'DATABASE_URL=' }
+      await rescan()
+
+      await detachQuestion(transaction, id)
+
+      expect(await onlyNeonLink(transaction)).toMatchObject({
+        missingSince: expect.any(Date),
+        evidence: [],
+      })
+    }),
+  )
+
+  it(
+    'refuse a service of another project',
+    inRolledBackTransaction(async (transaction) => {
+      await trackAndScan(transaction, [repositoryWith('DATABASE_URL=')])
+      const { id } = await onlyQuestion(transaction)
+      const projectId = await createNamedProject(transaction, 'other')
+      const service = await transaction.orm.public.Service.create({ catalogKey: 'neon' })
+      const link = await transaction.orm.public.Link.create({
+        projectId,
+        serviceId: service.id,
+        manualUsage: 'database',
+      })
+
+      await expect(attachQuestion(transaction, id, link.id)).rejects.toMatchObject({
+        refusal: 'not-found',
+      })
+    }),
+  )
+
+  it(
+    'refuse a service removed from the project',
+    inRolledBackTransaction(async (transaction) => {
+      await trackAndScan(transaction, [repositoryWith('NEON_API_KEY=\nDATABASE_URL=')])
+      const link = await onlyNeonLink(transaction)
+      await recordRejection(transaction, link.id)
+
+      await expect(
+        attachQuestion(transaction, (await onlyQuestion(transaction)).id, link.id),
+      ).rejects.toMatchObject({ refusal: 'not-found' })
+    }),
+  )
+
+  it(
     'come back when the associated service is removed from the project',
     inRolledBackTransaction(async (transaction) => {
       await trackAndScan(transaction, [repositoryWith('DATABASE_URL=')])
       await answerQuestion(transaction, (await onlyQuestion(transaction)).id, NEON)
-      const [link] = await findNeonLinks(transaction)
-      if (!link) throw new Error('Expected a link')
+      const link = await onlyNeonLink(transaction)
 
       await recordRejection(transaction, link.id)
 
@@ -127,8 +236,7 @@ describe('questions about variables', () => {
       const repository = repositoryWith('DATABASE_URL=')
       const rescan = await trackAndScan(transaction, [repository])
       await answerQuestion(transaction, (await onlyQuestion(transaction)).id, NEON)
-      const [link] = await findNeonLinks(transaction)
-      if (!link) throw new Error('Expected a link')
+      const link = await onlyNeonLink(transaction)
       await recordRejection(transaction, link.id)
 
       repository.files = {}
@@ -150,9 +258,9 @@ describe('questions about variables', () => {
 
       await answerQuestion(transaction, id, NEON)
 
-      expect(missing).toMatchObject({ isMissing: true })
+      expect(missing).toMatchObject({ missingSince: expect.any(Date) })
       expect(await findNeonLinks(transaction)).toMatchObject([
-        { id: missing?.id, isMissing: false },
+        { id: missing?.id, missingSince: null },
       ])
       await expect(answerQuestion(transaction, id, NEON)).rejects.toMatchObject({
         refusal: 'not-found',
@@ -161,7 +269,7 @@ describe('questions about variables', () => {
   )
 
   it(
-    'stay out of scope after the variable came back, until restored',
+    'stay ignored after the variable came back, until restored',
     inRolledBackTransaction(async (transaction) => {
       const repository = repositoryWith('DATABASE_URL=')
       const rescan = await trackAndScan(transaction, [repository])
@@ -181,7 +289,7 @@ describe('questions about variables', () => {
   )
 
   it(
-    'cannot be put out of scope once answered',
+    'cannot be ignored once answered',
     inRolledBackTransaction(async (transaction) => {
       await trackAndScan(transaction, [repositoryWith('DATABASE_URL=')])
       const { id } = await onlyQuestion(transaction)

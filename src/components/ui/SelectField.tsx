@@ -10,8 +10,10 @@ import { SelectTrigger } from './SelectTrigger'
 
 type SelectFieldProps = {
   readonly label: string
+  readonly accessibleLabel?: string
   readonly options: readonly SelectOption[]
   readonly value: string
+  readonly isListOnly?: boolean
   readonly error?: string | undefined
   readonly triggerRef?: Ref<HTMLDivElement> | undefined
   readonly onChange: (value: string) => void
@@ -19,8 +21,10 @@ type SelectFieldProps = {
 
 export function SelectField({
   label,
+  accessibleLabel = label,
   options,
   value,
+  isListOnly = false,
   error,
   triggerRef,
   onChange,
@@ -28,15 +32,18 @@ export function SelectField({
   const errorId = useId()
   const selected = options.find((option) => option.value === value)
 
+  function change(next: string | null, { reason }: Select.Root.ChangeEventDetails): void {
+    if (next === null || (isListOnly && reason !== 'item-press')) return
+
+    onChange(next)
+  }
+
   return (
     <div>
-      <Select.Root
-        value={selected ? value : null}
-        onValueChange={(next) => next !== null && onChange(next)}
-      >
+      <Select.Root value={selected ? value : null} onValueChange={change}>
         <SelectTrigger
           ref={triggerRef}
-          label={selected ? `${label}: ${selected.label}` : label}
+          label={selected ? `${accessibleLabel}: ${selected.label}` : accessibleLabel}
           errorId={error ? errorId : undefined}
         >
           {selected?.icon}

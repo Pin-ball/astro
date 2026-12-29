@@ -1,3 +1,4 @@
+import { FeedbackToolbar } from '@src/components/dev/FeedbackToolbar'
 import { readPreferences } from '@src/preferences/readPreferences'
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
@@ -26,6 +27,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang={locale} data-theme={theme} className={inter.variable}>
       <body className="min-h-dvh antialiased">
         <NextIntlClientProvider messages={{ ErrorPage }}>{children}</NextIntlClientProvider>
+        <FeedbackToolbar />
       </body>
     </html>
   )

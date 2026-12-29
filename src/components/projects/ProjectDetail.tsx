@@ -3,17 +3,19 @@
 import { editProject } from '@src/actions/projects'
 import { Detail } from '@src/components/detail/Detail'
 import { DetailHeader } from '@src/components/detail/DetailHeader'
+import { FactLink } from '@src/components/detail/FactLink'
 import { usePinnedAddress } from '@src/components/detail/usePinnedAddress'
 import { RevertButton } from '@src/components/forms/RevertButton'
 import { useFocusOnClose } from '@src/components/forms/useFocusOnClose'
 import { ProjectIcon } from '@src/components/icons/ProjectIcon'
 import { LinkedServices } from '@src/components/links/LinkedServices'
-import { Button } from '@src/components/ui/Button'
+import { IconButton } from '@src/components/ui/IconButton'
 import { Tag } from '@src/components/ui/Tag'
 import type { Project } from '@src/domain/project'
+import { repositoryUrl } from '@src/domain/project'
 import type { KnownService } from '@src/domain/service'
 import { PATHS } from '@src/paths'
-import { ExternalLink, GitBranch, Pencil } from 'lucide-react'
+import { GitBranch, Globe, Pencil } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { ProjectEditor } from './ProjectEditor'
 import { useProjectDraft } from './useProjectDraft'
@@ -53,25 +55,18 @@ export function ProjectDetail({ project, services }: ProjectDetailProps) {
           </>
         }
         actions={
-          <>
-            {address.value && (
-              <Button href={`https://${address.value}`} target="_blank" rel="noreferrer">
-                <ExternalLink />
-                {t('Projects.visit')}
-              </Button>
-            )}
-            <Button ref={editRef} onClick={edit}>
-              <Pencil />
-              {t('Actions.edit')}
-            </Button>
-          </>
+          <IconButton ref={editRef} label={t('Actions.edit')} onClick={edit}>
+            <Pencil />
+          </IconButton>
         }
         facts={
           <>
             {state !== 'active' && <Tag>{t(`States.${state}`)}</Tag>}
             {address.value && (
-              <span className="wrap-anywhere">
-                {address.value}
+              <span className="inline-flex min-w-0 items-center">
+                <FactLink href={`https://${address.value}`} icon={<Globe />}>
+                  {address.value}
+                </FactLink>
                 <RevertButton
                   field={address}
                   onRevert={(detected) => editProject({ id, address: detected })}
@@ -79,10 +74,13 @@ export function ProjectDetail({ project, services }: ProjectDetailProps) {
               </span>
             )}
             {repositories.map(({ id: repositoryId, fullName, path }) => (
-              <span key={`${repositoryId}/${path}`} className="inline-flex items-center gap-1.75">
-                <GitBranch className="size-3.75" />
+              <FactLink
+                key={`${repositoryId}/${path}`}
+                href={repositoryUrl(project, fullName)}
+                icon={<GitBranch />}
+              >
                 {path ? `${fullName}/${path}` : fullName}
-              </span>
+              </FactLink>
             ))}
           </>
         }

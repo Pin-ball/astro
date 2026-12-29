@@ -27,7 +27,7 @@ export type Link = {
   readonly environment: ResolvedField<LinkEnvironment>
   readonly isManual: boolean
   readonly isRejected: boolean
-  readonly isMissing: boolean
+  readonly missingSince: Date | null
 }
 
 export function resolveLink(record: LinkRecord): Link {
@@ -38,7 +38,7 @@ export function resolveLink(record: LinkRecord): Link {
     environment: resolveField(record.detectedEnvironment, record.manualEnvironment),
     isManual: record.detectionKey === null,
     isRejected: record.rejectedAt !== null,
-    isMissing: record.missingSince !== null,
+    missingSince: record.missingSince,
   }
 }
 

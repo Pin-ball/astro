@@ -5,7 +5,9 @@ import { useRequest } from '@src/components/forms/useRequest'
 import { Button } from '@src/components/ui/Button'
 import type { VariableQuestion } from '@src/domain/project'
 import { useTranslations } from 'next-intl'
-import { EvidenceSource } from './EvidenceSource'
+import { EvidenceLink } from './EvidenceLink'
+import { EvidenceRow } from './EvidenceRow'
+import { QuestionTile } from './QuestionTile'
 
 export function DismissedQuestion({ question }: { question: VariableQuestion }) {
   const t = useTranslations('Questions')
@@ -21,10 +23,13 @@ export function DismissedQuestion({ question }: { question: VariableQuestion }) 
 
   return (
     <CardRow>
-      <div className="text-muted-foreground min-w-0 flex-1 text-xs">
-        <EvidenceSource evidence={question} />
+      <QuestionTile />
+      <div className="min-w-0 flex-1 text-xs">
+        <EvidenceRow source={question.file}>
+          <EvidenceLink evidence={question} />
+        </EvidenceRow>
       </div>
-      <Button variant="ghost" disabled={isPending} onClick={reopen}>
+      <Button disabled={isPending} onClick={reopen}>
         {t('reopen')}
       </Button>
     </CardRow>

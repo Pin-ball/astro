@@ -17,7 +17,8 @@ export const PATHS = {
   },
   settings: {
     list: '/settings',
-    appearance: '/settings/appearance',
     repositories: '/settings/repositories',
+    appearance: '/settings/appearance',
+    account: '/settings/account',
   },
 }

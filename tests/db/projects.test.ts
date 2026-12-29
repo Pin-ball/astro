@@ -1,6 +1,6 @@
 import type { Transaction } from '@src/db/client'
 import { createProject, readProjects, updateProject } from '@src/db/projects'
-import type { Evidence } from '@src/domain/project'
+import type { EvidenceReading } from '@src/domain/repositoryReading'
 import { describe, expect, it } from 'vitest'
 import { createNamedProject } from './createNamedProject'
 import { inRolledBackTransaction } from './inRolledBackTransaction'
@@ -31,7 +31,7 @@ describe('readProjects', () => {
         serviceId: service.id,
         detectionKey: 'brevo:email',
       })
-      const evidence: Omit<Evidence, 'id' | 'repository'> = {
+      const evidence: EvidenceReading = {
         commit: 'c07be11',
         file: '.env.example',
         line: 4,

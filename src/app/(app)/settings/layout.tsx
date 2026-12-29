@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SettingsLayout({ children }: LayoutProps<'/settings'>) {
-  await requireOwner()
+  const { name } = await requireOwner()
 
   const [t, { theme }, trackedRepositories] = await Promise.all([
     getTranslations('Settings'),
@@ -23,7 +23,13 @@ export default async function SettingsLayout({ children }: LayoutProps<'/setting
   return (
     <SplitView
       title={t('title')}
-      list={<SettingsList theme={theme} repositoryCount={trackedRepositories.length} />}
+      list={
+        <SettingsList
+          theme={theme}
+          repositoryCount={trackedRepositories.length}
+          accountName={name}
+        />
+      }
     >
       {children}
     </SplitView>
