@@ -1,9 +1,10 @@
 import { rejectLink, restoreLink } from '@src/actions/links'
 import { useNotify } from '@src/components/forms/useNotify'
 import { useRequest } from '@src/components/forms/useRequest'
-import { Button } from '@src/components/ui/Button'
+import { IconButton } from '@src/components/ui/IconButton'
 import type { ProjectLink } from '@src/domain/project'
 import { isProjectSource } from '@src/domain/project'
+import { Link } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { LinkRow } from './LinkRow'
 
@@ -30,9 +31,13 @@ export function RejectedLink({ link }: RejectedLinkProps) {
     <LinkRow
       link={link}
       actions={
-        <Button disabled={isPending} onClick={restore}>
-          {t('restore')}
-        </Button>
+        <IconButton
+          label={t('restore', { service: link.service.name })}
+          disabled={isPending}
+          onClick={restore}
+        >
+          <Link />
+        </IconButton>
       }
     />
   )

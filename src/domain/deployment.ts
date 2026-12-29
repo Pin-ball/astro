@@ -56,6 +56,16 @@ export function isUpToDate(
   return isProduction && online !== null && online.commit === lastCommit
 }
 
+export function hasFailedOrPendingDeployment({ latest }: LiveEnvironment): boolean {
+  return latest.status === 'failed' || latest.status === 'pending'
+}
+
+export function findProduction(environments: readonly LiveEnvironment[]): LiveEnvironment | null {
+  const productions = environments.filter(({ isProduction }) => isProduction)
+
+  return productions.find(({ online }) => online !== null) ?? productions[0] ?? null
+}
+
 export function groupDeployments(deployments: readonly RecordedDeployment[]): LiveEnvironment[] {
   const newestFirst = deployments.toSorted(
     (first, second) => second.createdAt.getTime() - first.createdAt.getTime(),
@@ -83,7 +93,7 @@ export function describeProduction(
     if (failure) return { kind: 'failed', since: failure.latest.createdAt }
     if (productions.some(({ latest }) => latest.status === 'pending')) return { kind: 'deploying' }
 
-    const online = productions.find((production) => production.online !== null)?.online
+    const online = findProduction(productions)?.online
     if (!online) return { kind: 'unknown' }
 
     return { kind: 'online', since: online.createdAt, unreleasedCount: unreleased?.count ?? 0 }

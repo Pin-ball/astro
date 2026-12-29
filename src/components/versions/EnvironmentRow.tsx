@@ -7,9 +7,10 @@ import { DeploymentLine } from './DeploymentLine'
 type EnvironmentRowProps = {
   readonly environment: LiveEnvironment
   readonly isUpToDate: boolean
+  readonly isOnlineHidden: boolean
 }
 
-export function EnvironmentRow({ environment, isUpToDate }: EnvironmentRowProps) {
+export function EnvironmentRow({ environment, isUpToDate, isOnlineHidden }: EnvironmentRowProps) {
   const t = useTranslations('Versions')
   const { name, latest, online } = environment
   const onlineLabel = isUpToDate ? t('upToDate') : t('online')
@@ -20,11 +21,13 @@ export function EnvironmentRow({ environment, isUpToDate }: EnvironmentRowProps)
         <span className="font-medium wrap-anywhere">
           {online?.address ? <ExternalLink href={online.address}>{name}</ExternalLink> : name}
         </span>
-        <DeploymentLine
-          label={online ? onlineLabel : t('unknown')}
-          deployment={online}
-          className="text-muted-foreground"
-        />
+        {!isOnlineHidden && (
+          <DeploymentLine
+            label={online ? onlineLabel : t('unknown')}
+            deployment={online}
+            className="text-muted-foreground"
+          />
+        )}
         {latest.status === 'failed' && (
           <DeploymentLine label={t('failed')} deployment={latest} className="text-warning" />
         )}

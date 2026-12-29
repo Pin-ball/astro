@@ -119,7 +119,7 @@
     "empty": "Aucun service pour le moment.",
     "edit": "Modifier l’utilisation de {service}",
     "reject": "Retirer {service}",
-    "restore": "Rétablir",
+    "restore": "Rétablir {service}",
     "saved": "Modifications enregistrées",
     "linked": "{service} ajouté au projet",
     "rejected": "{service} retiré du projet",
@@ -142,7 +142,7 @@
     "chooseUsageOf": "Choisir un usage pour {service}"
   },
   "Versions": {
-    "title": "Versions en ligne",
+    "title": "Mise en ligne",
     "online": "En ligne",
     "upToDate": "En ligne, à jour",
     "unknown": "Version inconnue",
@@ -155,7 +155,8 @@
     "onlineSince": "En ligne {age}",
     "failedSince": "En échec {age}",
     "hiddenTitle": "Titre masqué",
-    "source": "Source : déploiements du dépôt"
+    "source": "Source : déploiements du dépôt",
+    "address": "Adresse"
   },
   "Map": {
     "title": "Carte",
@@ -373,7 +374,7 @@
     "dismiss": "Ignorer {variable}",
     "linked": "{variable} associée à {service}",
     "dismissed": "{variable} ignorée",
-    "reopen": "Rétablir",
+    "reopen": "Rétablir {variable}",
     "reopened": "{variable} de nouveau sans service",
     "service": "Service",
     "other": "Autre service…",

@@ -3,19 +3,17 @@
 import { editProject } from '@src/actions/projects'
 import { Detail } from '@src/components/detail/Detail'
 import { DetailHeader } from '@src/components/detail/DetailHeader'
-import { FactLink } from '@src/components/detail/FactLink'
 import { usePinnedAddress } from '@src/components/detail/usePinnedAddress'
 import { RevertButton } from '@src/components/forms/RevertButton'
 import { useFocusOnClose } from '@src/components/forms/useFocusOnClose'
 import { LinkedServices } from '@src/components/links/LinkedServices'
 import { IconButton } from '@src/components/ui/IconButton'
 import { Tag } from '@src/components/ui/Tag'
-import { LiveVersions } from '@src/components/versions/LiveVersions'
+import { DeliveryPath } from '@src/components/versions/DeliveryPath'
 import type { Project } from '@src/domain/project'
-import { repositoryUrl } from '@src/domain/project'
 import type { KnownService } from '@src/domain/service'
 import { PATHS } from '@src/paths'
-import { GitBranch, Globe, Pencil } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { ProjectEditor } from './ProjectEditor'
 import { ProjectLookMenu } from './ProjectLookMenu'
@@ -39,7 +37,7 @@ export function ProjectDetail({ project, services }: ProjectDetailProps) {
 
   if (draft.isOpen) return <ProjectEditor project={project} services={services} />
 
-  const { id, name, state, description, address, repositories } = project
+  const { id, name, state, description } = project
 
   return (
     <Detail title={name} parent={{ href: PATHS.projects.list, label: t('Projects.title') }}>
@@ -60,33 +58,9 @@ export function ProjectDetail({ project, services }: ProjectDetailProps) {
             <Pencil />
           </IconButton>
         }
-        facts={
-          <>
-            {state !== 'active' && <Tag>{t(`States.${state}`)}</Tag>}
-            {address.value && (
-              <span className="inline-flex min-w-0 items-center">
-                <FactLink href={`https://${address.value}`} icon={<Globe />}>
-                  {address.value}
-                </FactLink>
-                <RevertButton
-                  field={address}
-                  onRevert={(detected) => editProject({ id, address: detected })}
-                />
-              </span>
-            )}
-            {repositories.map(({ id: repositoryId, fullName, path }) => (
-              <FactLink
-                key={`${repositoryId}/${path}`}
-                href={repositoryUrl(project, fullName)}
-                icon={<GitBranch />}
-              >
-                {path ? `${fullName}/${path}` : fullName}
-              </FactLink>
-            ))}
-          </>
-        }
+        facts={state !== 'active' && <Tag>{t(`States.${state}`)}</Tag>}
       />
-      <LiveVersions project={project} />
+      <DeliveryPath project={project} />
       <LinkedServices project={project} services={services} />
     </Detail>
   )

@@ -1,5 +1,15 @@
-import type { DeployedRepository, RecordedDeployment } from '@src/domain/deployment'
-import { describeProduction, groupDeployments, isUpToDate } from '@src/domain/deployment'
+import type {
+  DeployedRepository,
+  DeploymentStatus,
+  RecordedDeployment,
+} from '@src/domain/deployment'
+import {
+  describeProduction,
+  findProduction,
+  groupDeployments,
+  hasFailedOrPendingDeployment,
+  isUpToDate,
+} from '@src/domain/deployment'
 import { expect, it } from 'vitest'
 
 const FIRST_DAY = new Date('2026-12-01T10:00:00Z')
@@ -83,4 +93,25 @@ it('is up to date only where the last commit is in production', () => {
     .map(({ name }) => name)
 
   expect(names).toEqual(['Production'])
+})
+
+it('prefers the production that has an online version', () => {
+  const replaced = deploy({ status: 'replaced', createdAt: LAST_DAY })
+  const preview = deploy({ environment: 'Preview', isProduction: false })
+  const api = deploy({ environment: 'API' })
+
+  expect(findProduction(groupDeployments([replaced, preview, api]))?.name).toBe('API')
+  expect(findProduction(groupDeployments([replaced, preview]))?.name).toBe('Production')
+  expect(findProduction(groupDeployments([preview]))).toBeNull()
+})
+
+it.each<[DeploymentStatus, boolean]>([
+  ['failed', true],
+  ['pending', true],
+  ['succeeded', false],
+  ['replaced', false],
+])('tells whether a %s deployment needs its own line', (status, isShown) => {
+  expect(groupDeployments([deploy({ status })]).map(hasFailedOrPendingDeployment)).toEqual([
+    isShown,
+  ])
 })

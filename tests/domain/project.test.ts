@@ -3,6 +3,7 @@ import {
   compareProjects,
   countOpenQuestions,
   countUsedServices,
+  findServiceName,
   groupEvidence,
   repositoryUrl,
   resourceName,
@@ -102,4 +103,12 @@ it('finds the web address of a repository once it has been scanned', () => {
 
   expect(repositoryUrl(project, 'owner/app')).toBe('https://code.example/app')
   expect(repositoryUrl(project, 'owner/api')).toBeNull()
+})
+
+it('names the service in use, leaving rejected ones aside', () => {
+  const rejected = { ...createLink('netlify', 'hosting'), isRejected: true }
+  const links = [rejected, createLink('vercel', 'hosting')]
+
+  expect(findServiceName({ links }, 'hosting')).toBe('Vercel')
+  expect(findServiceName({ links }, 'domain')).toBeNull()
 })

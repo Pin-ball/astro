@@ -2,8 +2,9 @@ import { dismissVariable, reopenVariable } from '@src/actions/questions'
 import { CardRow } from '@src/components/detail/CardRow'
 import { useNotify } from '@src/components/forms/useNotify'
 import { useRequest } from '@src/components/forms/useRequest'
-import { Button } from '@src/components/ui/Button'
+import { IconButton } from '@src/components/ui/IconButton'
 import type { VariableQuestion } from '@src/domain/project'
+import { Eye } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { EvidenceLink } from './EvidenceLink'
 import { EvidenceRow } from './EvidenceRow'
@@ -29,9 +30,9 @@ export function DismissedQuestion({ question }: { question: VariableQuestion }) 
           <EvidenceLink evidence={question} />
         </EvidenceRow>
       </div>
-      <Button disabled={isPending} onClick={reopen}>
-        {t('reopen')}
-      </Button>
+      <IconButton label={t('reopen', { variable })} disabled={isPending} onClick={reopen}>
+        <Eye />
+      </IconButton>
     </CardRow>
   )
 }

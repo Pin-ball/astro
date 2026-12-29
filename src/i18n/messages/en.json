@@ -119,7 +119,7 @@
     "empty": "No services yet.",
     "edit": "Edit how {service} is used",
     "reject": "Remove {service}",
-    "restore": "Restore",
+    "restore": "Restore {service}",
     "saved": "Changes saved",
     "linked": "{service} added to the project",
     "rejected": "{service} removed from the project",
@@ -142,7 +142,7 @@
     "chooseUsageOf": "Choose a purpose for {service}"
   },
   "Versions": {
-    "title": "Live versions",
+    "title": "Delivery",
     "online": "Live",
     "upToDate": "Live, up to date",
     "unknown": "Unknown version",
@@ -155,7 +155,8 @@
     "onlineSince": "Live {age}",
     "failedSince": "Failed {age}",
     "hiddenTitle": "Hidden title",
-    "source": "Source: repository deployments"
+    "source": "Source: repository deployments",
+    "address": "Address"
   },
   "Map": {
     "title": "Map",
@@ -373,7 +374,7 @@
     "dismiss": "Ignore {variable}",
     "linked": "{variable} linked to {service}",
     "dismissed": "{variable} ignored",
-    "reopen": "Restore",
+    "reopen": "Restore {variable}",
     "reopened": "{variable} without a service again",
     "service": "Service",
     "other": "Other service…",

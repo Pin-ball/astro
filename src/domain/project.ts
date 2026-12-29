@@ -7,6 +7,7 @@ import type { ProjectState } from './projectState'
 import { PROJECT_STATES } from './projectState'
 import type { ResolvedField } from './resolveField'
 import type { ServiceDescription } from './service'
+import type { Usage } from './usage'
 
 export type EvidenceKind = 'package' | 'variable' | 'file' | 'deployment' | 'repository'
 
@@ -71,8 +72,17 @@ export function isProjectSource({
   return evidence.some(({ kind }) => kind === 'repository')
 }
 
-export function isHosted({ links }: Pick<Project, 'links'>): boolean {
-  return activeLinks(links).some(({ usage }) => usage.value === 'hosting')
+export function findServiceName(
+  { links }: Pick<Project, 'links'>,
+  chosenUsage: Usage,
+): string | null {
+  const link = activeLinks(links).find(({ usage }) => usage.value === chosenUsage)
+
+  return link?.service.name ?? null
+}
+
+export function isHosted(project: Pick<Project, 'links'>): boolean {
+  return findServiceName(project, 'hosting') !== null
 }
 
 export function repositoryUrl(
