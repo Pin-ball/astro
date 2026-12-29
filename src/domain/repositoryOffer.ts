@@ -1,0 +1,119 @@
+import type { RepositoryReference } from './repositoryReading'
+import type { ConnectorFailure } from './scan'
+
+export type OfferedRepository = Pick<RepositoryReference, 'externalId' | 'fullName'> & {
+  readonly isArchived: boolean
+  readonly isFork: boolean
+  readonly pushedAt: Date | null
+}
+
+export type PlatformOffer = {
+  readonly platform: string
+  readonly failure: ConnectorFailure | null
+  readonly repositories: readonly OfferedRepository[]
+}
+
+export type TrackedRepository = Pick<RepositoryReference, 'externalId' | 'fullName'> & {
+  readonly id: string
+  readonly platform: string
+}
+
+export type RepositoryRow = OfferedRepository & {
+  readonly key: string
+  readonly platform: string
+  readonly repositoryId: string | null
+  readonly availability: 'offered' | 'gone' | 'unread'
+  readonly isSuggested: boolean
+}
+
+export type RepositoryOffer = {
+  readonly rows: readonly RepositoryRow[]
+  readonly failures: readonly { readonly platform: string; readonly failure: ConnectorFailure }[]
+  readonly hasToken: boolean
+}
+
+const RECENT_MS = 365 * 24 * 60 * 60 * 1000
+
+function keyOf({ platform, externalId }: Pick<RepositoryRow, 'platform' | 'externalId'>): string {
+  return `${platform}/${externalId}`
+}
+
+function isRecent({ pushedAt }: OfferedRepository, now: Date): boolean {
+  return pushedAt !== null && now.getTime() - pushedAt.getTime() < RECENT_MS
+}
+
+function comparePushes(first: RepositoryRow, second: RepositoryRow): number {
+  return (
+    (second.pushedAt?.getTime() ?? 0) - (first.pushedAt?.getTime() ?? 0) ||
+    first.fullName.localeCompare(second.fullName)
+  )
+}
+
+export function listRepositoryRows(
+  offers: readonly PlatformOffer[],
+  trackedRepositories: readonly TrackedRepository[],
+  now: Date,
+): RepositoryRow[] {
+  const trackedIds = new Map(
+    trackedRepositories.map((repository) => [keyOf(repository), repository.id]),
+  )
+  const offeredRows = offers.flatMap(({ platform, repositories }) =>
+    repositories.map((repository): RepositoryRow => {
+      const { externalId, fullName, isArchived, isFork, pushedAt } = repository
+      const key = keyOf({ platform, externalId })
+
+      return {
+        key,
+        platform,
+        externalId,
+        fullName,
+        isArchived,
+        isFork,
+        pushedAt,
+        repositoryId: trackedIds.get(key) ?? null,
+        availability: 'offered',
+        isSuggested: isRecent(repository, now) && !isArchived && !isFork,
+      }
+    }),
+  )
+  const offeredKeys = new Set(offeredRows.map(({ key }) => key))
+  const readPlatforms = new Set(
+    offers.filter(({ failure }) => failure === null).map(({ platform }) => platform),
+  )
+  const otherRows = trackedRepositories
+    .filter((repository) => !offeredKeys.has(keyOf(repository)))
+    .map(
+      (repository): RepositoryRow => ({
+        key: keyOf(repository),
+        platform: repository.platform,
+        externalId: repository.externalId,
+        fullName: repository.fullName,
+        isArchived: false,
+        isFork: false,
+        pushedAt: null,
+        repositoryId: repository.id,
+        availability: readPlatforms.has(repository.platform) ? 'gone' : 'unread',
+        isSuggested: false,
+      }),
+    )
+
+  return [...offeredRows, ...otherRows].toSorted(comparePushes)
+}
+
+function isFirstChoice(rows: readonly RepositoryRow[]): boolean {
+  return rows.every(({ repositoryId }) => repositoryId === null)
+}
+
+export function listChosenKeys(
+  rows: readonly RepositoryRow[],
+  decisions: ReadonlyMap<string, boolean> = new Map(),
+): Set<string> {
+  const isFirst = isFirstChoice(rows)
+  const chosenRows = rows.filter((row) => {
+    if (row.availability === 'gone') return false
+
+    return decisions.get(row.key) ?? (isFirst ? row.isSuggested : row.repositoryId !== null)
+  })
+
+  return new Set(chosenRows.map(({ key }) => key))
+}

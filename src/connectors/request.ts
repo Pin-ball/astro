@@ -1,5 +1,5 @@
+import type { ConnectorFailure } from '@src/domain/scan'
 import type { z } from 'zod'
-import type { ConnectorFailure } from './ConnectorError'
 import { ConnectorError } from './ConnectorError'
 
 export type RequestHeaders = Readonly<Record<string, string>>

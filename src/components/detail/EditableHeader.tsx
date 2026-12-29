@@ -1,5 +1,5 @@
+import { Form } from '@src/components/forms/Form'
 import type { ReactNode } from 'react'
-import { Form } from '../forms/Form'
 
 type EditableHeaderProps = {
   readonly formId: string

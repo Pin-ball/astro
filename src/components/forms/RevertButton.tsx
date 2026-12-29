@@ -1,8 +1,8 @@
 import type { ActionResult } from '@src/actions/result'
+import { IconButton } from '@src/components/ui/IconButton'
 import type { ResolvedField } from '@src/domain/resolveField'
 import { Undo2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { IconButton } from '../ui/IconButton'
 import { useRequest } from './useRequest'
 
 type RevertButtonProps<Value extends string> = {

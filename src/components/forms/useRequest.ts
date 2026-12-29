@@ -1,7 +1,7 @@
 import type { ActionResult, Refused } from '@src/actions/result'
+import { toastManager } from '@src/components/ui/toastManager'
 import { useTranslations } from 'next-intl'
 import { useState, useTransition } from 'react'
-import { toastManager } from '../ui/toastManager'
 import { useReportFailure } from './useReportFailure'
 
 type Handlers<Value> = {

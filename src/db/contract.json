@@ -39,6 +39,10 @@
     "services": {
       "model": "Service",
       "namespace": "public"
+    },
+    "variable_questions": {
+      "model": "VariableQuestion",
+      "namespace": "public"
     }
   },
   "domain": {
@@ -143,6 +147,39 @@
               {
                 "name": "failed",
                 "value": "failed"
+              }
+            ]
+          },
+          "StepFailure": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "unauthorized",
+                "value": "unauthorized"
+              },
+              {
+                "name": "forbidden",
+                "value": "forbidden"
+              },
+              {
+                "name": "notFound",
+                "value": "not-found"
+              },
+              {
+                "name": "rateLimited",
+                "value": "rate-limited"
+              },
+              {
+                "name": "unavailable",
+                "value": "unavailable"
+              },
+              {
+                "name": "unexpectedResponse",
+                "value": "unexpected-response"
+              },
+              {
+                "name": "unexpected",
+                "value": "unexpected"
               }
             ]
           },
@@ -623,6 +660,21 @@
                   "namespace": "public"
                 }
               },
+              "questions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "linkId"
+                  ]
+                },
+                "to": {
+                  "model": "VariableQuestion",
+                  "namespace": "public"
+                }
+              },
               "service": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -780,6 +832,21 @@
                 },
                 "to": {
                   "model": "Link",
+                  "namespace": "public"
+                }
+              },
+              "questions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "projectId"
+                  ]
+                },
+                "to": {
+                  "model": "VariableQuestion",
                   "namespace": "public"
                 }
               },
@@ -1025,6 +1092,21 @@
                   "namespace": "public"
                 }
               },
+              "questions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "repositoryId"
+                  ]
+                },
+                "to": {
+                  "model": "VariableQuestion",
+                  "namespace": "public"
+                }
+              },
               "scanSteps": {
                 "cardinality": "1:N",
                 "on": {
@@ -1145,6 +1227,12 @@
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "StepFailure",
+                  "namespaceId": "public",
+                  "plane": "domain"
                 }
               },
               "finishedAt": {
@@ -1411,6 +1499,182 @@
               },
               "namespaceId": "public",
               "table": "services"
+            }
+          },
+          "VariableQuestion": {
+            "fields": {
+              "commit": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "dismissedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "file": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "line": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "linkId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "projectId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "repositoryId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "url": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "variable": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "link": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "linkId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Link",
+                  "namespace": "public"
+                }
+              },
+              "project": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "projectId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Project",
+                  "namespace": "public"
+                }
+              },
+              "repository": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "repositoryId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Repository",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "commit": {
+                  "column": "commit"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "dismissedAt": {
+                  "column": "dismissedAt"
+                },
+                "file": {
+                  "column": "file"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "line": {
+                  "column": "line"
+                },
+                "linkId": {
+                  "column": "linkId"
+                },
+                "projectId": {
+                  "column": "projectId"
+                },
+                "repositoryId": {
+                  "column": "repositoryId"
+                },
+                "url": {
+                  "column": "url"
+                },
+                "variable": {
+                  "column": "variable"
+                }
+              },
+              "namespaceId": "public",
+              "table": "variable_questions"
             }
           }
         }
@@ -2089,6 +2353,11 @@
             "scan_steps": {
               "checks": [
                 {
+                  "expression": "\"failure\" IN ('unauthorized', 'forbidden', 'not-found', 'rate-limited', 'unavailable', 'unexpected-response', 'unexpected')",
+                  "name": "scan_steps_failure_check_00a639c9",
+                  "prefix": "scan_steps_failure_check"
+                },
+                {
                   "expression": "\"state\" IN ('pending', 'running', 'done', 'failed')",
                   "name": "scan_steps_state_check_daf82d99",
                   "prefix": "scan_steps_state_check"
@@ -2098,7 +2367,13 @@
                 "failure": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": true
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "StepFailure",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "finishedAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -2374,6 +2649,161 @@
                   ]
                 }
               ]
+            },
+            "variable_questions": {
+              "columns": {
+                "commit": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "dismissedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "file": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "line": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "linkId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "projectId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "repositoryId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "url": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "variable": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "variable_questions_linkId_idx_09c902f6"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "linkId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "variable_questions"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "links"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "variable_questions_repositoryId_idx_dce7a8ba"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "repositoryId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "variable_questions"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "repositories"
+                  }
+                },
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "projectId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "variable_questions"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "projects"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "linkId"
+                  ],
+                  "name": "variable_questions_linkId_idx_09c902f6",
+                  "prefix": "variable_questions_linkId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "repositoryId"
+                  ],
+                  "name": "variable_questions_repositoryId_idx_dce7a8ba",
+                  "prefix": "variable_questions_repositoryId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "projectId",
+                    "variable"
+                  ]
+                }
+              ]
             }
           },
           "valueSet": {
@@ -2421,6 +2851,18 @@
                 "failed"
               ]
             },
+            "StepFailure": {
+              "kind": "valueSet",
+              "values": [
+                "unauthorized",
+                "forbidden",
+                "not-found",
+                "rate-limited",
+                "unavailable",
+                "unexpected-response",
+                "unexpected"
+              ]
+            },
             "Usage": {
               "kind": "valueSet",
               "values": [
@@ -2443,10 +2885,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "0d00c5200ef43a57b9824272709e0ee97b49c06788a9b3aedd145d74ea4125e5"
+    "storageHash": "537033f83d185eaf6ca575c13408a3caeac7807b6cbfb8013c3ffefcc2949de2"
   },
   "execution": {
-    "executionHash": "f638e4ec22e7e4a7da0cca8638a4481d7a79832ce139db40161852a2cff3ea01",
+    "executionHash": "ca15bbd5a61c970eb5639db1d13a5172ff9637aa448698c1a03355b07a950295",
     "mutations": {
       "defaults": [
         {
@@ -2688,6 +3130,31 @@
           "ref": {
             "entry": "services",
             "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "variable_questions",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "variable_questions",
+            "field": "id",
             "namespace": "public"
           }
         }

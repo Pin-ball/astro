@@ -1,7 +1,7 @@
+import { UsageIcon } from '@src/components/icons/UsageIcon'
+import type { SelectOption } from '@src/components/ui/SelectOptions'
 import type { Usage } from '@src/domain/usage'
 import { useTranslations } from 'next-intl'
-import { UsageIcon } from '../icons/UsageIcon'
-import type { SelectOption } from '../ui/SelectOptions'
 
 export function useUsageOptions(usages: readonly Usage[]): SelectOption[] {
   const t = useTranslations('Usages')

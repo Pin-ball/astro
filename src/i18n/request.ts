@@ -8,5 +8,5 @@ export default getRequestConfig(async () => {
   const { locale: chosenLocale } = await readPreferences()
   const locale = chosenLocale ?? preferredLocale((await headers()).get('accept-language') ?? '')
 
-  return { locale, messages: MESSAGES[locale] }
+  return { locale, messages: MESSAGES[locale], now: new Date() }
 })

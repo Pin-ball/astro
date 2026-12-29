@@ -1,15 +1,15 @@
+import { SearchField } from '@src/components/ui/SearchField'
+import { Tag } from '@src/components/ui/Tag'
+import { TextTooltip } from '@src/components/ui/TextTooltip'
+import { INITIAL_LIST_SETTINGS } from '@src/components/workspace/listSettings'
+import { useListSettings } from '@src/components/workspace/useListSettings'
 import { PATHS } from '@src/paths'
-import { Plus, Search } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import Link from 'next/link'
 import { useSelectedLayoutSegment } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { useRef } from 'react'
-import { Tag } from '../ui/Tag'
-import { TextInput } from '../ui/TextInput'
-import { TextTooltip } from '../ui/TextTooltip'
-import { INITIAL_LIST_SETTINGS } from '../workspace/listSettings'
-import { useListSettings } from '../workspace/useListSettings'
 import { FilterChips } from './FilterChips'
 import { FilterMenu } from './FilterMenu'
 import { ListRow } from './ListRow'
@@ -72,21 +72,12 @@ export function ItemList<Item extends ListItem>({
   return (
     <>
       <div className="mx-3 mb-2.5 flex gap-2">
-        <div className="bg-hover text-muted-foreground has-[input:focus]:ring-ring flex h-9 min-w-0 flex-1 items-center gap-0.5 rounded-[9px] pr-0.75 pl-2.75 has-[input:focus]:ring-1">
-          <Search className="mr-2 size-3.75 shrink-0" />
-          <TextInput
-            ref={searchRef}
-            value={settings.query}
-            placeholder={searchLabel}
-            aria-label={searchLabel}
-            onChange={(event) => change({ query: event.target.value })}
-            onKeyDown={(event) => {
-              if (event.key !== 'Escape') return
-
-              change({ query: '' })
-              event.currentTarget.blur()
-            }}
-          />
+        <SearchField
+          label={searchLabel}
+          value={settings.query}
+          inputRef={searchRef}
+          onChange={(query) => change({ query })}
+        >
           <FilterMenu
             filters={filters}
             chosenValues={settings.filters}
@@ -94,7 +85,7 @@ export function ItemList<Item extends ListItem>({
             onToggle={toggleFilter}
           />
           <SortMenu sorts={sorts} current={sort} onChange={(key) => change({ sort: key })} />
-        </div>
+        </SearchField>
         <TextTooltip label={t(`${name}.add`)}>
           <Link
             href={PATHS[name].new}

@@ -58,8 +58,6 @@
     "created": "Project added. Now add the services it uses.",
     "saved": "Project saved",
     "archived": "Project archived",
-    "emptyTitle": "No projects yet",
-    "emptyDescription": "Add your first project, then the services it uses.",
     "stateHints": {
       "active": "In progress or live",
       "paused": "Set aside for now",
@@ -108,7 +106,10 @@
     "evidence": {
       "deployment": "Online deployment",
       "repository": "Project repository"
-    }
+    },
+    "missing": "No longer found",
+    "lastEvidence": "Last evidence:",
+    "specifyUsage": "Set purpose"
   },
   "Settings": {
     "title": "Settings",
@@ -121,7 +122,9 @@
       "dark": "Dark",
       "light": "Light",
       "system": "System"
-    }
+    },
+    "repositories": "Tracked repositories",
+    "repositoryCount": "{count, plural, =0 {No repositories} one {# repository} other {# repositories}}"
   },
   "Shortcuts": {
     "title": "Keyboard shortcuts",
@@ -189,5 +192,91 @@
   "ErrorPage": {
     "title": "Something went wrong",
     "reload": "Reload Astro"
+  },
+  "Welcome": {
+    "metaTitle": "Welcome",
+    "title": "Which repositories should Astro track?",
+    "description": "Astro works out your projects and the services they use from them. You can change this choice at any time.",
+    "suggested": "{count, plural, one {# suggested repository} other {# suggested repositories}}",
+    "suggestedHint": "Changed within the last year, without archives or forks. Uncheck those you do not need.",
+    "checkAll": "Check all",
+    "uncheckAll": "Uncheck all",
+    "others": "{count, plural, one {# other repository} other {# other repositories}}",
+    "submit": "{count, plural, one {Track and scan # repository} other {Track and scan # repositories}}",
+    "addByHand": "Add a project by hand",
+    "scanning": "First scan",
+    "leave": "If you close Astro, the scan resumes on your next visit.",
+    "finished": "Your projects are ready",
+    "unread": "No repository could be read",
+    "questions": "{count, plural, one {# variable still needs an answer in your projects.} other {# variables still need an answer in your projects.}}",
+    "openProjects": "View my projects"
+  },
+  "Repositories": {
+    "scope": "Astro reads their packages and the names of their variables, never the values.",
+    "search": "Search for a repository",
+    "tracked": "Tracked",
+    "untracked": "Not tracked",
+    "archived": "Archived",
+    "fork": "Fork",
+    "gone": "Not found",
+    "save": "Save and scan",
+    "chooseOne": "Choose at least one repository",
+    "changes": "{added, plural, =0 {} one {# repository added} other {# repositories added}}{added, plural, =0 {} other {{removed, plural, =0 {} other {, }}}}{removed, plural, =0 {} one {# repository removed} other {# repositories removed}}",
+    "tokenMissing": "No {platform} token.",
+    "unread": "{platform} repositories not read. {reason}",
+    "tokenHelp": "Create a read-only fine-grained token (Contents, Deployments and Metadata), set it as GITHUB_TOKEN, then restart Astro.",
+    "createToken": "Create a token",
+    "empty": "This token gives access to no repository."
+  },
+  "Scans": {
+    "start": "Scan",
+    "resume": "Resume scan",
+    "running": "Scanning",
+    "progress": "Scan, {done} of {total}",
+    "interrupted": "Scan interrupted. You can resume it.",
+    "summary": {
+      "read": "{count, plural, =0 {No repositories read} one {# repository read} other {# repositories read}}",
+      "first": "{read}: {changes}",
+      "unchanged": "Scan finished, nothing new",
+      "changed": "Scan finished: {changes}",
+      "newLinks": "{count, plural, one {# service added to projects} other {# services added to projects}}",
+      "missingLinks": "{count, plural, one {# service no longer found} other {# services no longer found}}",
+      "newCode": "{count, plural, one {# repository changed} other {# repositories changed}}",
+      "newVersions": "{count, plural, one {# new version online} other {# new versions online}}",
+      "partial": "{count, plural, one {# partial reading} other {# partial readings}}",
+      "failed": "{count, plural, one {# repository failed} other {# repositories failed}}"
+    },
+    "states": {
+      "pending": "Waiting",
+      "running": "Reading"
+    },
+    "step": {
+      "unchanged": "Nothing new",
+      "partial": "Partial reading",
+      "newLinks": "{count, plural, one {# service added} other {# services added}}",
+      "missingLinks": "{count, plural, one {# service no longer found} other {# services no longer found}}",
+      "newCode": "Code changed",
+      "newVersion": "New version online"
+    },
+    "failures": {
+      "unauthorized": "Token missing, expired or rejected.",
+      "forbidden": "The token does not give access to this data.",
+      "not-found": "Repository not found, or out of reach for the token.",
+      "rate-limited": "Too many requests. Try again later.",
+      "unavailable": "The platform is not responding. Try again later.",
+      "unexpected-response": "Unexpected response from the platform.",
+      "unexpected": "Error in Astro. Check the server log."
+    }
+  },
+  "Questions": {
+    "title": "To clarify",
+    "ask": "What is {variable} for?",
+    "link": "Link to a service",
+    "dismiss": "Out of scope",
+    "linked": "{variable} linked to {service}",
+    "dismissed": "{variable} marked out of scope",
+    "outOfScope": "Variables out of scope",
+    "reopen": "Restore",
+    "reopened": "{variable} to clarify again"
   }
 }

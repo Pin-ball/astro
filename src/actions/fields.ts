@@ -1,3 +1,4 @@
+import { LINK_ENVIRONMENTS } from '@src/domain/link'
 import { RefusalError } from '@src/domain/refusal'
 import { refuseSecrets } from '@src/domain/secrets'
 import { MAX_TEXT_LENGTH } from '@src/domain/textLength'
@@ -21,6 +22,8 @@ export function refusing<Value>(check: (value: Value) => unknown) {
 }
 
 export const ID = z.uuid()
+
+export const ENVIRONMENT = z.string().pipe(z.enum(LINK_ENVIRONMENTS))
 
 export const TEXT = z
   .string()

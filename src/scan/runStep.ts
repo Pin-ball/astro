@@ -5,6 +5,7 @@ import { errorCode } from '@src/db/errorCode'
 import { saveReading } from '@src/db/saveReading'
 import type { RunningStep } from '@src/db/scans'
 import { claimStep, finishStep } from '@src/db/scans'
+import type { StepFailure } from '@src/domain/scan'
 import { readRepository } from './readRepository'
 
 async function readAndSave(
@@ -19,7 +20,7 @@ async function readAndSave(
   await saveReading(database, step, reading)
 }
 
-function failureOf(error: unknown): string {
+function failureOf(error: unknown): StepFailure {
   if (error instanceof ConnectorError) return error.failure
 
   console.error(`Scan step failed: ${errorCode(error)}`)

@@ -1,7 +1,7 @@
+import type { TileSize } from '@src/components/ui/Tile'
+import { Tile } from '@src/components/ui/Tile'
 import type { KnownService } from '@src/domain/service'
 import { Layers } from 'lucide-react'
-import type { TileSize } from '../ui/Tile'
-import { Tile } from '../ui/Tile'
 import { SERVICE_LOGOS } from './serviceLogos'
 
 type ServiceIconProps = {

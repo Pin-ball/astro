@@ -24,6 +24,7 @@ export type RepositoryDescription = RepositoryReference & {
 export type RepositoryReading = RepositoryDescription & {
   readonly commit: string | null
   readonly services: readonly ServiceReading[]
+  readonly unknownVariables: readonly EvidenceReading[]
   readonly environments: readonly DeployedEnvironment[]
   readonly isCodePartial: boolean
 }

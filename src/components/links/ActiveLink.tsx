@@ -1,11 +1,12 @@
 import { rejectLink, restoreLink } from '@src/actions/links'
+import { useFocusOnClose } from '@src/components/forms/useFocusOnClose'
+import { useNotify } from '@src/components/forms/useNotify'
+import { useRequest } from '@src/components/forms/useRequest'
+import { Button } from '@src/components/ui/Button'
+import { IconButton } from '@src/components/ui/IconButton'
 import type { ProjectLink } from '@src/domain/project'
 import { Pencil, Unlink } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useFocusOnClose } from '../forms/useFocusOnClose'
-import { useNotify } from '../forms/useNotify'
-import { useRequest } from '../forms/useRequest'
-import { IconButton } from '../ui/IconButton'
 import { LinkEditor } from './LinkEditor'
 import { LinkRow } from './LinkRow'
 import { useLinkDraft } from './useLinkDraft'
@@ -34,7 +35,12 @@ export function ActiveLink({ link }: ActiveLinkProps) {
     <LinkRow
       link={link}
       actions={
-        <div className="flex shrink-0 gap-1">
+        <div className="flex shrink-0 items-center gap-1">
+          {link.usage.value === null && (
+            <Button variant="ghost" onClick={draft.open}>
+              {t('specifyUsage')}
+            </Button>
+          )}
           <IconButton
             ref={editRef}
             label={t('edit', { service: link.service.name })}

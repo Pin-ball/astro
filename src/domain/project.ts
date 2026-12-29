@@ -1,5 +1,6 @@
 import { compareNames } from './compareNames'
 import type { Link } from './link'
+import { activeLinks } from './link'
 import type { ProjectState } from './projectState'
 import { PROJECT_STATES } from './projectState'
 import type { ResolvedField } from './resolveField'
@@ -23,6 +24,10 @@ export type ProjectLink = Link & {
   readonly evidence: readonly Evidence[]
 }
 
+export type VariableQuestion = Omit<Evidence, 'repository' | 'commit'> & {
+  readonly isDismissed: boolean
+}
+
 export type ProjectRepository = {
   readonly id: string
   readonly fullName: string
@@ -37,9 +42,32 @@ export type Project = {
   readonly address: ResolvedField<string>
   readonly repositories: readonly ProjectRepository[]
   readonly links: readonly ProjectLink[]
+  readonly questions: readonly VariableQuestion[]
+}
+
+export type ProjectSummary = Pick<Project, 'id' | 'name' | 'state'> & {
+  readonly description: string
+  readonly serviceNames: readonly string[]
 }
 
 type OrderedProject = Pick<Project, 'name' | 'state'>
+
+export function countOpenQuestions(projects: readonly Pick<Project, 'questions'>[]): number {
+  return projects.flatMap(({ questions }) => questions).filter(({ isDismissed }) => !isDismissed)
+    .length
+}
+
+export function summarizeProject({ id, name, state, description, links }: Project): ProjectSummary {
+  const serviceNames = new Set(activeLinks(links).map(({ service }) => service.name))
+
+  return {
+    id,
+    name,
+    state,
+    description: description.value ?? '',
+    serviceNames: [...serviceNames],
+  }
+}
 
 export function compareProjects(first: OrderedProject, second: OrderedProject): number {
   return (

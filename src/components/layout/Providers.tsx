@@ -2,9 +2,9 @@
 
 import { CSPProvider } from '@base-ui/react/csp-provider'
 import { Tooltip } from '@base-ui/react/tooltip'
+import { Toasts } from '@src/components/ui/Toasts'
+import { WorkspaceProvider } from '@src/components/workspace/WorkspaceProvider'
 import type { ReactNode } from 'react'
-import { Toasts } from '../ui/Toasts'
-import { WorkspaceProvider } from '../workspace/WorkspaceProvider'
 
 const TOOLTIP_DELAY_MS = 300
 

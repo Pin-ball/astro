@@ -1,7 +1,7 @@
+import { Form } from '@src/components/forms/Form'
+import { FormButtons } from '@src/components/forms/FormButtons'
 import type { ReactNode } from 'react'
 import { useId } from 'react'
-import { Form } from '../forms/Form'
-import { FormButtons } from '../forms/FormButtons'
 
 type LinkFormProps = {
   readonly icon: ReactNode

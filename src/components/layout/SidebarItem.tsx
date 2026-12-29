@@ -1,16 +1,26 @@
+import { TextTooltip } from '@src/components/ui/TextTooltip'
 import { cn } from '@src/lib/cn'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
-import { TextTooltip } from '../ui/TextTooltip'
 
 type SidebarItemProps = {
   readonly href?: string
   readonly label: string
+  readonly hint?: string | undefined
   readonly icon: ReactNode
+  readonly isDisabled?: boolean
+  readonly onClick?: () => void
 }
 
-export function SidebarItem({ href, label, icon }: SidebarItemProps) {
+export function SidebarItem({
+  href,
+  label,
+  hint,
+  icon,
+  isDisabled = false,
+  onClick,
+}: SidebarItemProps) {
   const pathname = usePathname()
   const isCurrent = pathname === href || pathname.startsWith(`${href}/`)
   const className =
@@ -20,13 +30,23 @@ export function SidebarItem({ href, label, icon }: SidebarItemProps) {
     <>
       {icon}
       <span className="max-desktop:sr-only">{label}</span>
+      {hint && (
+        <span className="max-desktop:sr-only ml-auto text-xs font-normal whitespace-nowrap">
+          {hint}
+        </span>
+      )}
     </>
   )
 
   return (
-    <TextTooltip label={label} replacesHiddenLabel>
+    <TextTooltip label={label} detail={hint} replacesHiddenLabel>
       {href === undefined ? (
-        <button type="submit" className={cn(className, 'desktop:w-full')}>
+        <button
+          type={onClick || isDisabled ? 'button' : 'submit'}
+          aria-disabled={isDisabled}
+          className={cn(className, 'desktop:w-full')}
+          onClick={isDisabled ? undefined : onClick}
+        >
           {content}
         </button>
       ) : (

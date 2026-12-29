@@ -1,6 +1,6 @@
+import type { RequestHeaders } from '@src/connectors/request'
+import { requestJson, requestPages } from '@src/connectors/request'
 import type { DeployedEnvironment, Deployment, DeploymentStatus } from '@src/domain/deployment'
-import type { RequestHeaders } from '../request'
-import { requestJson, requestPages } from '../request'
 import type { GithubDeployment, GithubDeploymentState } from './schemas'
 import { DEPLOYMENT_STATUSES, DEPLOYMENTS } from './schemas'
 

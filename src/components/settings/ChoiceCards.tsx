@@ -1,8 +1,8 @@
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
+import { useReportFailure } from '@src/components/forms/useReportFailure'
 import type { ReactNode } from 'react'
 import { useOptimistic, useTransition } from 'react'
-import { useReportFailure } from '../forms/useReportFailure'
 
 type ChoiceCardsProps<Value extends string> = {
   readonly label: string

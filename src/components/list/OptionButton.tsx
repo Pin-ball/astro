@@ -1,5 +1,5 @@
+import { OptionRow } from '@src/components/ui/OptionRow'
 import type { ComponentProps } from 'react'
-import { OptionRow } from '../ui/OptionRow'
 
 type OptionButtonProps = Omit<ComponentProps<'button'>, 'className' | 'type'>
 

@@ -58,8 +58,6 @@
     "created": "Projet ajouté. Ajoute maintenant les services qu’il utilise.",
     "saved": "Projet enregistré",
     "archived": "Projet archivé",
-    "emptyTitle": "Aucun projet",
-    "emptyDescription": "Ajoute ton premier projet, puis les services qu’il utilise.",
     "stateHints": {
       "active": "En cours ou en ligne",
       "paused": "Mis de côté pour l’instant",
@@ -108,7 +106,10 @@
     "evidence": {
       "deployment": "Déploiement en ligne",
       "repository": "Dépôt du projet"
-    }
+    },
+    "missing": "Non retrouvé",
+    "lastEvidence": "Dernière preuve :",
+    "specifyUsage": "Préciser l’usage"
   },
   "Settings": {
     "title": "Réglages",
@@ -121,7 +122,9 @@
       "dark": "Sombre",
       "light": "Clair",
       "system": "Système"
-    }
+    },
+    "repositories": "Dépôts suivis",
+    "repositoryCount": "{count, plural, =0 {Aucun dépôt} one {# dépôt} other {# dépôts}}"
   },
   "Shortcuts": {
     "title": "Raccourcis clavier",
@@ -189,5 +192,91 @@
   "ErrorPage": {
     "title": "Une erreur est survenue",
     "reload": "Recharger Astro"
+  },
+  "Welcome": {
+    "metaTitle": "Bienvenue",
+    "title": "Quels dépôts suivre ?",
+    "description": "Astro en déduit tes projets et les services qu’ils utilisent. Ce choix reste modifiable.",
+    "suggested": "{count, plural, one {# dépôt proposé} other {# dépôts proposés}}",
+    "suggestedHint": "Modifiés depuis moins d’un an, sans les archives ni les forks. Décoche ceux qui ne t’intéressent pas.",
+    "checkAll": "Tout cocher",
+    "uncheckAll": "Tout décocher",
+    "others": "{count, plural, one {# autre dépôt} other {# autres dépôts}}",
+    "submit": "{count, plural, one {Suivre et scanner # dépôt} other {Suivre et scanner # dépôts}}",
+    "addByHand": "Ajouter un projet à la main",
+    "scanning": "Premier scan",
+    "leave": "Si tu fermes Astro, le scan reprendra à ta prochaine visite.",
+    "finished": "Tes projets sont prêts",
+    "unread": "Aucun dépôt n’a pu être lu",
+    "questions": "{count, plural, one {# variable reste à préciser dans tes projets.} other {# variables restent à préciser dans tes projets.}}",
+    "openProjects": "Voir mes projets"
+  },
+  "Repositories": {
+    "scope": "Astro lit leurs paquets et les noms de leurs variables, jamais leurs valeurs.",
+    "search": "Rechercher un dépôt",
+    "tracked": "Suivis",
+    "untracked": "Non suivis",
+    "archived": "Archivé",
+    "fork": "Fork",
+    "gone": "Introuvable",
+    "save": "Enregistrer et scanner",
+    "chooseOne": "Choisis au moins un dépôt",
+    "changes": "{added, plural, =0 {} one {# dépôt en plus} other {# dépôts en plus}}{added, plural, =0 {} other {{removed, plural, =0 {} other {, }}}}{removed, plural, =0 {} one {# dépôt en moins} other {# dépôts en moins}}",
+    "tokenMissing": "Aucun jeton {platform}.",
+    "unread": "Dépôts {platform} non lus. {reason}",
+    "tokenHelp": "Crée un jeton « fine-grained » en lecture seule (Contents, Deployments et Metadata), mets-le dans GITHUB_TOKEN, puis redémarre Astro.",
+    "createToken": "Créer un jeton",
+    "empty": "Ce jeton ne donne accès à aucun dépôt."
+  },
+  "Scans": {
+    "start": "Scanner",
+    "resume": "Reprendre le scan",
+    "running": "Scan en cours",
+    "progress": "Scan, {done} sur {total}",
+    "interrupted": "Scan interrompu. Tu peux le reprendre.",
+    "summary": {
+      "read": "{count, plural, =0 {Aucun dépôt lu} one {# dépôt lu} other {# dépôts lus}}",
+      "first": "{read} : {changes}",
+      "unchanged": "Scan terminé, rien de nouveau",
+      "changed": "Scan terminé : {changes}",
+      "newLinks": "{count, plural, one {# service ajouté aux projets} other {# services ajoutés aux projets}}",
+      "missingLinks": "{count, plural, one {# service non retrouvé} other {# services non retrouvés}}",
+      "newCode": "{count, plural, one {# dépôt modifié} other {# dépôts modifiés}}",
+      "newVersions": "{count, plural, one {# nouvelle version en ligne} other {# nouvelles versions en ligne}}",
+      "partial": "{count, plural, one {# lecture partielle} other {# lectures partielles}}",
+      "failed": "{count, plural, one {# dépôt en erreur} other {# dépôts en erreur}}"
+    },
+    "states": {
+      "pending": "En attente",
+      "running": "Lecture en cours"
+    },
+    "step": {
+      "unchanged": "Rien de nouveau",
+      "partial": "Lecture partielle",
+      "newLinks": "{count, plural, one {# service ajouté} other {# services ajoutés}}",
+      "missingLinks": "{count, plural, one {# service non retrouvé} other {# services non retrouvés}}",
+      "newCode": "Code modifié",
+      "newVersion": "Nouvelle version en ligne"
+    },
+    "failures": {
+      "unauthorized": "Jeton absent, expiré ou refusé.",
+      "forbidden": "Le jeton ne donne pas accès à ces données.",
+      "not-found": "Dépôt introuvable, ou hors de portée du jeton.",
+      "rate-limited": "Trop de requêtes. Réessaie plus tard.",
+      "unavailable": "La plateforme ne répond pas. Réessaie plus tard.",
+      "unexpected-response": "Réponse inattendue de la plateforme.",
+      "unexpected": "Erreur dans Astro. Consulte le journal du serveur."
+    }
+  },
+  "Questions": {
+    "title": "À préciser",
+    "ask": "À quoi sert {variable} ?",
+    "link": "Associer à un service",
+    "dismiss": "Hors périmètre",
+    "linked": "{variable} associée à {service}",
+    "dismissed": "{variable} mise hors périmètre",
+    "outOfScope": "Variables hors périmètre",
+    "reopen": "Rétablir",
+    "reopened": "{variable} de nouveau à préciser"
   }
 }

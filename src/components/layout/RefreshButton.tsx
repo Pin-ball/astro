@@ -1,9 +1,9 @@
 'use client'
 
+import { Button } from '@src/components/ui/Button'
 import { RefreshCw } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useTransition } from 'react'
-import { Button } from '../ui/Button'
 
 export function RefreshButton({ label }: { label: string }) {
   const router = useRouter()

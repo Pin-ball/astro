@@ -5,10 +5,11 @@ import { PATHS } from '@src/paths'
 import { Folder, Layers, LogOut, Settings } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
+import type { ReactNode } from 'react'
 import { Logo } from './Logo'
 import { SidebarItem } from './SidebarItem'
 
-export function Sidebar() {
+export function Sidebar({ scanButton }: { scanButton: ReactNode }) {
   const t = useTranslations('Sidebar')
 
   return (
@@ -28,6 +29,7 @@ export function Sidebar() {
         <SidebarItem href={PATHS.services.list} label={t('services')} icon={<Layers />} />
       </nav>
       <div className="max-tablet:mt-0 max-tablet:ml-auto max-tablet:flex-row mt-auto flex flex-col gap-0.5">
+        {scanButton}
         <SidebarItem href={PATHS.settings.list} label={t('settings')} icon={<Settings />} />
         <form action={signOut}>
           <SidebarItem label={t('signOut')} icon={<LogOut />} />

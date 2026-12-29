@@ -29,6 +29,10 @@ export type Service = ServiceDescription & {
   readonly links: readonly ServiceLink[]
 }
 
+export type ServiceSummary = Pick<Service, 'id' | 'catalogKey' | 'name' | 'usages'> & {
+  readonly projectCount: number
+}
+
 export type KnownService = Pick<ServiceDescription, 'catalogKey' | 'name' | 'usages'>
 
 type OrderedService = Pick<ServiceDescription, 'name' | 'usages'>
@@ -46,6 +50,10 @@ export function describeService({ catalogKey, name, usage }: ServiceOrigin): Ser
   return { catalogKey, ...service, isManual: false }
 }
 
+export function describePlatform(platform: string): ServiceDescription {
+  return describeService({ catalogKey: platform, name: null, usage: null })
+}
+
 export function dependentLinks<Dependent extends DependentLink>(
   links: readonly Dependent[],
 ): Dependent[] {
@@ -54,6 +62,10 @@ export function dependentLinks<Dependent extends DependentLink>(
 
 export function countDependentProjects(links: readonly DependentLink[]): number {
   return new Set(dependentLinks(links).map(({ project }) => project.id)).size
+}
+
+export function summarizeService({ id, catalogKey, name, usages, links }: Service): ServiceSummary {
+  return { id, catalogKey, name, usages, projectCount: countDependentProjects(links) }
 }
 
 export function listUsedServices<Used extends { readonly links: readonly DependentLink[] }>(

@@ -1,9 +1,9 @@
 import { rejectLink, restoreLink } from '@src/actions/links'
+import { useNotify } from '@src/components/forms/useNotify'
+import { useRequest } from '@src/components/forms/useRequest'
+import { Button } from '@src/components/ui/Button'
 import type { ProjectLink } from '@src/domain/project'
 import { useTranslations } from 'next-intl'
-import { useNotify } from '../forms/useNotify'
-import { useRequest } from '../forms/useRequest'
-import { Button } from '../ui/Button'
 import { LinkRow } from './LinkRow'
 
 type RejectedLinkProps = {

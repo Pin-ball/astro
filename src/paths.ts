@@ -1,8 +1,10 @@
 export const PATHS = {
   home: '/',
   icon: '/icon.svg',
+  welcome: '/welcome',
   signIn: '/sign-in',
   signInCallback: '/api/auth/callback/github',
+  scanSteps: (scanId: string) => `/api/scans/${scanId}/steps`,
   projects: {
     list: '/projects',
     new: '/projects/new',
@@ -16,5 +18,6 @@ export const PATHS = {
   settings: {
     list: '/settings',
     appearance: '/settings/appearance',
+    repositories: '/settings/repositories',
   },
 }

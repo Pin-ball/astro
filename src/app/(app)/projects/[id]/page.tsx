@@ -1,8 +1,8 @@
+import { loadProjects, loadServices } from '@src/app/loaders'
 import { ProjectDetail } from '@src/components/projects/ProjectDetail'
 import { listKnownServices } from '@src/domain/service'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { loadProjects, loadServices } from '../../loaders'
 
 async function findProject(params: PageProps<'/projects/[id]'>['params']) {
   const [{ id }, projects] = await Promise.all([params, loadProjects()])

@@ -1,13 +1,14 @@
 import { editLink } from '@src/actions/links'
+import { CardRow } from '@src/components/detail/CardRow'
+import { RevertButton } from '@src/components/forms/RevertButton'
+import { ServiceIcon } from '@src/components/icons/ServiceIcon'
+import { Tag } from '@src/components/ui/Tag'
 import type { ProjectLink } from '@src/domain/project'
 import { cn } from '@src/lib/cn'
 import { PATHS } from '@src/paths'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
-import { CardRow } from '../detail/CardRow'
-import { RevertButton } from '../forms/RevertButton'
-import { ServiceIcon } from '../icons/ServiceIcon'
 import { LinkEvidence } from './LinkEvidence'
 
 type LinkRowProps = {
@@ -17,7 +18,7 @@ type LinkRowProps = {
 
 export function LinkRow({ link, actions }: LinkRowProps) {
   const t = useTranslations()
-  const { id, service, usage, resource, environment, isRejected } = link
+  const { id, service, usage, resource, environment, isRejected, isMissing } = link
 
   return (
     <CardRow>
@@ -30,6 +31,11 @@ export function LinkRow({ link, actions }: LinkRowProps) {
           >
             {service.name}
           </Link>
+          {isMissing && (
+            <span className="ml-2">
+              <Tag>{t('Links.missing')}</Tag>
+            </span>
+          )}
           <div className="text-muted-foreground text-[13px] [&>span:not(:last-child)]:after:mr-1 [&>span:not(:last-child)]:after:content-[',']">
             <span>
               {usage.value ? t(`Usages.${usage.value}`) : t('Links.unknownUsage')}

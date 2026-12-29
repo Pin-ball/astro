@@ -1,4 +1,5 @@
-import { Skeleton } from '../ui/Skeleton'
+import { Skeleton } from '@src/components/ui/Skeleton'
+import { DetailSkeleton } from './DetailSkeleton'
 import { SplitPanes } from './SplitPanes'
 
 const ROW_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8']
@@ -16,13 +17,7 @@ export function SplitViewSkeleton({ label }: { label: string }) {
             ))}
           </div>
         }
-        detail={
-          <div className="flex flex-col gap-4 px-8 pt-7">
-            <Skeleton className="h-12 w-45" />
-            <Skeleton className="h-47" />
-            <Skeleton className="h-47" />
-          </div>
-        }
+        detail={<DetailSkeleton />}
       />
     </div>
   )

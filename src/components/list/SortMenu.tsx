@@ -1,9 +1,9 @@
 import { Menu } from '@base-ui/react/menu'
+import { IconButton } from '@src/components/ui/IconButton'
+import { OptionRow } from '@src/components/ui/OptionRow'
+import { PopupPanel } from '@src/components/ui/PopupPanel'
 import { ArrowDownUp, Check } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { IconButton } from '../ui/IconButton'
-import { OptionRow } from '../ui/OptionRow'
-import { PopupPanel } from '../ui/PopupPanel'
 import type { ListSort } from './selectItems'
 
 type SortMenuProps<Item> = {

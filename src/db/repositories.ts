@@ -1,19 +1,20 @@
 import { detectedAddress, detectedText } from '@src/domain/detectedText'
 import { projectNameRefusal, projectNamesFor } from '@src/domain/projectName'
 import { RefusalError } from '@src/domain/refusal'
+import type { TrackedRepository } from '@src/domain/repositoryOffer'
 import type { RepositoryDescription } from '@src/domain/repositoryReading'
 import { isSameText } from '@src/lib/isSameText'
 import type { DatabaseSession, Transaction } from './client'
 import { lockProjects } from './lockTable'
 
-export type TrackedRepository = RepositoryDescription & { readonly platform: string }
+export type ChosenRepository = RepositoryDescription & { readonly platform: string }
 
 export type TrackedChoice = {
   readonly platforms: readonly string[]
-  readonly repositories: readonly TrackedRepository[]
+  readonly repositories: readonly ChosenRepository[]
 }
 
-type NamedRepository = Pick<TrackedRepository, 'platform' | 'fullName'>
+type NamedRepository = Pick<ChosenRepository, 'platform' | 'fullName'>
 
 function findFreeName(repository: NamedRepository, takenNames: readonly string[]): string {
   const names = projectNamesFor(repository.platform, repository.fullName)
@@ -25,7 +26,7 @@ function findFreeName(repository: NamedRepository, takenNames: readonly string[]
 
 async function findOrCreateProject(
   transaction: Transaction,
-  repository: TrackedRepository,
+  repository: ChosenRepository,
 ): Promise<string> {
   const projects = await transaction.orm.public.Project.include('repositories').all()
   const [shortName = ''] = projectNamesFor(repository.platform, repository.fullName)
@@ -44,7 +45,7 @@ async function findOrCreateProject(
 
 async function trackRepository(
   transaction: Transaction,
-  repository: TrackedRepository,
+  repository: ChosenRepository,
 ): Promise<void> {
   const { platform, externalId, fullName, defaultBranch } = repository
   const repositories = transaction.orm.public.Repository
@@ -63,6 +64,15 @@ async function trackRepository(
   })
 }
 
+export async function readTrackedRepositories(
+  database: DatabaseSession,
+): Promise<TrackedRepository[]> {
+  return database.orm.public.Repository.where({ isTracked: true })
+    .orderBy((repository) => repository.fullName.asc())
+    .select('id', 'platform', 'externalId', 'fullName')
+    .all()
+}
+
 export async function saveTrackedRepositories(
   database: DatabaseSession,
   { platforms, repositories }: TrackedChoice,
@@ -73,6 +83,11 @@ export async function saveTrackedRepositories(
       await transaction.orm.public.Repository.where({ platform }).updateAll({ isTracked: false })
     }
     for (const repository of repositories) await trackRepository(transaction, repository)
+
+    const trackedRepository = await transaction.orm.public.Repository.where({
+      isTracked: true,
+    }).first()
+    if (!trackedRepository) throw new RefusalError('repository-missing')
   })
 }
 

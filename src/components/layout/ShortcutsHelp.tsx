@@ -1,10 +1,10 @@
 'use client'
 
 import { Dialog } from '@base-ui/react/dialog'
+import { Button } from '@src/components/ui/Button'
 import { isShortcut } from '@src/lib/isShortcut'
 import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
-import { Button } from '../ui/Button'
 
 type Shortcut = {
   readonly keys: readonly string[]

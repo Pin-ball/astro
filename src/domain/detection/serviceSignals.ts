@@ -1,5 +1,5 @@
-import type { EvidenceKind } from '../project'
-import type { Usage } from '../usage'
+import type { EvidenceKind } from '@src/domain/project'
+import type { Usage } from '@src/domain/usage'
 
 type SignalRule = {
   readonly pattern: RegExp

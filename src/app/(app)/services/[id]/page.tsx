@@ -1,7 +1,7 @@
+import { loadServices } from '@src/app/loaders'
 import { ServiceDetail } from '@src/components/services/ServiceDetail'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { loadServices } from '../../loaders'
 
 async function findService(params: PageProps<'/services/[id]'>['params']) {
   const [{ id }, services] = await Promise.all([params, loadServices()])

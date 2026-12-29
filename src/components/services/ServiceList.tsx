@@ -1,14 +1,14 @@
 'use client'
 
+import { ServiceIcon } from '@src/components/icons/ServiceIcon'
+import type { ListItem } from '@src/components/list/ItemList'
+import { ItemList } from '@src/components/list/ItemList'
 import { compareNames } from '@src/domain/compareNames'
-import type { Service } from '@src/domain/service'
-import { compareServices, countDependentProjects } from '@src/domain/service'
+import type { ServiceSummary } from '@src/domain/service'
+import { compareServices } from '@src/domain/service'
 import type { Usage } from '@src/domain/usage'
 import { USAGES } from '@src/domain/usage'
 import { useTranslations } from 'next-intl'
-import { ServiceIcon } from '../icons/ServiceIcon'
-import type { ListItem } from '../list/ItemList'
-import { ItemList } from '../list/ItemList'
 import { useUsageSummary } from './useUsageSummary'
 
 type ServiceItem = ListItem & {
@@ -16,22 +16,21 @@ type ServiceItem = ListItem & {
   readonly projectCount: number
 }
 
-export function ServiceList({ services }: { services: readonly Service[] }) {
+export function ServiceList({ services }: { services: readonly ServiceSummary[] }) {
   const t = useTranslations()
   const summarizeUsages = useUsageSummary()
 
   const items = services.map((service): ServiceItem => {
-    const projectCount = countDependentProjects(service.links)
     const usageSummary = summarizeUsages(service.usages).toLocaleLowerCase()
 
     return {
       id: service.id,
       name: service.name,
-      subtitle: t('Services.subtitle', { count: projectCount, usages: usageSummary }),
+      subtitle: t('Services.subtitle', { count: service.projectCount, usages: usageSummary }),
       searchText: `${service.name} ${usageSummary}`,
       tile: <ServiceIcon service={service} />,
       usages: service.usages,
-      projectCount,
+      projectCount: service.projectCount,
     }
   })
 

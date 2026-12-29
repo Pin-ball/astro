@@ -15,7 +15,7 @@ import { mapInBatches } from '@src/lib/mapInBatches'
 
 const FILES_READ_AT_ONCE = 5
 
-type CodeReading = Pick<RepositoryReading, 'services' | 'isCodePartial'>
+type CodeReading = Pick<RepositoryReading, 'services' | 'unknownVariables' | 'isCodePartial'>
 
 type OnlineDeployment = Deployment & { readonly address: string }
 
@@ -69,7 +69,7 @@ async function readCode(
   )
   const onlineDeployments = listOnlineDeployments(environments)
 
-  const { services, unreadableFiles } = detect({
+  const { services, unknownSignals, unreadableFiles } = detect({
     paths,
     contents: new Map(contents),
     deployedHosts: [...onlineDeployments.keys()],
@@ -97,6 +97,7 @@ async function readCode(
 
   return {
     services: services.flatMap(toReading),
+    unknownVariables: unknownSignals.flatMap(toEvidence),
     isCodePartial: isTruncated || unreadableFiles.length > 0,
   }
 }
@@ -111,9 +112,9 @@ export async function readRepository(
     code.findLastCommit(current),
     readEnvironments(code, current),
   ])
-  const { services, isCodePartial }: CodeReading =
+  const { services, unknownVariables, isCodePartial }: CodeReading =
     commit === null
-      ? { services: [], isCodePartial: false }
+      ? { services: [], unknownVariables: [], isCodePartial: false }
       : await readCode(code, current, commit, environments)
 
   const repositoryService: ServiceReading = {
@@ -135,6 +136,7 @@ export async function readRepository(
     ...current,
     commit,
     services: [repositoryService, ...services],
+    unknownVariables,
     environments,
     isCodePartial,
   }

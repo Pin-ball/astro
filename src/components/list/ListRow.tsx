@@ -1,7 +1,7 @@
+import { Tag } from '@src/components/ui/Tag'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { useEffect, useRef } from 'react'
-import { Tag } from '../ui/Tag'
 
 type ListRowProps = {
   readonly href: string

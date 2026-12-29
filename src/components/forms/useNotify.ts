@@ -1,6 +1,6 @@
 import type { ActionResult } from '@src/actions/result'
+import { toastManager } from '@src/components/ui/toastManager'
 import { useTranslations } from 'next-intl'
-import { toastManager } from '../ui/toastManager'
 import { useRequest } from './useRequest'
 
 type Undo = () => Promise<ActionResult<unknown>>

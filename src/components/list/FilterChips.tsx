@@ -1,6 +1,6 @@
+import type { ListSettings } from '@src/components/workspace/listSettings'
 import { X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import type { ListSettings } from '../workspace/listSettings'
 import type { ListFilter } from './selectItems'
 import { chosenOptions } from './selectItems'
 

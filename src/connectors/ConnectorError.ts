@@ -1,10 +1,4 @@
-export type ConnectorFailure =
-  | 'unauthorized'
-  | 'forbidden'
-  | 'not-found'
-  | 'rate-limited'
-  | 'unavailable'
-  | 'unexpected-response'
+import type { ConnectorFailure } from '@src/domain/scan'
 
 export class ConnectorError extends Error {
   readonly failure: ConnectorFailure

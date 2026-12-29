@@ -1,13 +1,13 @@
+import { Block } from '@src/components/detail/Block'
+import { Card } from '@src/components/detail/Card'
+import { CardRow } from '@src/components/detail/CardRow'
+import { ProjectIcon } from '@src/components/icons/ProjectIcon'
 import { compareNames } from '@src/domain/compareNames'
 import type { Service } from '@src/domain/service'
 import { countDependentProjects, dependentLinks } from '@src/domain/service'
 import { PATHS } from '@src/paths'
 import { ChevronRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { Block } from '../detail/Block'
-import { Card } from '../detail/Card'
-import { CardRow } from '../detail/CardRow'
-import { ProjectIcon } from '../icons/ProjectIcon'
 
 export function DependentProjects({ service }: { service: Service }) {
   const t = useTranslations()

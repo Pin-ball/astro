@@ -2,13 +2,10 @@
 
 import { requireOwner } from '@src/access/requireOwner'
 import { clearRejection, linkService, recordRejection, updateLink } from '@src/db/links'
-import { LINK_ENVIRONMENTS } from '@src/domain/link'
 import { z } from 'zod'
-import { ID, TEXT, USAGE } from './fields'
+import { ENVIRONMENT, ID, TEXT, USAGE } from './fields'
 import type { ActionResult } from './result'
 import { runAction } from './runAction'
-
-const ENVIRONMENT = z.string().pipe(z.enum(LINK_ENVIRONMENTS))
 
 const NEW_LINKS = z.object({
   name: TEXT,

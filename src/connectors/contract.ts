@@ -1,11 +1,8 @@
 import type { DeployedEnvironment } from '@src/domain/deployment'
+import type { OfferedRepository } from '@src/domain/repositoryOffer'
 import type { RepositoryDescription, RepositoryReference } from '@src/domain/repositoryReading'
 
-export type RemoteRepository = RepositoryDescription & {
-  readonly isArchived: boolean
-  readonly isFork: boolean
-  readonly pushedAt: Date | null
-}
+export type RemoteRepository = RepositoryDescription & OfferedRepository
 
 export type FileTree = {
   readonly paths: readonly string[]

@@ -1,6 +1,6 @@
 #!/usr/bin/env -S node
-import type { Contract as End } from '../../snapshots/0d00c5200ef43a57b9824272709e0ee97b49c06788a9b3aedd145d74ea4125e5/contract';
-import endContract from '../../snapshots/0d00c5200ef43a57b9824272709e0ee97b49c06788a9b3aedd145d74ea4125e5/contract.json' with { type: 'json' };
+import type { Contract as End } from '../../snapshots/537033f83d185eaf6ca575c13408a3caeac7807b6cbfb8013c3ffefcc2949de2/contract';
+import endContract from '../../snapshots/537033f83d185eaf6ca575c13408a3caeac7807b6cbfb8013c3ffefcc2949de2/contract.json' with { type: 'json' };
 import {
   Migration,
   MigrationCLI,
@@ -236,6 +236,10 @@ export default class M extends Migration<never, End> {
         constraints: [
           primaryKey(['id']),
           checkExpression(
+            'scan_steps_failure_check_00a639c9',
+            sql`"failure" IN ('unauthorized', 'forbidden', 'not-found', 'rate-limited', 'unavailable', 'unexpected-response', 'unexpected')`,
+          ),
+          checkExpression(
             'scan_steps_state_check_daf82d99',
             sql`"state" IN ('pending', 'running', 'done', 'failed')`,
           ),
@@ -285,6 +289,29 @@ export default class M extends Migration<never, End> {
           ),
         ],
       }),
+      this.createTable({
+        schema: 'public',
+        table: 'variable_questions',
+        columns: [
+          col('commit', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('createdAt', 'timestamptz(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+          col('dismissedAt', 'timestamptz(3)', {
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+          col('file', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('line', 'int4', { codecRef: { codecId: 'pg/int4@1' } }),
+          col('linkId', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('projectId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('repositoryId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('url', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('variable', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+        ],
+        constraints: [primaryKey(['id'])],
+      }),
       this.addUnique({
         schema: 'public',
         table: 'evidence',
@@ -314,6 +341,12 @@ export default class M extends Migration<never, End> {
         table: 'services',
         constraint: 'services_catalogKey_key',
         columns: ['catalogKey'],
+      }),
+      this.addUnique({
+        schema: 'public',
+        table: 'variable_questions',
+        constraint: 'variable_questions_projectId_variable_key',
+        columns: ['projectId', 'variable'],
       }),
       this.createIndex({
         schema: 'public',
@@ -365,6 +398,18 @@ export default class M extends Migration<never, End> {
         index: 'services_name_key_e40b0be1',
         expression: sql`lower(name)`,
         extras: { unique: true },
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'variable_questions',
+        index: 'variable_questions_linkId_idx_09c902f6',
+        columns: ['linkId'],
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'variable_questions',
+        index: 'variable_questions_repositoryId_idx_dce7a8ba',
+        columns: ['repositoryId'],
       }),
       this.addForeignKey({
         schema: 'public',
@@ -452,6 +497,36 @@ export default class M extends Migration<never, End> {
           name: 'scan_steps_scanId_fkey',
           columns: ['scanId'],
           references: { schema: 'public', table: 'scans', columns: ['id'] },
+          onDelete: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'variable_questions',
+        foreignKey: {
+          name: 'variable_questions_linkId_fkey',
+          columns: ['linkId'],
+          references: { schema: 'public', table: 'links', columns: ['id'] },
+          onDelete: 'setNull',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'variable_questions',
+        foreignKey: {
+          name: 'variable_questions_repositoryId_fkey',
+          columns: ['repositoryId'],
+          references: { schema: 'public', table: 'repositories', columns: ['id'] },
+          onDelete: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'variable_questions',
+        foreignKey: {
+          name: 'variable_questions_projectId_fkey',
+          columns: ['projectId'],
+          references: { schema: 'public', table: 'projects', columns: ['id'] },
           onDelete: 'cascade',
         },
       }),

@@ -1,10 +1,10 @@
+import { loadProjects, loadServices } from '@src/app/loaders'
 import { NewService } from '@src/components/services/NewService'
 import { activeLinks } from '@src/domain/link'
 import { compareProjects } from '@src/domain/project'
 import { listKnownServices } from '@src/domain/service'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
-import { loadProjects, loadServices } from '../../loaders'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Services')

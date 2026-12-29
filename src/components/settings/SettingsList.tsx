@@ -1,14 +1,19 @@
 'use client'
 
+import { ListRow } from '@src/components/list/ListRow'
+import { Tile } from '@src/components/ui/Tile'
 import { PATHS } from '@src/paths'
 import type { Theme } from '@src/preferences/theme'
-import { SunMoon } from 'lucide-react'
+import { GitBranch, SunMoon } from 'lucide-react'
 import { useSelectedLayoutSegment } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { ListRow } from '../list/ListRow'
-import { Tile } from '../ui/Tile'
 
-export function SettingsList({ theme }: { theme: Theme }) {
+type SettingsListProps = {
+  readonly theme: Theme
+  readonly repositoryCount: number
+}
+
+export function SettingsList({ theme, repositoryCount }: SettingsListProps) {
   const t = useTranslations('Settings')
   const segment = useSelectedLayoutSegment()
 
@@ -25,6 +30,18 @@ export function SettingsList({ theme }: { theme: Theme }) {
         subtitle={t(`themes.${theme}`)}
         isCurrent={segment === 'appearance'}
         isShownByDefault={segment === null}
+      />
+      <ListRow
+        href={PATHS.settings.repositories}
+        tile={
+          <Tile>
+            <GitBranch />
+          </Tile>
+        }
+        title={t('repositories')}
+        subtitle={t('repositoryCount', { count: repositoryCount })}
+        isCurrent={segment === 'repositories'}
+        isShownByDefault={false}
       />
     </div>
   )

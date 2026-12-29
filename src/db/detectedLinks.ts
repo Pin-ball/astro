@@ -7,12 +7,9 @@ import type {
 } from '@src/domain/repositoryReading'
 import type { Usage } from '@src/domain/usage'
 import type { Transaction } from './client'
+import type { DetectionTarget } from './questions'
+import { saveQuestions } from './questions'
 import { findOrCreateCatalogService } from './services'
-
-type DetectionTarget = {
-  readonly projectId: string
-  readonly repositoryId: string
-}
 
 export type LinkChangeCount = {
   readonly newLinks: number
@@ -140,6 +137,10 @@ export async function saveDetectedLinks(
   const evidenceByLink = new Map<string, EvidenceReading[]>()
   let newLinks = 0
 
+  function addEvidence(linkId: string, evidence: readonly EvidenceReading[]): void {
+    evidenceByLink.set(linkId, [...(evidenceByLink.get(linkId) ?? []), ...evidence])
+  }
+
   for (const catalogKey of new Set(services.map((service) => service.catalogKey))) {
     const readings = services.filter((service) => service.catalogKey === catalogKey)
     const matches = matchServiceLinks(links, catalogKey, readings)
@@ -154,16 +155,20 @@ export async function saveDetectedLinks(
           detectionKey: detectionKeyOf(catalogKey, usage),
           detectedUsage: usage,
         })
-        evidenceByLink.set(id, [...evidence])
+        addEvidence(id, evidence)
         newLinks += 1
       }
 
       for (const id of match.linkIds) {
         const link = linksById.get(id)
         if (link) await specifyUsage(transaction, link, catalogKey, usage)
-        evidenceByLink.set(id, [...(evidenceByLink.get(id) ?? []), ...evidence])
+        addEvidence(id, evidence)
       }
     }
+  }
+
+  for (const { linkId, evidence } of await saveQuestions(transaction, target, reading)) {
+    addEvidence(linkId, evidence)
   }
 
   for (const [linkId, evidence] of evidenceByLink) {

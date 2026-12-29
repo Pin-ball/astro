@@ -1,5 +1,5 @@
+import type { ListSettings } from '@src/components/workspace/listSettings'
 import { normalizeText } from '@src/lib/normalizeText'
-import type { ListSettings } from '../workspace/listSettings'
 
 export type ListFilter<Item> = {
   readonly key: string

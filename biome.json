@@ -84,19 +84,16 @@
               "options": {
                 "patterns": [
                   {
-                    "group": [
-                      "@prisma/**",
-                      "prisma",
-                      "prisma/**",
-                      "pg",
-                      "@src/db/contract*",
-                      "../**/db/contract*"
-                    ],
+                    "group": ["@prisma/**", "prisma", "prisma/**", "pg", "@src/db/contract*"],
                     "message": "Only src/db talks to Prisma: call its functions instead."
                   },
                   {
-                    "group": ["@src/connectors", "@src/connectors/**", "../**/connectors/**"],
+                    "group": ["@src/connectors", "@src/connectors/**"],
                     "message": "Only src/scan reads platforms, through the connector registry."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Import from @src, or from ./ in the same folder."
                   }
                 ]
               }
@@ -115,15 +112,12 @@
               "options": {
                 "patterns": [
                   {
-                    "group": [
-                      "@prisma/**",
-                      "prisma",
-                      "prisma/**",
-                      "pg",
-                      "@src/db/contract*",
-                      "../**/db/contract*"
-                    ],
+                    "group": ["@prisma/**", "prisma", "prisma/**", "pg", "@src/db/contract*"],
                     "message": "Only src/db talks to Prisma: call its functions instead."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Import from @src, or from ./ in the same folder."
                   }
                 ]
               }
@@ -142,8 +136,12 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["@src/connectors", "@src/connectors/**", "../**/connectors/**"],
+                    "group": ["@src/connectors", "@src/connectors/**"],
                     "message": "Only src/scan reads platforms, through the connector registry."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Import from @src, or from ./ in the same folder."
                   }
                 ]
               }
@@ -162,36 +160,29 @@
               "options": {
                 "patterns": [
                   {
-                    "group": [
-                      "@prisma/**",
-                      "prisma",
-                      "prisma/**",
-                      "pg",
-                      "@src/db/contract*",
-                      "../**/db/contract*"
-                    ],
+                    "group": ["@prisma/**", "prisma", "prisma/**", "pg", "@src/db/contract*"],
                     "message": "Only src/db talks to Prisma: call its functions instead."
                   },
                   {
-                    "group": ["@src/connectors", "@src/connectors/**", "../**/connectors/**"],
+                    "group": ["@src/connectors", "@src/connectors/**"],
                     "message": "Only src/scan reads platforms, through the connector registry."
                   },
                   {
                     "group": [
                       "@src/app",
                       "@src/app/**",
-                      "../**/app/**",
                       "@src/config",
                       "@src/config/**",
-                      "../**/config/**",
                       "@src/db",
                       "@src/db/**",
-                      "../**/db/**",
                       "@src/scan",
-                      "@src/scan/**",
-                      "../**/scan/**"
+                      "@src/scan/**"
                     ],
                     "message": "Components receive domain values: no database, configuration or page here."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Import from @src, or from ./ in the same folder."
                   }
                 ]
               }
@@ -210,49 +201,41 @@
               "options": {
                 "patterns": [
                   {
-                    "group": [
-                      "@prisma/**",
-                      "prisma",
-                      "prisma/**",
-                      "pg",
-                      "@src/db/contract*",
-                      "../**/db/contract*"
-                    ],
+                    "group": ["@prisma/**", "prisma", "prisma/**", "pg", "@src/db/contract*"],
                     "message": "Only src/db talks to Prisma: call its functions instead."
                   },
                   {
-                    "group": ["@src/connectors", "@src/connectors/**", "../**/connectors/**"],
+                    "group": ["@src/connectors", "@src/connectors/**"],
                     "message": "Only src/scan reads platforms, through the connector registry."
                   },
                   {
                     "group": [
                       "@src/app",
                       "@src/app/**",
-                      "../**/app/**",
                       "@src/config",
                       "@src/config/**",
-                      "../**/config/**",
                       "@src/db",
                       "@src/db/**",
-                      "../**/db/**",
                       "@src/scan",
-                      "@src/scan/**",
-                      "../**/scan/**"
+                      "@src/scan/**"
                     ],
                     "message": "Components receive domain values: no database, configuration or page here."
                   },
                   {
                     "group": [
                       "@src/components/links/**",
-                      "../links/**",
                       "@src/components/projects/**",
-                      "../projects/**",
                       "@src/components/services/**",
-                      "../services/**",
                       "@src/components/settings/**",
-                      "../settings/**"
+                      "@src/components/scanning/**",
+                      "@src/components/repositories/**",
+                      "@src/components/welcome/**"
                     ],
                     "message": "Shared components know no feature."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Import from @src, or from ./ in the same folder."
                   }
                 ]
               }
@@ -271,40 +254,33 @@
               "options": {
                 "patterns": [
                   {
-                    "group": [
-                      "@prisma/**",
-                      "prisma",
-                      "prisma/**",
-                      "pg",
-                      "@src/db/contract*",
-                      "../**/db/contract*"
-                    ],
+                    "group": ["@prisma/**", "prisma", "prisma/**", "pg", "@src/db/contract*"],
                     "message": "Only src/db talks to Prisma: call its functions instead."
                   },
                   {
-                    "group": ["@src/connectors", "@src/connectors/**", "../**/connectors/**"],
+                    "group": ["@src/connectors", "@src/connectors/**"],
                     "message": "Only src/scan reads platforms, through the connector registry."
                   },
                   {
                     "group": [
                       "@src/app",
                       "@src/app/**",
-                      "../**/app/**",
                       "@src/config",
                       "@src/config/**",
-                      "../**/config/**",
                       "@src/db",
                       "@src/db/**",
-                      "../**/db/**",
                       "@src/scan",
-                      "@src/scan/**",
-                      "../**/scan/**"
+                      "@src/scan/**"
                     ],
                     "message": "Components receive domain values: no database, configuration or page here."
                   },
                   {
-                    "group": ["@src/components/**", "../**"],
+                    "group": ["@src/components/**"],
                     "message": "Base components depend on no other component folder."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Import from @src, or from ./ in the same folder."
                   }
                 ]
               }
@@ -323,47 +299,40 @@
               "options": {
                 "patterns": [
                   {
-                    "group": [
-                      "@prisma/**",
-                      "prisma",
-                      "prisma/**",
-                      "pg",
-                      "@src/db/contract*",
-                      "../**/db/contract*"
-                    ],
+                    "group": ["@prisma/**", "prisma", "prisma/**", "pg", "@src/db/contract*"],
                     "message": "Only src/db talks to Prisma: call its functions instead."
                   },
                   {
-                    "group": ["@src/connectors", "@src/connectors/**", "../**/connectors/**"],
+                    "group": ["@src/connectors", "@src/connectors/**"],
                     "message": "Only src/scan reads platforms, through the connector registry."
                   },
                   {
                     "group": [
                       "@src/app",
                       "@src/app/**",
-                      "../**/app/**",
                       "@src/config",
                       "@src/config/**",
-                      "../**/config/**",
                       "@src/db",
                       "@src/db/**",
-                      "../**/db/**",
                       "@src/scan",
-                      "@src/scan/**",
-                      "../**/scan/**"
+                      "@src/scan/**"
                     ],
                     "message": "Components receive domain values: no database, configuration or page here."
                   },
                   {
                     "group": [
                       "@src/components/links/**",
-                      "../links/**",
                       "@src/components/projects/**",
-                      "../projects/**",
                       "@src/components/settings/**",
-                      "../settings/**"
+                      "@src/components/scanning/**",
+                      "@src/components/repositories/**",
+                      "@src/components/welcome/**"
                     ],
                     "message": "Order of features: projects, then links, then services."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Import from @src, or from ./ in the same folder."
                   }
                 ]
               }
@@ -382,45 +351,39 @@
               "options": {
                 "patterns": [
                   {
-                    "group": [
-                      "@prisma/**",
-                      "prisma",
-                      "prisma/**",
-                      "pg",
-                      "@src/db/contract*",
-                      "../**/db/contract*"
-                    ],
+                    "group": ["@prisma/**", "prisma", "prisma/**", "pg", "@src/db/contract*"],
                     "message": "Only src/db talks to Prisma: call its functions instead."
                   },
                   {
-                    "group": ["@src/connectors", "@src/connectors/**", "../**/connectors/**"],
+                    "group": ["@src/connectors", "@src/connectors/**"],
                     "message": "Only src/scan reads platforms, through the connector registry."
                   },
                   {
                     "group": [
                       "@src/app",
                       "@src/app/**",
-                      "../**/app/**",
                       "@src/config",
                       "@src/config/**",
-                      "../**/config/**",
                       "@src/db",
                       "@src/db/**",
-                      "../**/db/**",
                       "@src/scan",
-                      "@src/scan/**",
-                      "../**/scan/**"
+                      "@src/scan/**"
                     ],
                     "message": "Components receive domain values: no database, configuration or page here."
                   },
                   {
                     "group": [
                       "@src/components/projects/**",
-                      "../projects/**",
                       "@src/components/settings/**",
-                      "../settings/**"
+                      "@src/components/scanning/**",
+                      "@src/components/repositories/**",
+                      "@src/components/welcome/**"
                     ],
                     "message": "Order of features: projects, then links, then services."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Import from @src, or from ./ in the same folder."
                   }
                 ]
               }
@@ -459,38 +422,31 @@
                     "group": [
                       "@src/app",
                       "@src/app/**",
-                      "../**/app/**",
                       "@src/components",
                       "@src/components/**",
-                      "../**/components/**",
                       "@src/access",
                       "@src/access/**",
-                      "../**/access/**",
                       "@src/actions",
                       "@src/actions/**",
-                      "../**/actions/**",
                       "@src/preferences",
                       "@src/preferences/**",
-                      "../**/preferences/**",
                       "@src/paths",
-                      "../**/paths",
                       "@src/i18n",
                       "@src/i18n/**",
-                      "../**/i18n/**",
                       "@src/config",
                       "@src/config/**",
-                      "../**/config/**",
                       "@src/db",
                       "@src/db/**",
-                      "../**/db/**",
                       "@src/scan",
                       "@src/scan/**",
-                      "../**/scan/**",
                       "@src/connectors",
-                      "@src/connectors/**",
-                      "../**/connectors/**"
+                      "@src/connectors/**"
                     ],
                     "message": "Lower layer: application layers depend on it, never the reverse."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Import from @src, or from ./ in the same folder."
                   }
                 ]
               }
@@ -529,35 +485,29 @@
                     "group": [
                       "@src/app",
                       "@src/app/**",
-                      "../**/app/**",
                       "@src/components",
                       "@src/components/**",
-                      "../**/components/**",
                       "@src/access",
                       "@src/access/**",
-                      "../**/access/**",
                       "@src/actions",
                       "@src/actions/**",
-                      "../**/actions/**",
                       "@src/preferences",
                       "@src/preferences/**",
-                      "../**/preferences/**",
                       "@src/paths",
-                      "../**/paths",
                       "@src/i18n",
                       "@src/i18n/**",
-                      "../**/i18n/**",
                       "@src/config",
                       "@src/config/**",
-                      "../**/config/**",
                       "@src/db",
                       "@src/db/**",
-                      "../**/db/**",
                       "@src/scan",
-                      "@src/scan/**",
-                      "../**/scan/**"
+                      "@src/scan/**"
                     ],
                     "message": "Lower layer: application layers depend on it, never the reverse."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Import from @src, or from ./ in the same folder."
                   }
                 ]
               }
@@ -596,39 +546,33 @@
                     "group": [
                       "@src/app",
                       "@src/app/**",
-                      "../**/app/**",
                       "@src/components",
                       "@src/components/**",
-                      "../**/components/**",
                       "@src/access",
                       "@src/access/**",
-                      "../**/access/**",
                       "@src/actions",
                       "@src/actions/**",
-                      "../**/actions/**",
                       "@src/preferences",
                       "@src/preferences/**",
-                      "../**/preferences/**",
                       "@src/paths",
-                      "../**/paths",
                       "@src/i18n",
                       "@src/i18n/**",
-                      "../**/i18n/**",
                       "@src/config",
                       "@src/config/**",
-                      "../**/config/**",
                       "@src/db",
                       "@src/db/**",
-                      "../**/db/**",
                       "@src/scan",
-                      "@src/scan/**",
-                      "../**/scan/**"
+                      "@src/scan/**"
                     ],
                     "message": "Lower layer: application layers depend on it, never the reverse."
                   },
                   {
-                    "group": ["../*/**", "../../*/**", "@src/connectors/*/**"],
+                    "group": ["@src/connectors/*/**"],
                     "message": "A connector never depends on another one: share through the contract."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Import from @src, or from ./ in the same folder."
                   }
                 ]
               }

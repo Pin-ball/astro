@@ -1,5 +1,6 @@
 import { RefusalError } from '@src/domain/refusal'
 import type { RepositoryReference } from '@src/domain/repositoryReading'
+import type { Scan, StepFailure } from '@src/domain/scan'
 import type { DatabaseSession, Transaction } from './client'
 import { lockScans } from './lockTable'
 
@@ -15,7 +16,7 @@ export type RunningStep = {
 
 export type StepOutcome = {
   readonly state: 'done' | 'failed'
-  readonly failure?: string
+  readonly failure?: StepFailure
   readonly isPartial?: boolean
   readonly newLinks?: number
   readonly missingLinks?: number
@@ -72,6 +73,40 @@ export async function startScan(database: DatabaseSession): Promise<string> {
 
     return scanId
   })
+}
+
+export async function readScan(
+  database: DatabaseSession,
+  scanId?: string,
+): Promise<Scan | undefined> {
+  const scans = database.orm.public.Scan
+  const [scan, firstScan] = await Promise.all([
+    (scanId === undefined ? scans : scans.where({ id: scanId }))
+      .orderBy((row) => row.id.desc())
+      .include('steps')
+      .first(),
+    scans
+      .orderBy((row) => row.id.asc())
+      .select('id')
+      .first(),
+  ])
+  if (!scan) return undefined
+
+  return {
+    id: scan.id,
+    isFirst: scan.id === firstScan?.id,
+    finishedAt: scan.finishedAt?.toISOString() ?? null,
+    steps: scan.steps.map((step) => ({
+      repositoryId: step.repositoryId,
+      state: step.state,
+      failure: step.failure,
+      isPartial: step.isPartial,
+      newLinks: step.newLinks,
+      missingLinks: step.missingLinks,
+      hasNewCode: step.hasNewCode,
+      hasNewVersion: step.hasNewVersion,
+    })),
+  }
 }
 
 export async function claimStep(

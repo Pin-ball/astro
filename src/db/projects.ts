@@ -9,6 +9,7 @@ import { refuseSecrets } from '@src/domain/secrets'
 import { describeService } from '@src/domain/service'
 import type { DatabaseSession, Transaction } from './client'
 import { lockProjects } from './lockTable'
+import { isAnswered } from './questions'
 
 export type NewProject = {
   readonly name: string
@@ -44,6 +45,9 @@ export async function readProjects(database: DatabaseSession): Promise<Project[]
       ),
   )
     .include('repositories', (repositories) => repositories.include('repository'))
+    .include('questions', (questions) =>
+      questions.orderBy((question) => question.variable.asc()).include('link'),
+    )
     .orderBy((project) => project.name.asc())
     .all()
 
@@ -73,6 +77,17 @@ export async function readProjects(database: DatabaseSession): Promise<Project[]
         url,
       })),
     })),
+    questions: project.questions
+      .filter(({ link }) => !isAnswered(link))
+      .map(({ id, variable, file, line, url, dismissedAt }) => ({
+        id,
+        kind: 'variable',
+        signal: variable,
+        file,
+        line,
+        url,
+        isDismissed: dismissedAt !== null,
+      })),
   }))
 }
 

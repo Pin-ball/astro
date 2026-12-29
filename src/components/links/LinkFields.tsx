@@ -1,10 +1,10 @@
+import { SelectField } from '@src/components/ui/SelectField'
+import type { SelectOption } from '@src/components/ui/SelectOptions'
+import { TextField } from '@src/components/ui/TextField'
 import { LINK_ENVIRONMENTS } from '@src/domain/link'
 import { CircleQuestionMark, LayoutGrid, Rocket } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { Ref } from 'react'
-import { SelectField } from '../ui/SelectField'
-import type { SelectOption } from '../ui/SelectOptions'
-import { TextField } from '../ui/TextField'
 import type { LinkValues } from './useLinkDraft'
 
 type LinkFieldsProps = {

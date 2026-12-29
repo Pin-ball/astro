@@ -58,6 +58,17 @@ enum ScanStepState {
   failed = "failed"
 }
 
+enum StepFailure {
+  @@type("pg/text@1")
+  unauthorized = "unauthorized"
+  forbidden = "forbidden"
+  notFound = "not-found"
+  rateLimited = "rate-limited"
+  unavailable = "unavailable"
+  unexpectedResponse = "unexpected-response"
+  unexpected = "unexpected"
+}
+
 model Project {
   id                  String              @id @onCreate(uuid(7))
   name                String
@@ -70,6 +81,7 @@ model Project {
   updatedAt           temporal.UpdatedAt
   links               Link[]
   repositories        ProjectRepository[]
+  questions           VariableQuestion[]
 
   @@index(expression: sql`lower(name)`, unique: true, name: "projects_name_key")
   @@map("projects")
@@ -107,6 +119,7 @@ model Link {
   project             Project            @relation(fields: [projectId], references: [id], onDelete: Cascade, index: false)
   service             Service            @relation(fields: [serviceId], references: [id])
   evidence            Evidence[]
+  questions           VariableQuestion[]
 
   @@check(expression: sql`"detectionKey" IS NOT NULL OR "manualUsage" IS NOT NULL`, name: "manual_link_usage")
   @@unique([projectId, detectionKey])
@@ -125,6 +138,7 @@ model Repository {
   updatedAt      temporal.UpdatedAt
   projects       ProjectRepository[]
   evidence       Evidence[]
+  questions      VariableQuestion[]
   deployments    Deployment[]
   scanSteps      ScanStep[]
 
@@ -160,6 +174,26 @@ model Evidence {
   @@map("evidence")
 }
 
+model VariableQuestion {
+  id           String             @id @onCreate(uuid(7))
+  projectId    String
+  repositoryId String
+  linkId       String?
+  variable     String
+  commit       String?
+  file         String?
+  line         Int?
+  url          String
+  dismissedAt  DateTime?
+  createdAt    temporal.CreatedAt
+  project      Project            @relation(fields: [projectId], references: [id], onDelete: Cascade, index: false)
+  repository   Repository         @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  link         Link?              @relation(fields: [linkId], references: [id], onDelete: SetNull)
+
+  @@unique([projectId, variable])
+  @@map("variable_questions")
+}
+
 model Deployment {
   id           String           @id @onCreate(uuid(7))
   repositoryId String
@@ -189,7 +223,7 @@ model ScanStep {
   scanId        String
   repositoryId  String
   state         ScanStepState @default(pending)
-  failure       String?
+  failure       StepFailure?
   isPartial     Boolean       @default(false)
   newLinks      Int           @default(0)
   missingLinks  Int           @default(0)

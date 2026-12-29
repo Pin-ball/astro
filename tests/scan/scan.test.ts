@@ -2,13 +2,14 @@ import type { Transaction } from '@src/db/client'
 import { linkService, recordRejection, updateLink } from '@src/db/links'
 import { readProjects, updateProject } from '@src/db/projects'
 import type { DeployedEnvironment, Deployment } from '@src/domain/deployment'
-import type { Project, ProjectLink } from '@src/domain/project'
+import type { ProjectLink } from '@src/domain/project'
 import type { Usage } from '@src/domain/usage'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createNamedProject } from '../db/createNamedProject'
 import { inRolledBackTransaction } from '../db/inRolledBackTransaction'
 import type { FakeRepository } from './createFakePlatform'
 import { fakeRepository } from './createFakePlatform'
+import { onlyProject } from './onlyProject'
 import { trackAndScan } from './trackAndScan'
 
 const SECRET = 'xkeysib-A1b2C3d4E5f6G7h8'
@@ -26,13 +27,6 @@ const PRODUCTION: DeployedEnvironment = {
   latest: DEPLOYMENT,
   online: DEPLOYMENT,
   isTruncated: false,
-}
-
-async function onlyProject(transaction: Transaction): Promise<Project> {
-  const [project, ...others] = await readProjects(transaction)
-  if (!project || others.length > 0) throw new Error('Expected exactly one project')
-
-  return project
 }
 
 async function findLink(transaction: Transaction, serviceName: string): Promise<ProjectLink> {
@@ -334,6 +328,18 @@ describe('next scans', () => {
       repository.environments = [PRODUCTION]
 
       expect(await readStep(transaction, await rescan())).toMatchObject({ hasNewVersion: true })
+    }),
+  )
+
+  it(
+    'do not report a preview as a new version',
+    inRolledBackTransaction(async (transaction) => {
+      const repository = fakeRepository()
+      const rescan = await trackAndScan(transaction, [repository])
+
+      repository.environments = [{ ...PRODUCTION, name: 'Preview', isProduction: false }]
+
+      expect(await readStep(transaction, await rescan())).toMatchObject({ hasNewVersion: false })
     }),
   )
 

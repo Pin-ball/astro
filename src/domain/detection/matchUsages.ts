@@ -1,4 +1,4 @@
-import type { Usage } from '../usage'
+import type { Usage } from '@src/domain/usage'
 
 export type LinkUsage = {
   readonly id: string

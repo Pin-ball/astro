@@ -1,6 +1,6 @@
+import { Button } from '@src/components/ui/Button'
 import { Check } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { Button } from '../ui/Button'
 
 type FormButtonsProps = {
   readonly formId: string

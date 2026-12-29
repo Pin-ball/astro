@@ -1,38 +1,21 @@
-import type { Evidence, ProjectLink } from '@src/domain/project'
+import type { ProjectLink } from '@src/domain/project'
 import { useTranslations } from 'next-intl'
+import { EvidenceSource } from './EvidenceSource'
 
 type LinkEvidenceProps = {
-  readonly link: Pick<ProjectLink, 'isManual' | 'evidence'>
+  readonly link: Pick<ProjectLink, 'isManual' | 'isMissing' | 'evidence'>
 }
 
 export function LinkEvidence({ link }: LinkEvidenceProps) {
   const t = useTranslations('Links')
 
-  if (link.isManual) return t('manual')
-
-  function sourceOf({ kind, file, line }: Evidence): string {
-    switch (kind) {
-      case 'deployment':
-      case 'repository':
-        return t(`evidence.${kind}`)
-      case 'package':
-      case 'variable':
-      case 'file':
-        return line === null ? (file ?? '') : `${file}:${line}`
-    }
-  }
-
-  return link.evidence.map((item) => (
-    <span key={item.id} className="mr-3 inline-flex max-w-full flex-wrap gap-x-2 font-mono">
-      <code className="wrap-anywhere">{item.signal}</code>
-      <a
-        href={item.url}
-        target="_blank"
-        rel="noreferrer"
-        className="decoration-ring hover:text-foreground wrap-anywhere underline underline-offset-3"
-      >
-        {sourceOf(item)}
-      </a>
-    </span>
-  ))
+  return (
+    <>
+      {link.isManual && <span className="mr-3">{t('manual')}</span>}
+      {link.isMissing && <span className="mr-3">{t('lastEvidence')}</span>}
+      {link.evidence.map((item) => (
+        <EvidenceSource key={item.id} evidence={item} />
+      ))}
+    </>
+  )
 }

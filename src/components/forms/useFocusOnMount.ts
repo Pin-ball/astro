@@ -1,6 +1,6 @@
+import { ROW_SELECTOR } from '@src/components/list/useListShortcuts'
 import type { RefObject } from 'react'
 import { useEffect, useRef } from 'react'
-import { ROW_SELECTOR } from '../list/useListShortcuts'
 
 export function useFocusOnMount<Target extends HTMLElement>(): RefObject<Target | null> {
   const target = useRef<Target>(null)

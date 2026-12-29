@@ -1,6 +1,6 @@
+import type { TileSize } from '@src/components/ui/Tile'
+import { Tile } from '@src/components/ui/Tile'
 import { Folder } from 'lucide-react'
-import type { TileSize } from '../ui/Tile'
-import { Tile } from '../ui/Tile'
 
 type ProjectIconProps = {
   readonly name: string

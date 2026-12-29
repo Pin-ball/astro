@@ -1,6 +1,6 @@
 import type { Transaction } from '@src/db/client'
 import { saveReading } from '@src/db/saveReading'
-import { claimStep, startScan } from '@src/db/scans'
+import { claimStep, readScan, startScan } from '@src/db/scans'
 import { runStep } from '@src/scan/runStep'
 import { trackRepositories } from '@src/scan/trackRepositories'
 import { describe, expect, it } from 'vitest'
@@ -68,6 +68,27 @@ describe('startScan', () => {
   )
 })
 
+describe('readScan', () => {
+  it(
+    'reads the latest scan, and knows the first one',
+    inRolledBackTransaction(async (transaction) => {
+      await track(transaction, ['1'])
+      const firstId = await startScan(transaction)
+      const running = await readScan(transaction)
+      await runStep(transaction, CONNECTORS, firstId)
+      const nextId = await startScan(transaction)
+
+      expect(running).toMatchObject({ id: firstId, isFirst: true, finishedAt: null })
+      expect(await readScan(transaction)).toMatchObject({ id: nextId, isFirst: false })
+      expect(await readScan(transaction, firstId)).toMatchObject({
+        id: firstId,
+        finishedAt: expect.any(String),
+        steps: [{ state: 'done', newLinks: 1 }],
+      })
+    }),
+  )
+})
+
 describe('claimStep', () => {
   it(
     'gives an abandoned step again, and ignores its late result',
@@ -85,6 +106,7 @@ describe('claimStep', () => {
       await saveReading(transaction, abandoned, {
         ...fakeRepository({ fullName: 'owner/late' }),
         services: [],
+        unknownVariables: [],
         isCodePartial: false,
       })
 
@@ -111,6 +133,15 @@ describe('trackRepositories', () => {
         2,
       )
       expect(await transaction.orm.public.Project.all()).toHaveLength(2)
+    }),
+  )
+
+  it(
+    'refuses to stop tracking every repository',
+    inRolledBackTransaction(async (transaction) => {
+      await track(transaction, ['1'])
+
+      await expect(track(transaction, [])).rejects.toMatchObject({ refusal: 'repository-missing' })
     }),
   )
 

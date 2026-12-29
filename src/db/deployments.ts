@@ -44,7 +44,7 @@ export async function saveDeployments(
   await deployments.createAll(rows)
 
   return environments.some(
-    ({ name, online }) =>
-      online !== null && online.commit !== findOnline(previousRows, name)?.commit,
+    ({ name, isProduction, online }) =>
+      isProduction && online !== null && online.commit !== findOnline(previousRows, name)?.commit,
   )
 }

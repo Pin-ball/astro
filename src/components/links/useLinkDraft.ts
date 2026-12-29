@@ -1,5 +1,5 @@
+import { useDraft } from '@src/components/workspace/useDraft'
 import type { Link } from '@src/domain/link'
-import { useDraft } from '../workspace/useDraft'
 
 export type LinkValues = {
   readonly usage: string

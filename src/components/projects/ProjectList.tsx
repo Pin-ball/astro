@@ -1,39 +1,33 @@
 'use client'
 
+import { ProjectIcon } from '@src/components/icons/ProjectIcon'
+import type { ListItem } from '@src/components/list/ItemList'
+import { ItemList } from '@src/components/list/ItemList'
 import { compareNames } from '@src/domain/compareNames'
-import { activeLinks } from '@src/domain/link'
-import type { Project } from '@src/domain/project'
+import type { ProjectSummary } from '@src/domain/project'
 import { compareProjects } from '@src/domain/project'
 import type { ProjectState } from '@src/domain/projectState'
 import { PROJECT_STATES } from '@src/domain/projectState'
 import { useTranslations } from 'next-intl'
-import { ProjectIcon } from '../icons/ProjectIcon'
-import type { ListItem } from '../list/ItemList'
-import { ItemList } from '../list/ItemList'
 
 type ProjectItem = ListItem & {
   readonly state: ProjectState
-  readonly serviceNames: ReadonlySet<string>
+  readonly serviceNames: readonly string[]
 }
 
-export function ProjectList({ projects }: { projects: readonly Project[] }) {
+export function ProjectList({ projects }: { projects: readonly ProjectSummary[] }) {
   const t = useTranslations()
 
-  const items = projects.map((project): ProjectItem => {
-    const subtitle = project.description.value ?? ''
-
-    return {
-      id: project.id,
-      name: project.name,
-      subtitle,
-      searchText: `${project.name} ${subtitle}`,
+  const items = projects.map(
+    ({ description, ...project }): ProjectItem => ({
+      ...project,
+      subtitle: description,
+      searchText: `${project.name} ${description}`,
       tile: <ProjectIcon name={project.name} />,
-      state: project.state,
-      serviceNames: new Set(activeLinks(project.links).map(({ service }) => service.name)),
-    }
-  })
+    }),
+  )
 
-  const serviceNames = [...new Set(items.flatMap((item) => [...item.serviceNames]))].toSorted(
+  const serviceNames = [...new Set(items.flatMap((item) => item.serviceNames))].toSorted(
     (first, second) => first.localeCompare(second),
   )
 
@@ -55,7 +49,7 @@ export function ProjectList({ projects }: { projects: readonly Project[] }) {
           key: 'service',
           label: t('Projects.service'),
           options: serviceNames.map((name) => ({ value: name, label: name })),
-          matches: (item, value) => item.serviceNames.has(value),
+          matches: (item, value) => item.serviceNames.includes(value),
         },
       ]}
       sorts={[
@@ -74,7 +68,7 @@ export function ProjectList({ projects }: { projects: readonly Project[] }) {
           key: 'services',
           label: t('Projects.serviceCount'),
           compare: (first, second) =>
-            second.serviceNames.size - first.serviceNames.size || compareNames(first, second),
+            second.serviceNames.length - first.serviceNames.length || compareNames(first, second),
         },
       ]}
       badgeOf={({ state }, sort) =>

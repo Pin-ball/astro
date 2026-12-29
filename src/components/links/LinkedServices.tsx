@@ -1,14 +1,16 @@
+import { Block } from '@src/components/detail/Block'
+import { Card } from '@src/components/detail/Card'
+import { useFocusOnClose } from '@src/components/forms/useFocusOnClose'
+import { Button } from '@src/components/ui/Button'
 import { activeLinks } from '@src/domain/link'
 import type { Project } from '@src/domain/project'
 import type { KnownService } from '@src/domain/service'
 import { Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { Block } from '../detail/Block'
-import { Card } from '../detail/Card'
-import { useFocusOnClose } from '../forms/useFocusOnClose'
-import { Button } from '../ui/Button'
 import { ActiveLink } from './ActiveLink'
+import { DismissedQuestions } from './DismissedQuestions'
 import { NewLink } from './NewLink'
+import { OpenQuestions } from './OpenQuestions'
 import { RejectedLink } from './RejectedLink'
 import { useNewLinkDraft } from './useNewLinkDraft'
 
@@ -19,13 +21,14 @@ type LinkedServicesProps = {
 
 export function LinkedServices({ project, services }: LinkedServicesProps) {
   const t = useTranslations('Links')
-  const draft = useNewLinkDraft(project.id)
+  const draft = useNewLinkDraft(`projects/${project.id}`)
   const addRef = useFocusOnClose<HTMLButtonElement>(draft.isOpen)
   const shownLinks = activeLinks(project.links)
   const rejectedLinks = project.links.filter((link) => link.isRejected)
 
   return (
     <>
+      <OpenQuestions questions={project.questions} services={services} />
       <Block
         title={t('title')}
         count={shownLinks.length}
@@ -57,6 +60,7 @@ export function LinkedServices({ project, services }: LinkedServicesProps) {
           </Card>
         </Block>
       )}
+      <DismissedQuestions questions={project.questions} />
     </>
   )
 }
