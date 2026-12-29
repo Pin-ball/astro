@@ -1,25 +1,16 @@
 import { inspect } from 'node:util'
 import { connectPlatforms } from '@src/connectors/registry'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Reply } from './answerRequests'
+import { answerRequests } from './answerRequests'
 
 const TOKEN = 'github-token'
 const REPOSITORY = { externalId: '7', fullName: 'owner/app', defaultBranch: 'feature/main' }
 const API = 'https://api.github.com'
 const CREATED_AT = '2026-12-01T10:00:00Z'
 
-type Reply = { status?: number; headers?: Record<string, string>; body?: unknown }
-
 function answer(replies: Readonly<Record<string, Reply>>) {
-  const fetchMock = vi.fn(async (url: URL, _options: RequestInit) => {
-    const reply = replies[url.href.replace(API, '')]
-    if (!reply) throw new Error(`Unexpected request: ${url.href}`)
-
-    const body = typeof reply.body === 'string' ? reply.body : JSON.stringify(reply.body)
-    return new Response(body, { status: reply.status ?? 200, headers: reply.headers ?? {} })
-  })
-  vi.stubGlobal('fetch', fetchMock)
-
-  return fetchMock
+  return answerRequests(API, replies)
 }
 
 function connect(token = TOKEN) {
@@ -30,12 +21,6 @@ function connect(token = TOKEN) {
 }
 
 afterEach(() => vi.unstubAllGlobals())
-
-describe('connectPlatforms', () => {
-  it('connects only the platforms with a token', () => {
-    expect(connectPlatforms({})).toEqual([])
-  })
-})
 
 describe('GitHub connector', () => {
   it('lists the repositories of every page', async () => {

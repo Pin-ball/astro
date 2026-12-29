@@ -222,11 +222,14 @@
     "save": "Enregistrer et scanner",
     "chooseOne": "Choisis au moins un dépôt",
     "changes": "{added, plural, =0 {} one {# dépôt en plus} other {# dépôts en plus}}{added, plural, =0 {} other {{removed, plural, =0 {} other {, }}}}{removed, plural, =0 {} one {# dépôt en moins} other {# dépôts en moins}}",
-    "tokenMissing": "Aucun jeton {platform}.",
+    "tokenMissing": "Aucun jeton de lecture. Un seul suffit, GitHub ou GitLab.",
     "unread": "Dépôts {platform} non lus. {reason}",
-    "tokenHelp": "Crée un jeton « fine-grained » en lecture seule (Contents, Deployments et Metadata), mets-le dans GITHUB_TOKEN, puis redémarre Astro.",
-    "createToken": "Créer un jeton",
-    "empty": "Ce jeton ne donne accès à aucun dépôt."
+    "tokenHelp": {
+      "github": "Crée un jeton « fine-grained » en lecture seule (Contents, Deployments et Metadata), mets-le dans GITHUB_TOKEN, puis redémarre Astro.",
+      "gitlab": "Crée un jeton « fine-grained » avec le seul droit Read sur Project, Commit, Repository, Environment et Deployment, puis sur Project dans l’onglet User. Mets-le dans GITLAB_TOKEN, puis redémarre Astro."
+    },
+    "createToken": "Créer un jeton {platform}",
+    "empty": "Aucun dépôt accessible avec ce qui est connecté."
   },
   "Scans": {
     "start": "Scanner",

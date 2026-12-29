@@ -1,11 +1,12 @@
 import type { RepositoryOffer } from '@src/domain/repositoryOffer'
 import { useTranslations } from 'next-intl'
+import { MissingToken } from './MissingToken'
 import { PlatformNotice } from './PlatformNotice'
 
 export function RepositoryNotices({ rows, failures, hasToken }: RepositoryOffer) {
   const t = useTranslations('Repositories')
 
-  if (!hasToken) return <PlatformNotice platform="github" />
+  if (!hasToken) return <MissingToken />
   if (failures.length === 0 && rows.length === 0) {
     return <p className="text-muted-foreground mt-7">{t('empty')}</p>
   }

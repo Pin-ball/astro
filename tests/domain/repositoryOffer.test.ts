@@ -1,5 +1,9 @@
 import type { OfferedRepository } from '@src/domain/repositoryOffer'
-import { listChosenKeys, listRepositoryRows } from '@src/domain/repositoryOffer'
+import {
+  listChosenKeys,
+  listPlatformFailures,
+  listRepositoryRows,
+} from '@src/domain/repositoryOffer'
 import { describe, expect, it } from 'vitest'
 
 const NOW = new Date('2026-12-28T10:00:00Z')
@@ -74,4 +78,13 @@ describe('the chosen repositories', () => {
 
     expect([...listChosenKeys(rows, decisions)].toSorted()).toEqual(['github/back', 'github/new'])
   })
+})
+
+it('explains why the repositories of a disconnected platform cannot be read', () => {
+  const failures = listPlatformFailures(
+    [{ platform: 'github', failure: null, repositories: [] }],
+    [tracked('one'), tracked('two', 'gitlab'), tracked('three', 'gitlab')],
+  )
+
+  expect(failures).toEqual([{ platform: 'gitlab', failure: 'unauthorized' }])
 })

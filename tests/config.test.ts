@@ -23,9 +23,13 @@ describe('readConfig', () => {
   )
 
   it('keeps only the tokens that are set', () => {
-    const { tokens } = readConfig({ GITHUB_TOKEN: 'github', BREVO_API_KEY: ' ' })
+    const { tokens } = readConfig({
+      GITHUB_TOKEN: 'github',
+      GITLAB_TOKEN: 'gitlab',
+      BREVO_API_KEY: ' ',
+    })
 
-    expect(tokens).toEqual({ github: 'github' })
+    expect(tokens).toEqual({ github: 'github', gitlab: 'gitlab' })
   })
 
   it('needs the three OVH keys together', () => {

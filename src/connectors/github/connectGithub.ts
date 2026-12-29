@@ -1,5 +1,7 @@
 import { ConnectorError } from '@src/connectors/ConnectorError'
 import type { Connector, RemoteRepository } from '@src/connectors/contract'
+import { encodePath, listFilePaths } from '@src/connectors/repositoryPaths'
+import type { RequestAccess } from '@src/connectors/request'
 import { requestJson, requestPages, requestText } from '@src/connectors/request'
 import type { RepositoryReference } from '@src/domain/repositoryReading'
 import { readEnvironments } from './readEnvironments'
@@ -10,11 +12,6 @@ const API_URL = 'https://api.github.com'
 const SITE_URL = 'https://github.com'
 const RAW_CONTENT = 'application/vnd.github.raw+json'
 const EMPTY_REPOSITORY_STATUS = 409
-const SYMLINK_MODE = '120000'
-
-function encodePath(path: string): string {
-  return path.split('/').map(encodeURIComponent).join('/')
-}
 
 function apiUrl({ fullName }: RepositoryReference, path: string): URL {
   return new URL(`${API_URL}/repos/${encodePath(fullName)}${path}`)
@@ -33,11 +30,20 @@ function toRemoteRepository(repository: GithubRepository): RemoteRepository {
   }
 }
 
+function isRateLimited({ status, headers }: Response): boolean {
+  return (
+    status === 403 && (headers.has('retry-after') || headers.get('x-ratelimit-remaining') === '0')
+  )
+}
+
 export function connectGithub(token: string): Connector {
-  const headers = {
-    Accept: 'application/vnd.github+json',
-    Authorization: `Bearer ${token}`,
-    'X-GitHub-Api-Version': '2022-11-28',
+  const access: RequestAccess = {
+    headers: {
+      Accept: 'application/vnd.github+json',
+      Authorization: `Bearer ${token}`,
+      'X-GitHub-Api-Version': '2022-11-28',
+    },
+    isRateLimited,
   }
 
   return {
@@ -46,7 +52,7 @@ export function connectGithub(token: string): Connector {
       listRepositories: async () => {
         const url = new URL(`${API_URL}/user/repos?per_page=100&sort=pushed`)
         const repositories: RemoteRepository[] = []
-        for await (const page of requestPages(url, headers, REPOSITORIES)) {
+        for await (const page of requestPages(url, access, REPOSITORIES)) {
           repositories.push(...page.map(toRemoteRepository))
         }
 
@@ -56,18 +62,14 @@ export function connectGithub(token: string): Connector {
       refreshRepository: async ({ externalId }) => {
         const url = new URL(`${API_URL}/repositories/${encodeURIComponent(externalId)}`)
 
-        return toRemoteRepository(await requestJson(url, headers, REPOSITORY))
+        return toRemoteRepository(await requestJson(url, access, REPOSITORY))
       },
 
       findLastCommit: async (repository) => {
         const branch = encodeURIComponent(repository.defaultBranch)
 
         try {
-          const commit = await requestJson(
-            apiUrl(repository, `/commits/${branch}`),
-            headers,
-            COMMIT,
-          )
+          const commit = await requestJson(apiUrl(repository, `/commits/${branch}`), access, COMMIT)
 
           return commit.sha
         } catch (error) {
@@ -81,16 +83,15 @@ export function connectGithub(token: string): Connector {
 
       listFiles: async (repository, commit) => {
         const url = apiUrl(repository, `/git/trees/${commit}?recursive=1`)
-        const { tree, truncated } = await requestJson(url, headers, TREE)
-        const files = tree.filter(({ type, mode }) => type === 'blob' && mode !== SYMLINK_MODE)
+        const { tree, truncated } = await requestJson(url, access, TREE)
 
-        return { paths: files.map(({ path }) => path), isTruncated: truncated }
+        return { paths: listFilePaths(tree), isTruncated: truncated }
       },
 
       readFile: (repository, { commit, path }) =>
         requestText(apiUrl(repository, `/contents/${encodePath(path)}?ref=${commit}`), {
-          ...headers,
-          Accept: RAW_CONTENT,
+          ...access,
+          headers: { ...access.headers, Accept: RAW_CONTENT },
         }),
 
       repositoryUrl: ({ fullName }) => `${SITE_URL}/${encodePath(fullName)}`,
@@ -101,7 +102,7 @@ export function connectGithub(token: string): Connector {
       },
 
       listEnvironments: (repository) =>
-        readEnvironments(apiUrl(repository, '/deployments'), headers),
+        readEnvironments(apiUrl(repository, '/deployments'), access),
     },
   }
 }

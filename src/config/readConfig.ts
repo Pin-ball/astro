@@ -9,6 +9,7 @@ export type OvhCredentials = {
 
 export type ConnectorTokens = {
   readonly github?: string
+  readonly gitlab?: string
   readonly supabase?: string
   readonly neon?: string
   readonly vercel?: string
@@ -46,6 +47,7 @@ function readOvhCredentials(env: EnvReader): OvhCredentials | undefined {
 function readTokens(source: EnvSource): ConnectorTokens {
   const env = toEnvReader(source)
   const github = env.string('GITHUB_TOKEN').optional()
+  const gitlab = env.string('GITLAB_TOKEN').optional()
   const supabase = env.string('SUPABASE_ACCESS_TOKEN').optional()
   const neon = env.string('NEON_API_KEY').optional()
   const vercel = env.string('VERCEL_TOKEN').optional()
@@ -54,6 +56,7 @@ function readTokens(source: EnvSource): ConnectorTokens {
 
   return {
     ...(github && { github }),
+    ...(gitlab && { gitlab }),
     ...(supabase && { supabase }),
     ...(neon && { neon }),
     ...(vercel && { vercel }),

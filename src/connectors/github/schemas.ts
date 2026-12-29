@@ -1,6 +1,5 @@
+import { DATE, TREE_ENTRIES } from '@src/connectors/schemas'
 import { z } from 'zod'
-
-const DATE = z.iso.datetime({ offset: true }).transform((text) => new Date(text))
 
 export const REPOSITORY = z.object({
   id: z.number(),
@@ -19,7 +18,7 @@ export const COMMIT = z.object({ sha: z.string() })
 
 export const TREE = z.object({
   truncated: z.boolean(),
-  tree: z.array(z.object({ path: z.string(), type: z.string(), mode: z.string() })),
+  tree: TREE_ENTRIES,
 })
 
 export const DEPLOYMENTS = z.array(

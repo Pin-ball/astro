@@ -1,11 +1,10 @@
-import type { RequestHeaders } from '@src/connectors/request'
+import { collectProductionFirst, httpsAddress, MAX_ENVIRONMENTS } from '@src/connectors/deployments'
+import type { RequestAccess } from '@src/connectors/request'
 import { requestJson, requestPages } from '@src/connectors/request'
 import type { DeployedEnvironment, Deployment, DeploymentStatus } from '@src/domain/deployment'
 import type { GithubDeployment, GithubDeploymentState } from './schemas'
 import { DEPLOYMENT_STATUSES, DEPLOYMENTS } from './schemas'
 
-const MAX_PAGES = 5
-const MAX_ENVIRONMENTS = 5
 const MAX_DEPLOYMENTS_PER_ENVIRONMENT = 10
 
 const STATUSES: Record<GithubDeploymentState, DeploymentStatus> = {
@@ -25,63 +24,52 @@ function isProduction(deployment: GithubDeployment): boolean {
   )
 }
 
-async function listEnvironmentNames(
-  deploymentsUrl: URL,
-  headers: RequestHeaders,
-): Promise<string[]> {
+async function listEnvironmentNames(deploymentsUrl: URL, access: RequestAccess): Promise<string[]> {
   const url = new URL(`${deploymentsUrl}?per_page=100`)
 
-  const deployments: GithubDeployment[] = []
-  let pageCount = 0
-  for await (const page of requestPages(url, headers, DEPLOYMENTS)) {
-    deployments.push(...page)
-    pageCount += 1
-    if (pageCount === MAX_PAGES || page.some(isProduction)) break
-  }
-
-  const productionFirst = deployments.toSorted(
-    (first, second) => Number(isProduction(second)) - Number(isProduction(first)),
+  const deployments = await collectProductionFirst(
+    requestPages(url, access, DEPLOYMENTS),
+    isProduction,
   )
 
-  return [...new Set(productionFirst.map(({ environment }) => environment))]
+  return [...new Set(deployments.map(({ environment }) => environment))]
 }
 
 async function readDeployment(
   deploymentsUrl: URL,
-  headers: RequestHeaders,
+  access: RequestAccess,
   { id, sha, created_at }: GithubDeployment,
 ): Promise<Deployment> {
   const url = new URL(`${deploymentsUrl}/${id}/statuses?per_page=1`)
-  const [status] = await requestJson(url, headers, DEPLOYMENT_STATUSES)
-  const address = status?.environment_url
+  const [status] = await requestJson(url, access, DEPLOYMENT_STATUSES)
 
   return {
     commit: sha,
     status: status ? STATUSES[status.state] : 'pending',
-    address: address?.startsWith('https://') ? address : null,
+    address: httpsAddress(status?.environment_url),
     createdAt: created_at,
   }
 }
 
 async function readEnvironment(
   deploymentsUrl: URL,
-  headers: RequestHeaders,
+  access: RequestAccess,
   name: string,
 ): Promise<DeployedEnvironment[]> {
   const url = new URL(deploymentsUrl)
   url.searchParams.set('environment', name)
   url.searchParams.set('per_page', String(MAX_DEPLOYMENTS_PER_ENVIRONMENT))
-  const deployments = await requestJson(url, headers, DEPLOYMENTS)
+  const deployments = await requestJson(url, access, DEPLOYMENTS)
   const [newest, ...older] = deployments
   if (!newest) return []
 
-  const latest = await readDeployment(deploymentsUrl, headers, newest)
+  const latest = await readDeployment(deploymentsUrl, access, newest)
 
   let online = latest.status === 'succeeded' ? latest : null
   for (const candidate of older) {
     if (online) break
 
-    const deployment = await readDeployment(deploymentsUrl, headers, candidate)
+    const deployment = await readDeployment(deploymentsUrl, access, candidate)
     if (deployment.status === 'succeeded') online = deployment
   }
 
@@ -98,11 +86,11 @@ async function readEnvironment(
 
 export async function readEnvironments(
   deploymentsUrl: URL,
-  headers: RequestHeaders,
+  access: RequestAccess,
 ): Promise<DeployedEnvironment[]> {
-  const names = await listEnvironmentNames(deploymentsUrl, headers)
+  const names = await listEnvironmentNames(deploymentsUrl, access)
   const environments = await Promise.all(
-    names.slice(0, MAX_ENVIRONMENTS).map((name) => readEnvironment(deploymentsUrl, headers, name)),
+    names.slice(0, MAX_ENVIRONMENTS).map((name) => readEnvironment(deploymentsUrl, access, name)),
   )
 
   return environments.flat()

@@ -26,9 +26,14 @@ export type RepositoryRow = OfferedRepository & {
   readonly isSuggested: boolean
 }
 
+type PlatformFailure = {
+  readonly platform: string
+  readonly failure: ConnectorFailure
+}
+
 export type RepositoryOffer = {
   readonly rows: readonly RepositoryRow[]
-  readonly failures: readonly { readonly platform: string; readonly failure: ConnectorFailure }[]
+  readonly failures: readonly PlatformFailure[]
   readonly hasToken: boolean
 }
 
@@ -98,6 +103,22 @@ export function listRepositoryRows(
     )
 
   return [...offeredRows, ...otherRows].toSorted(comparePushes)
+}
+
+export function listPlatformFailures(
+  offers: readonly PlatformOffer[],
+  trackedRepositories: readonly TrackedRepository[],
+): PlatformFailure[] {
+  const connectedPlatforms = new Set(offers.map(({ platform }) => platform))
+  const trackedPlatforms = new Set(trackedRepositories.map(({ platform }) => platform))
+  const lostPlatforms = [...trackedPlatforms].filter(
+    (platform) => !connectedPlatforms.has(platform),
+  )
+
+  return [
+    ...offers.flatMap(({ platform, failure }) => (failure ? [{ platform, failure }] : [])),
+    ...lostPlatforms.map((platform): PlatformFailure => ({ platform, failure: 'unauthorized' })),
+  ]
 }
 
 function isFirstChoice(rows: readonly RepositoryRow[]): boolean {

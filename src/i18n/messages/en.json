@@ -222,11 +222,14 @@
     "save": "Save and scan",
     "chooseOne": "Choose at least one repository",
     "changes": "{added, plural, =0 {} one {# repository added} other {# repositories added}}{added, plural, =0 {} other {{removed, plural, =0 {} other {, }}}}{removed, plural, =0 {} one {# repository removed} other {# repositories removed}}",
-    "tokenMissing": "No {platform} token.",
+    "tokenMissing": "No read token. One is enough, GitHub or GitLab.",
     "unread": "{platform} repositories not read. {reason}",
-    "tokenHelp": "Create a read-only fine-grained token (Contents, Deployments and Metadata), set it as GITHUB_TOKEN, then restart Astro.",
-    "createToken": "Create a token",
-    "empty": "This token gives access to no repository."
+    "tokenHelp": {
+      "github": "Create a read-only fine-grained token (Contents, Deployments and Metadata), set it as GITHUB_TOKEN, then restart Astro.",
+      "gitlab": "Create a fine-grained token with only the Read permission on Project, Commit, Repository, Environment and Deployment, then on Project in the User tab. Set it as GITLAB_TOKEN, then restart Astro."
+    },
+    "createToken": "Create a {platform} token",
+    "empty": "No repository can be reached with what is connected."
   },
   "Scans": {
     "start": "Scan",

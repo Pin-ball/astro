@@ -7,7 +7,7 @@ import { readScan } from '@src/db/scans'
 import { database } from '@src/db/server'
 import { readServices } from '@src/db/services'
 import type { RepositoryOffer } from '@src/domain/repositoryOffer'
-import { listRepositoryRows } from '@src/domain/repositoryOffer'
+import { listPlatformFailures, listRepositoryRows } from '@src/domain/repositoryOffer'
 import { listOffers } from '@src/scan/listOffers'
 import { connectors } from '@src/scan/server'
 import { cache } from 'react'
@@ -46,7 +46,7 @@ export async function loadRepositoryOffer(): Promise<RepositoryOffer> {
 
   return {
     rows: listRepositoryRows(offers, trackedRepositories, new Date()),
-    failures: offers.flatMap(({ platform, failure }) => (failure ? [{ platform, failure }] : [])),
+    failures: listPlatformFailures(offers, trackedRepositories),
     hasToken: offers.length > 0,
   }
 }
