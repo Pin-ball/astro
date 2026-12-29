@@ -1,5 +1,6 @@
 'use client'
 
+import { Block } from '@src/components/detail/Block'
 import { Card } from '@src/components/detail/Card'
 import { CardRow } from '@src/components/detail/CardRow'
 import { useFocusOnMount } from '@src/components/forms/useFocusOnMount'
@@ -12,44 +13,45 @@ import type { TrackedRepository } from '@src/domain/repositoryOffer'
 import { summarizeScan } from '@src/domain/scan'
 import { PATHS } from '@src/paths'
 import { useTranslations } from 'next-intl'
+import type { Findings } from './ScanFigures'
+import { ScanFigures } from './ScanFigures'
 import { WelcomeScreen } from './WelcomeScreen'
 
 type FirstScanProps = {
   readonly repositories: readonly TrackedRepository[]
-  readonly questionCount: number
+  readonly findings: Findings | null
 }
 
-export function FirstScan({ repositories, questionCount }: FirstScanProps) {
+export function FirstScan({ repositories, findings }: FirstScanProps) {
   const t = useTranslations()
   const { scan, isRunning, start } = useScanning()
   const scanLabel = useScanLabel()
   const describeScan = useScanSummary()
   const titleRef = useFocusOnMount<HTMLHeadingElement>()
   const isFinished = scan !== undefined && scan.finishedAt !== null
-  const { finished, read, total } = summarizeScan(scan ?? { steps: [] })
+  const { finished, read, failed, total } = summarizeScan(scan ?? { steps: [] })
   const hasRead = isFinished && read > 0
   const finishedTitle = hasRead ? t('Welcome.finished') : t('Welcome.unread')
+
+  function describeState(): string {
+    if (!isFinished) return t('Welcome.leave')
+
+    return hasRead ? t('Welcome.found') : describeScan(scan)
+  }
 
   return (
     <WelcomeScreen
       titleRef={titleRef}
       title={isFinished ? finishedTitle : t('Welcome.scanning')}
-      subtitle={
-        <div aria-live="polite">
-          <p>{isFinished ? describeScan(scan) : t('Welcome.leave')}</p>
-          {isFinished && questionCount > 0 && (
-            <p>{t('Welcome.questions', { count: questionCount })}</p>
-          )}
-        </div>
-      }
+      subtitle={<p aria-live="polite">{describeState()}</p>}
       footer={
         <>
           {!hasRead && (
-            <Button variant="primary" disabled={isRunning} onClick={start}>
+            <Button variant="primary" size="large" disabled={isRunning} onClick={start}>
               {scanLabel}
             </Button>
           )}
-          <Button href={PATHS.projects.list} variant={hasRead ? 'primary' : 'ghost'}>
+          <Button href={PATHS.projects.list} size="large" variant={hasRead ? 'primary' : 'ghost'}>
             {t('Welcome.openProjects')}
           </Button>
         </>
@@ -63,7 +65,10 @@ export function FirstScan({ repositories, questionCount }: FirstScanProps) {
           className="bg-accent [&::-webkit-progress-bar]:bg-accent [&::-webkit-progress-value]:bg-primary [&::-moz-progress-bar]:bg-primary mt-6 block h-1.5 w-full appearance-none overflow-hidden rounded-full"
         />
       )}
-      <div className="mt-6">
+      <div aria-live="polite">
+        {hasRead && findings && <ScanFigures findings={findings} failedCount={failed} />}
+      </div>
+      <Block title={t('Welcome.repositories')} count={repositories.length}>
         <Card>
           {repositories.map((repository) => {
             const step = scan?.steps.find(({ repositoryId }) => repositoryId === repository.id)
@@ -75,7 +80,7 @@ export function FirstScan({ repositories, questionCount }: FirstScanProps) {
             )
           })}
         </Card>
-      </div>
+      </Block>
     </WelcomeScreen>
   )
 }

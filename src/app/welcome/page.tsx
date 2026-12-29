@@ -9,7 +9,7 @@ import {
 } from '@src/app/loaders'
 import { FirstScan } from '@src/components/welcome/FirstScan'
 import { RepositoryChoice } from '@src/components/welcome/RepositoryChoice'
-import { countOpenQuestions } from '@src/domain/project'
+import { countOpenQuestions, countUsedServices } from '@src/domain/project'
 import { PATHS } from '@src/paths'
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
@@ -39,7 +39,15 @@ export default async function WelcomePage() {
 
   if (scan && !scan.isFirst) redirect(PATHS.home)
 
-  return (
-    <FirstScan repositories={trackedRepositories} questionCount={countOpenQuestions(projects)} />
-  )
+  const isFinished = scan !== undefined && scan.finishedAt !== null
+  const scannedProjects = projects.filter(({ repositories }) => repositories.length > 0)
+  const findings = isFinished
+    ? {
+        projects: scannedProjects.length,
+        services: countUsedServices(scannedProjects),
+        questions: countOpenQuestions(scannedProjects),
+      }
+    : null
+
+  return <FirstScan repositories={trackedRepositories} findings={findings} />
 }

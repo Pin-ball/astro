@@ -14,6 +14,7 @@ export type MapCardNode = Node<
     readonly isSelected: boolean
     readonly isDimmed: boolean
     readonly isWarning: boolean
+    readonly isFailing: boolean
     readonly onPoint: () => void
     readonly onLeave: () => void
     readonly onKeyboardFocus: () => void
@@ -22,7 +23,7 @@ export type MapCardNode = Node<
 >
 
 export function MapCard({ data }: NodeProps<MapCardNode>) {
-  const { href, icon, name, subtitle, isSelected, isDimmed, isWarning } = data
+  const { href, icon, name, subtitle, isSelected, isDimmed, isWarning, isFailing } = data
   const linkRef = useFocusOnClose<HTMLAnchorElement>(isSelected)
 
   return (
@@ -50,7 +51,14 @@ export function MapCard({ data }: NodeProps<MapCardNode>) {
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{name}</span>
           {subtitle && (
-            <span className="text-muted-foreground block truncate text-xs">{subtitle}</span>
+            <span
+              className={cn(
+                'block truncate text-xs',
+                isFailing ? 'text-warning' : 'text-muted-foreground',
+              )}
+            >
+              {subtitle}
+            </span>
           )}
         </span>
       </SplitLink>

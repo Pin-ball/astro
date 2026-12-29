@@ -1,10 +1,18 @@
 import { CATALOG } from '@src/domain/catalog'
 import type { Evidence, EvidenceKind } from '@src/domain/project'
+import type { ProjectKind } from '@src/domain/projectLook'
 import type { Usage } from '@src/domain/usage'
 import type { DeclaredName } from './declaredName'
+import { detectKind } from './detectKind'
 import { readEnvNames } from './readEnvNames'
 import { readPackageNames } from './readPackageNames'
-import { isAuthored, isCommittedEnv, isEnvTemplate, isPackageManifest } from './repositoryFiles'
+import {
+  isAuthored,
+  isCommittedEnv,
+  isEnvTemplate,
+  isMainCode,
+  isPackageManifest,
+} from './repositoryFiles'
 import type { ServiceSignals } from './serviceSignals'
 import { SERVICE_SIGNALS } from './serviceSignals'
 import { namesExternalAccess, withoutFrameworkPrefix } from './variableName'
@@ -24,6 +32,7 @@ export type DetectedService = {
 }
 
 export type Detection = {
+  readonly kind: ProjectKind | null
   readonly services: readonly DetectedService[]
   readonly unknownSignals: readonly Signal[]
   readonly committedEnvFiles: readonly string[]
@@ -110,7 +119,12 @@ export function detect({ paths, contents, deployedHosts }: RepositoryContent): D
   )
   const recognizedSignals = new Set(services.flatMap((service) => service.signals))
 
+  const mainPackages = signals
+    .filter(({ kind, file }) => kind === 'package' && file !== null && isMainCode(file))
+    .map(({ signal }) => signal)
+
   return {
+    kind: detectKind(authoredPaths.filter(isMainCode), mainPackages),
     services,
     unknownSignals: signals.filter(
       (signal) =>

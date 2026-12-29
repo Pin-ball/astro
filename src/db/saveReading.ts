@@ -1,6 +1,6 @@
 import type { RepositoryReading } from '@src/domain/repositoryReading'
 import type { DatabaseSession } from './client'
-import { saveDeployments } from './deployments'
+import { saveDeployments, saveUnreleased } from './deployments'
 import { saveDetectedLinks } from './detectedLinks'
 import { lockProjects, lockServices } from './lockTable'
 import { saveDescription } from './repositories'
@@ -25,6 +25,11 @@ export async function saveReading(
 
     await saveDescription(transaction, repositoryId, reading)
     const hasOtherVersion = await saveDeployments(transaction, repositoryId, reading.environments)
+
+    const isOnlineVersionCut = reading.environments.some(
+      ({ isProduction, isTruncated, online }) => isProduction && isTruncated && online === null,
+    )
+    if (!isOnlineVersionCut) await saveUnreleased(transaction, repositoryId, reading.unreleased)
 
     const attachments = await transaction.orm.public.ProjectRepository.where({ repositoryId }).all()
     let newLinks = 0

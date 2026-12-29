@@ -45,7 +45,7 @@
     "execute": [
       {
         "description": "create table \"deployments\"",
-        "sql": "CREATE TABLE \"public\".\"deployments\" (\n  \"address\" text,\n  \"commit\" text NOT NULL,\n  \"deployedAt\" timestamptz(3) NOT NULL,\n  \"environment\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"isProduction\" bool NOT NULL,\n  \"repositoryId\" text NOT NULL,\n  \"status\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"deployments_status_check_6f5d4d72\" CHECK (\"status\" IN ('pending', 'succeeded', 'failed', 'replaced'))\n)",
+        "sql": "CREATE TABLE \"public\".\"deployments\" (\n  \"address\" text,\n  \"commit\" text NOT NULL,\n  \"commitUrl\" text NOT NULL,\n  \"deployedAt\" timestamptz(3) NOT NULL,\n  \"environment\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"isProduction\" bool NOT NULL,\n  \"repositoryId\" text NOT NULL,\n  \"status\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"deployments_status_check_6f5d4d72\" CHECK (\"status\" IN ('pending', 'succeeded', 'failed', 'replaced'))\n)",
         "params": []
       }
     ],
@@ -241,7 +241,7 @@
     "execute": [
       {
         "description": "create table \"projects\"",
-        "sql": "CREATE TABLE \"public\".\"projects\" (\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"detectedAddress\" text,\n  \"detectedDescription\" text,\n  \"id\" text NOT NULL,\n  \"manualAddress\" text,\n  \"manualDescription\" text,\n  \"name\" text NOT NULL,\n  \"state\" text DEFAULT 'active' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"projects_state_check_01783ec9\" CHECK (\"state\" IN ('active', 'paused', 'archived'))\n)",
+        "sql": "CREATE TABLE \"public\".\"projects\" (\n  \"color\" text NOT NULL,\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"detectedAddress\" text,\n  \"detectedDescription\" text,\n  \"detectedKind\" text,\n  \"id\" text NOT NULL,\n  \"manualAddress\" text,\n  \"manualDescription\" text,\n  \"manualKind\" text,\n  \"name\" text NOT NULL,\n  \"state\" text DEFAULT 'active' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"projects_color_check_8d0a652d\" CHECK (\"color\" IN ('yellow', 'green', 'teal', 'sky', 'blue', 'violet', 'pink', 'red')),\n  CONSTRAINT \"projects_detectedKind_check_dbcff4ca\" CHECK (\"detectedKind\" IN ('website', 'webApp', 'mobileApp', 'api', 'cli', 'game', 'other')),\n  CONSTRAINT \"projects_manualKind_check_ac28e705\" CHECK (\"manualKind\" IN ('website', 'webApp', 'mobileApp', 'api', 'cli', 'game', 'other')),\n  CONSTRAINT \"projects_state_check_01783ec9\" CHECK (\"state\" IN ('active', 'paused', 'archived'))\n)",
         "params": []
       }
     ],
@@ -290,7 +290,7 @@
     "execute": [
       {
         "description": "create table \"repositories\"",
-        "sql": "CREATE TABLE \"public\".\"repositories\" (\n  \"analyzedCommit\" text,\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"defaultBranch\" text NOT NULL,\n  \"externalId\" text NOT NULL,\n  \"fullName\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"isTracked\" bool DEFAULT true NOT NULL,\n  \"platform\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "sql": "CREATE TABLE \"public\".\"repositories\" (\n  \"analyzedCommit\" text,\n  \"comparisonUrl\" text,\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"defaultBranch\" text NOT NULL,\n  \"externalId\" text NOT NULL,\n  \"fullName\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"isTracked\" bool DEFAULT true NOT NULL,\n  \"platform\" text NOT NULL,\n  \"unreleasedCount\" int4,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
         "params": []
       }
     ],
@@ -453,6 +453,55 @@
         "expectation": {
           "expects": "present",
           "object": "table \"services\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.unreleased_commits",
+    "label": "Create table \"unreleased_commits\"",
+    "summary": "Creates table \"unreleased_commits\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "unreleased_commits"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"unreleased_commits\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"unreleased_commits\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"unreleased_commits\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"unreleased_commits\"",
+        "sql": "CREATE TABLE \"public\".\"unreleased_commits\" (\n  \"commit\" text NOT NULL,\n  \"committedAt\" timestamptz(3) NOT NULL,\n  \"id\" text NOT NULL,\n  \"repositoryId\" text NOT NULL,\n  \"title\" text,\n  \"url\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"unreleased_commits\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"unreleased_commits\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"unreleased_commits\""
         }
       }
     ]
@@ -1181,6 +1230,55 @@
     ]
   },
   {
+    "id": "index.unreleased_commits.unreleased_commits_repositoryId_idx_dce7a8ba",
+    "label": "Create index \"unreleased_commits_repositoryId_idx_dce7a8ba\" on \"unreleased_commits\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "unreleased_commits_repositoryId_idx_dce7a8ba",
+        "table": "unreleased_commits"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"unreleased_commits_repositoryId_idx_dce7a8ba\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"unreleased_commits_repositoryId_idx_dce7a8ba\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"unreleased_commits_repositoryId_idx_dce7a8ba\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"unreleased_commits_repositoryId_idx_dce7a8ba\"",
+        "sql": "CREATE INDEX \"unreleased_commits_repositoryId_idx_dce7a8ba\" ON \"public\".\"unreleased_commits\" (\"repositoryId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"unreleased_commits_repositoryId_idx_dce7a8ba\" exists on \"unreleased_commits\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"unreleased_commits_repositoryId_idx_dce7a8ba\"",
+          "i",
+          "I",
+          "\"public\".\"unreleased_commits\"",
+          "btree",
+          "[\"repositoryId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
     "id": "index.variable_questions.variable_questions_linkId_idx_09c902f6",
     "label": "Create index \"variable_questions_linkId_idx_09c902f6\" on \"variable_questions\"",
     "operationClass": "additive",
@@ -1739,6 +1837,58 @@
           "f",
           "[\"scanId\"]",
           "\"public\".\"scans\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.unreleased_commits.unreleased_commits_repositoryId_fkey",
+    "label": "Add foreign key \"unreleased_commits_repositoryId_fkey\" on \"unreleased_commits\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "unreleased_commits_repositoryId_fkey",
+        "table": "unreleased_commits"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"unreleased_commits_repositoryId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "unreleased_commits_repositoryId_fkey",
+          "public",
+          "\"public\".\"unreleased_commits\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"unreleased_commits_repositoryId_fkey\" on \"unreleased_commits\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"unreleased_commits_repositoryId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"unreleased_commits\"\nADD CONSTRAINT \"unreleased_commits_repositoryId_fkey\"\nFOREIGN KEY (\"repositoryId\")\nREFERENCES \"public\".\"repositories\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"unreleased_commits_repositoryId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "unreleased_commits_repositoryId_fkey",
+          "public",
+          "\"public\".\"unreleased_commits\"",
+          "f",
+          "[\"repositoryId\"]",
+          "\"public\".\"repositories\"",
           "[\"id\"]",
           "c",
           "a"

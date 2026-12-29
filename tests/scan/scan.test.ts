@@ -336,6 +336,85 @@ describe('next scans', () => {
   )
 
   it(
+    'recognize the kind of each project, kept when the code is only partly read',
+    inRolledBackTransaction(async (transaction) => {
+      const site = fakeRepository({ files: { 'index.html': '' } })
+      const library = fakeRepository({ externalId: '2', fullName: 'owner/library' })
+      const rescan = await trackAndScan(transaction, [site, library])
+
+      Object.assign(site, { files: {}, isTruncated: true })
+      await rescan()
+      const projects = await readProjects(transaction)
+      site.files = { 'public/app.webmanifest': '' }
+      await rescan()
+      const [updatedSite] = await readProjects(transaction)
+
+      expect(projects.map(({ kind }) => kind.value)).toEqual(['website', null])
+      expect(updatedSite?.kind.value).toBe('webApp')
+      expect(new Set(projects.map(({ color }) => color)).size).toBe(2)
+    }),
+  )
+
+  it(
+    'show what waits for production, then nothing once it is deployed',
+    inRolledBackTransaction(async (transaction) => {
+      const oldestFirst = [1, 2, 3, 4, 5, 6].map((rank) => ({
+        commit: `commit-${rank}`,
+        title: `Change ${rank}`,
+        createdAt: DEPLOYMENT.createdAt,
+      }))
+      const repository = fakeRepository({
+        environments: [PRODUCTION],
+        comparison: { count: 8, oldestFirst },
+      })
+      const rescan = await trackAndScan(transaction, [repository])
+      const waiting = await onlyProject(transaction)
+
+      const failed = { ...DEPLOYMENT, commit: 'broken', status: 'failed' as const }
+      repository.environments = [{ ...PRODUCTION, latest: failed, online: null, isTruncated: true }]
+      await rescan()
+      const blocked = await onlyProject(transaction)
+
+      repository.environments = [PRODUCTION]
+      repository.commit = 'online'
+      await rescan()
+      const deployed = await onlyProject(transaction)
+
+      expect(waiting.repositories).toMatchObject([
+        {
+          environments: [{ name: 'Production', online: { commit: 'online' } }],
+          unreleased: {
+            count: 8,
+            comparisonUrl: 'https://code.example/owner/app/compare/online...first',
+          },
+        },
+      ])
+      expect(waiting.repositories[0]?.unreleased?.commits.map(({ title }) => title)).toEqual([
+        'Change 6',
+        'Change 5',
+        'Change 4',
+        'Change 3',
+        'Change 2',
+      ])
+      expect(blocked.repositories).toMatchObject([{ unreleased: { count: 8 } }])
+      expect(deployed.repositories).toMatchObject([{ unreleased: { count: 0, commits: [] } }])
+    }),
+  )
+
+  it(
+    'know nothing of what waits when the online version has left the history',
+    inRolledBackTransaction(async (transaction) => {
+      await trackAndScan(transaction, [
+        fakeRepository({ environments: [PRODUCTION], comparison: null }),
+      ])
+
+      const { repositories } = await onlyProject(transaction)
+
+      expect(repositories).toMatchObject([{ unreleased: null }])
+    }),
+  )
+
+  it(
     'mark a missing service even when a deployment history is cut',
     inRolledBackTransaction(async (transaction) => {
       const repository = fakeRepository({ files: { '.env.example': 'BREVO_API_KEY=' } })
@@ -426,6 +505,12 @@ describe('secrets', () => {
             const deployment = { ...DEPLOYMENT, address }
             return { ...PRODUCTION, name: `${index}`, latest: deployment, online: deployment }
           }),
+          comparison: {
+            count: 1,
+            oldestFirst: [
+              { commit: 'leak', title: `Use ${SECRET}`, createdAt: DEPLOYMENT.createdAt },
+            ],
+          },
         }),
       ])
 
@@ -437,9 +522,10 @@ describe('secrets', () => {
         tables.Repository.all(),
         tables.Evidence.all(),
         tables.Deployment.all(),
+        tables.UnreleasedCommit.all(),
         tables.ScanStep.all(),
       ])
-      expect(rows.flat().length).toBeGreaterThan(11)
+      expect(rows.flat().length).toBeGreaterThan(12)
       expect(JSON.stringify(rows)).not.toContain(SECRET)
       expect(log).not.toHaveBeenCalled()
     }),

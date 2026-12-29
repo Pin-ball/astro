@@ -18,6 +18,7 @@ import { MultiSelectField } from '@src/components/ui/MultiSelectField'
 import { SelectField } from '@src/components/ui/SelectField'
 import { TextField } from '@src/components/ui/TextField'
 import { useDraft } from '@src/components/workspace/useDraft'
+import type { ProjectLook } from '@src/domain/projectLook'
 import type { KnownService } from '@src/domain/service'
 import type { Usage } from '@src/domain/usage'
 import { PATHS } from '@src/paths'
@@ -31,6 +32,7 @@ type LinkableProject = {
   readonly id: string
   readonly name: string
   readonly description: string
+  readonly look: ProjectLook
   readonly links: readonly { readonly serviceName: string; readonly usage: Usage | null }[]
 }
 
@@ -134,7 +136,7 @@ export function NewService({ services, projects }: NewServiceProps) {
         <Card>
           {chosenProjects.map((project, index) => (
             <CardRow key={project.id}>
-              <ProjectIcon name={project.name} />
+              <ProjectIcon look={project.look} />
               <div className="min-w-0 flex-1">
                 <span className="font-medium">{project.name}</span>
                 <TextField
@@ -166,7 +168,7 @@ export function NewService({ services, projects }: NewServiceProps) {
                 options={projects.map((project) => ({
                   value: project.id,
                   label: project.name,
-                  icon: <ProjectIcon name={project.name} size="small" />,
+                  icon: <ProjectIcon look={project.look} size="small" />,
                   hint: isLinked(project) ? t('Services.alreadyLinked') : project.description,
                 }))}
                 values={chosenProjects.map(({ id }) => id)}

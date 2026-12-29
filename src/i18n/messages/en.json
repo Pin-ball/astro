@@ -18,7 +18,8 @@
     "loading": "Loading",
     "failed": "Your change was not saved. Try again.",
     "corrected": "Value corrected manually",
-    "revertTo": "Revert to “{value}”"
+    "revertTo": "Revert to “{value}”",
+    "source": "Source"
   },
   "List": {
     "filter": "Filter",
@@ -62,7 +63,29 @@
       "active": "In progress or live",
       "paused": "Set aside for now",
       "archived": "No longer counted in services"
-    }
+    },
+    "kind": "Type",
+    "color": "Color",
+    "changeLook": "Change icon"
+  },
+  "Kinds": {
+    "website": "Website",
+    "webApp": "Web app",
+    "mobileApp": "Mobile app",
+    "api": "API",
+    "cli": "Command line",
+    "game": "Game",
+    "other": "Other"
+  },
+  "Colors": {
+    "yellow": "Yellow",
+    "green": "Green",
+    "teal": "Teal",
+    "sky": "Sky blue",
+    "blue": "Blue",
+    "violet": "Violet",
+    "pink": "Pink",
+    "red": "Red"
   },
   "Services": {
     "title": "Services",
@@ -118,6 +141,22 @@
     "setAside": "Not tracked",
     "chooseUsageOf": "Choose a purpose for {service}"
   },
+  "Versions": {
+    "title": "Live versions",
+    "online": "Live",
+    "upToDate": "Live, up to date",
+    "unknown": "Unknown version",
+    "failed": "Deployment failed",
+    "deploying": "Deployment in progress",
+    "unreleased": "Waiting for production",
+    "compare": "See the comparison",
+    "olderCommits": "{count, plural, one {And # older commit.} other {And # older commits.}}",
+    "unreleasedCount": "{count, plural, one {# commit waiting} other {# commits waiting}}",
+    "onlineSince": "Live {age}",
+    "failedSince": "Failed {age}",
+    "hiddenTitle": "Hidden title",
+    "source": "Source: repository deployments"
+  },
   "Map": {
     "title": "Map",
     "hint": "Hover an item to see its links.",
@@ -136,11 +175,15 @@
     "noHighlight": "None",
     "highlights": {
       "toCheck": "To check",
-      "shared": "Shared services"
+      "shared": "Shared services",
+      "production": "Production",
+      "preview": "Preview"
     },
     "highlightHints": {
       "toCheck": "Missing services, unknown purposes and variables without a service.",
-      "shared": "Services used by several projects, except repositories and hosting."
+      "shared": "Services used by several projects, except repositories and hosting.",
+      "production": "Services used in production.",
+      "preview": "Services used in preview."
     },
     "groups": {
       "hosted": "Hosted",
@@ -254,8 +297,15 @@
     "leave": "If you close Astro, the scan resumes on your next visit.",
     "finished": "Your projects are ready",
     "unread": "No repository could be read",
-    "questions": "{count, plural, one {# variable still needs an answer in your projects.} other {# variables still need an answer in your projects.}}",
-    "openProjects": "View my projects"
+    "openProjects": "View my projects",
+    "found": "Here is what Astro found in your repositories.",
+    "repositories": "Tracked repositories",
+    "figures": {
+      "projects": "{count, plural, one {project} other {projects}}",
+      "services": "{count, plural, one {service in use} other {services in use}}",
+      "questions": "{count, plural, one {variable to clarify} other {variables to clarify}}",
+      "failures": "{count, plural, one {repository failed} other {repositories failed}}"
+    }
   },
   "Repositories": {
     "scope": "Astro reads their packages and the names of their variables, never the values.",
@@ -288,8 +338,8 @@
       "first": "{read}: {changes}",
       "unchanged": "Scan finished, nothing new",
       "changed": "Scan finished: {changes}",
-      "newLinks": "{count, plural, one {# service added to projects} other {# services added to projects}}",
-      "missingLinks": "{count, plural, one {# service no longer found} other {# services no longer found}}",
+      "newLinks": "{count, plural, one {# service use added} other {# service uses added}}",
+      "missingLinks": "{count, plural, one {# use no longer found} other {# uses no longer found}}",
       "newCode": "{count, plural, one {# repository changed} other {# repositories changed}}",
       "newVersions": "{count, plural, one {# new version online} other {# new versions online}}",
       "partial": "{count, plural, one {# partial reading} other {# partial readings}}",
@@ -302,8 +352,8 @@
     "step": {
       "unchanged": "Nothing new",
       "partial": "Partial reading",
-      "newLinks": "{count, plural, one {# service added} other {# services added}}",
-      "missingLinks": "{count, plural, one {# service no longer found} other {# services no longer found}}",
+      "newLinks": "{count, plural, one {# use found} other {# uses found}}",
+      "missingLinks": "{count, plural, one {# use no longer found} other {# uses no longer found}}",
       "newCode": "Code changed",
       "newVersion": "New version online"
     },

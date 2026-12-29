@@ -3,6 +3,7 @@ import { readProjects } from '@src/db/projects'
 import { readDatabaseStatus } from '@src/db/readDatabaseStatus'
 import { readTrackedRepositories } from '@src/db/repositories'
 import type { Project } from '@src/domain/project'
+import type { ProjectKind } from '@src/domain/projectLook'
 import { resolveField } from '@src/domain/resolveField'
 import { beforeEach, expect, it, vi } from 'vitest'
 
@@ -18,6 +19,8 @@ const PROJECT: Project = {
   id: 'project',
   name: 'project',
   state: 'active',
+  kind: resolveField<ProjectKind>(null, null),
+  color: 'blue',
   description: resolveField<string>(null, null),
   address: resolveField<string>(null, null),
   repositories: [],

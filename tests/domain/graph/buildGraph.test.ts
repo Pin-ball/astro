@@ -11,7 +11,13 @@ it('merges the links of a project to the same service', () => {
   ])
 
   expect(links).toEqual([
-    { projectId: 'app', serviceId: 'supabase', usages: ['database', 'auth'], isToCheck: false },
+    {
+      projectId: 'app',
+      serviceId: 'supabase',
+      usages: ['database', 'auth'],
+      environments: [],
+      isToCheck: false,
+    },
   ])
   expect(services).toMatchObject([{ id: 'supabase', usages: ['database', 'auth'] }])
 })
@@ -69,4 +75,13 @@ it('counts every project of a service, whatever the filter', () => {
   ])
 
   expect(filterGraph(graph, ['auth']).services).toMatchObject([{ projectCount: 2 }])
+})
+
+it('says when the version of a hosted project is unknown', () => {
+  const { projects } = buildGraph([
+    buildProject('site', [['vercel', 'hosting']]),
+    buildProject('library', [['github', 'repository']]),
+  ])
+
+  expect(projects).toMatchObject([{ production: { kind: 'unknown' } }, { production: null }])
 })

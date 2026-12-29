@@ -71,6 +71,14 @@
   --moderate: light-dark(#d98200, #f5a930);
   --low: light-dark(#3f7fc4, #6aa5e8);
   --info: light-dark(#85858f, #8a8a95);
+  --project-yellow: light-dark(oklch(53% 0.15 100), oklch(80% 0.13 100));
+  --project-green: light-dark(oklch(53% 0.15 145), oklch(80% 0.13 145));
+  --project-teal: light-dark(oklch(53% 0.15 185), oklch(80% 0.13 185));
+  --project-sky: light-dark(oklch(53% 0.15 230), oklch(80% 0.13 230));
+  --project-blue: light-dark(oklch(53% 0.15 265), oklch(80% 0.13 265));
+  --project-violet: light-dark(oklch(53% 0.15 300), oklch(80% 0.13 300));
+  --project-pink: light-dark(oklch(53% 0.15 340), oklch(80% 0.13 340));
+  --project-red: light-dark(oklch(53% 0.15 18), oklch(80% 0.13 18));
 }
 
 [data-theme="dark"] {

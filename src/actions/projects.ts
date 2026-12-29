@@ -3,6 +3,7 @@
 import { requireOwner } from '@src/access/requireOwner'
 import { createProject, updateProject } from '@src/db/projects'
 import { parseProjectAddress } from '@src/domain/projectAddress'
+import { PROJECT_COLORS, PROJECT_KINDS } from '@src/domain/projectLook'
 import { PROJECT_STATES } from '@src/domain/projectState'
 import { z } from 'zod'
 import { ID, refusing, TEXT } from './fields'
@@ -19,6 +20,8 @@ const PROJECT_CHANGES = z.object({
   description: TEXT.exactOptional(),
   address: ADDRESS.exactOptional(),
   state: z.string().pipe(z.enum(PROJECT_STATES)).exactOptional(),
+  kind: z.enum(PROJECT_KINDS).exactOptional(),
+  color: z.enum(PROJECT_COLORS).exactOptional(),
 })
 
 export async function addProject(

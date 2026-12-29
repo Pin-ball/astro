@@ -1,7 +1,7 @@
 import { loadProjects, loadServices } from '@src/app/loaders'
 import { NewService } from '@src/components/services/NewService'
 import { activeLinks } from '@src/domain/link'
-import { compareProjects } from '@src/domain/project'
+import { compareProjects, projectLook } from '@src/domain/project'
 import { listKnownServices } from '@src/domain/service'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
@@ -16,11 +16,12 @@ export default async function NewServicePage() {
   const linkableProjects = projects
     .filter((project) => project.state !== 'archived')
     .toSorted(compareProjects)
-    .map(({ id, name, description, links }) => ({
-      id,
-      name,
-      description: description.value ?? '',
-      links: activeLinks(links).map(({ service, usage }) => ({
+    .map((project) => ({
+      id: project.id,
+      name: project.name,
+      look: projectLook(project),
+      description: project.description.value ?? '',
+      links: activeLinks(project.links).map(({ service, usage }) => ({
         serviceName: service.name,
         usage: usage.value,
       })),

@@ -1,13 +1,16 @@
 import { resolveLink } from '@src/domain/link'
 import type { Project } from '@src/domain/project'
 import { parseProjectAddress } from '@src/domain/projectAddress'
+import type { ProjectColor, ProjectKind } from '@src/domain/projectLook'
+import { chooseProjectColor } from '@src/domain/projectLook'
 import { projectNameRefusal } from '@src/domain/projectName'
 import type { ProjectState } from '@src/domain/projectState'
 import { RefusalError } from '@src/domain/refusal'
-import { manualText, newManualText, resolveField } from '@src/domain/resolveField'
+import { manualText, manualValue, newManualText, resolveField } from '@src/domain/resolveField'
 import { refuseSecrets } from '@src/domain/secrets'
 import { describeService } from '@src/domain/service'
 import type { DatabaseSession, Transaction } from './client'
+import { describeDeployedRepository } from './deployments'
 import { lockProjects } from './lockTable'
 import { isAnswered } from './questions'
 
@@ -17,7 +20,13 @@ export type NewProject = {
   readonly address: string
 }
 
-export type ProjectChanges = Partial<NewProject & { readonly state: ProjectState }>
+export type ProjectChanges = Partial<
+  NewProject & {
+    readonly state: ProjectState
+    readonly kind: ProjectKind
+    readonly color: ProjectColor
+  }
+>
 
 async function refuseUnavailableName(
   transaction: Transaction,
@@ -44,7 +53,15 @@ export async function readProjects(database: DatabaseSession): Promise<Project[]
           .include('repository'),
       ),
   )
-    .include('repositories', (repositories) => repositories.include('repository'))
+    .include('repositories', (repositories) =>
+      repositories.include('repository', (repository) =>
+        repository
+          .include('deployments')
+          .include('unreleasedCommits', (commits) =>
+            commits.orderBy([(commit) => commit.committedAt.desc(), (commit) => commit.id.asc()]),
+          ),
+      ),
+    )
     .include('questions', (questions) =>
       questions.orderBy((question) => question.variable.asc()).include('link'),
     )
@@ -55,10 +72,23 @@ export async function readProjects(database: DatabaseSession): Promise<Project[]
     id: project.id,
     name: project.name,
     state: project.state,
+    kind: resolveField(project.detectedKind, project.manualKind),
+    color: project.color,
     description: resolveField(project.detectedDescription, project.manualDescription),
     address: resolveField(project.detectedAddress, project.manualAddress),
     repositories: project.repositories
-      .map(({ repository, path }) => ({ id: repository.id, fullName: repository.fullName, path }))
+      .flatMap(({ repository, path }) =>
+        repository
+          ? [
+              {
+                id: repository.id,
+                fullName: repository.fullName,
+                path,
+                ...describeDeployedRepository(repository),
+              },
+            ]
+          : [],
+      )
       .toSorted(
         (first, second) =>
           first.fullName.localeCompare(second.fullName) || first.path.localeCompare(second.path),
@@ -108,8 +138,10 @@ export async function createProject(
     await lockProjects(transaction)
     await refuseUnavailableName(transaction, name)
 
+    const usedColors = await transaction.orm.public.Project.select('color').all()
     const project = await transaction.orm.public.Project.create({
       name,
+      color: chooseProjectColor(usedColors.map(({ color }) => color)),
       manualDescription: newManualText(values.description),
       manualAddress: newManualText(address),
     })
@@ -142,6 +174,11 @@ export async function updateProject(
     await transaction.orm.public.Project.where({ id }).updateFirst({
       name,
       state: changes.state ?? project.state,
+      color: changes.color ?? project.color,
+      manualKind: manualValue(
+        { detected: project.detectedKind, manual: project.manualKind },
+        changes.kind,
+      ),
       manualDescription: manualText(
         { detected: project.detectedDescription, manual: project.manualDescription },
         changes.description,

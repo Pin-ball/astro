@@ -30,7 +30,7 @@ export function WelcomeScreen({ title, titleRef, subtitle, footer, children }: W
         </div>
       </div>
       <footer className="border-t">
-        <div className="max-tablet:px-4 mx-auto flex max-w-180 flex-wrap items-center gap-2 px-8 py-3">
+        <div className="max-tablet:px-4 mx-auto flex max-w-180 flex-wrap items-center justify-center gap-2 px-8 py-4">
           {footer}
         </div>
       </footer>

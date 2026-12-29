@@ -1,3 +1,4 @@
+import { ExternalLink } from '@src/components/ui/ExternalLink'
 import type { Evidence } from '@src/domain/project'
 import { useTranslations } from 'next-intl'
 
@@ -9,12 +10,7 @@ export function EvidenceLink({ evidence: { signal, file, line, url } }: Evidence
   const t = useTranslations('Links')
 
   return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noreferrer"
-      className="decoration-ring underline-offset-3 hover:underline"
-    >
+    <ExternalLink href={url}>
       {signal === file ? (
         t('openFile')
       ) : (
@@ -23,6 +19,6 @@ export function EvidenceLink({ evidence: { signal, file, line, url } }: Evidence
       {line !== null && (
         <span className="text-muted-foreground ml-1.5 font-mono text-[11.5px]">{line}</span>
       )}
-    </a>
+    </ExternalLink>
   )
 }

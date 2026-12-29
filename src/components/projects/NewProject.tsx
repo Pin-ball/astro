@@ -8,11 +8,11 @@ import { useFocusOnMount } from '@src/components/forms/useFocusOnMount'
 import { useNavigateWhileMounted } from '@src/components/forms/useNavigateWhileMounted'
 import { useNotify } from '@src/components/forms/useNotify'
 import { useSubmission } from '@src/components/forms/useSubmission'
-import { ProjectIcon } from '@src/components/icons/ProjectIcon'
 import { TextField } from '@src/components/ui/TextField'
+import { Tile } from '@src/components/ui/Tile'
 import { useDraft } from '@src/components/workspace/useDraft'
 import { PATHS } from '@src/paths'
-import { Globe } from 'lucide-react'
+import { Folder, Globe } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useId } from 'react'
 
@@ -57,7 +57,11 @@ export function NewProject() {
       <EditableHeader
         formId={formId}
         title={t('add')}
-        tile={<ProjectIcon name={values.name} size="large" />}
+        tile={
+          <Tile size="large">
+            <Folder />
+          </Tile>
+        }
         facts={
           <TextField
             label={t('address')}

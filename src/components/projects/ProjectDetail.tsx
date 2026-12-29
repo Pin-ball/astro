@@ -7,10 +7,10 @@ import { FactLink } from '@src/components/detail/FactLink'
 import { usePinnedAddress } from '@src/components/detail/usePinnedAddress'
 import { RevertButton } from '@src/components/forms/RevertButton'
 import { useFocusOnClose } from '@src/components/forms/useFocusOnClose'
-import { ProjectIcon } from '@src/components/icons/ProjectIcon'
 import { LinkedServices } from '@src/components/links/LinkedServices'
 import { IconButton } from '@src/components/ui/IconButton'
 import { Tag } from '@src/components/ui/Tag'
+import { LiveVersions } from '@src/components/versions/LiveVersions'
 import type { Project } from '@src/domain/project'
 import { repositoryUrl } from '@src/domain/project'
 import type { KnownService } from '@src/domain/service'
@@ -18,6 +18,7 @@ import { PATHS } from '@src/paths'
 import { GitBranch, Globe, Pencil } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { ProjectEditor } from './ProjectEditor'
+import { ProjectLookMenu } from './ProjectLookMenu'
 import { useProjectDraft } from './useProjectDraft'
 
 type ProjectDetailProps = {
@@ -43,7 +44,7 @@ export function ProjectDetail({ project, services }: ProjectDetailProps) {
   return (
     <Detail title={name} parent={{ href: PATHS.projects.list, label: t('Projects.title') }}>
       <DetailHeader
-        tile={<ProjectIcon name={name} size="large" />}
+        tile={<ProjectLookMenu project={project} />}
         title={name}
         subtitle={
           <>
@@ -85,6 +86,7 @@ export function ProjectDetail({ project, services }: ProjectDetailProps) {
           </>
         }
       />
+      <LiveVersions project={project} />
       <LinkedServices project={project} services={services} />
     </Detail>
   )

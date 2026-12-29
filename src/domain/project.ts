@@ -1,6 +1,8 @@
 import { compareNames } from './compareNames'
+import type { DeployedRepository } from './deployment'
 import type { Link } from './link'
 import { activeLinks } from './link'
+import type { ProjectColor, ProjectKind, ProjectLook } from './projectLook'
 import type { ProjectState } from './projectState'
 import { PROJECT_STATES } from './projectState'
 import type { ResolvedField } from './resolveField'
@@ -34,7 +36,7 @@ export type VariableQuestion = Omit<Evidence, 'repository' | 'commit' | 'questio
   readonly isDismissed: boolean
 }
 
-export type ProjectRepository = {
+export type ProjectRepository = DeployedRepository & {
   readonly id: string
   readonly fullName: string
   readonly path: string
@@ -44,6 +46,8 @@ export type Project = {
   readonly id: string
   readonly name: string
   readonly state: ProjectState
+  readonly kind: ResolvedField<ProjectKind>
+  readonly color: ProjectColor
   readonly description: ResolvedField<string>
   readonly address: ResolvedField<string>
   readonly repositories: readonly ProjectRepository[]
@@ -52,6 +56,7 @@ export type Project = {
 }
 
 export type ProjectSummary = Pick<Project, 'id' | 'name' | 'state'> & {
+  readonly look: ProjectLook
   readonly description: string
   readonly serviceNames: readonly string[]
 }
@@ -64,6 +69,10 @@ export function isProjectSource({
   readonly evidence: readonly Pick<Evidence, 'kind'>[]
 }): boolean {
   return evidence.some(({ kind }) => kind === 'repository')
+}
+
+export function isHosted({ links }: Pick<Project, 'links'>): boolean {
+  return activeLinks(links).some(({ usage }) => usage.value === 'hosting')
 }
 
 export function repositoryUrl(
@@ -104,13 +113,25 @@ export function countOpenQuestions(projects: readonly Pick<Project, 'questions'>
     .length
 }
 
-export function summarizeProject({ id, name, state, description, links }: Project): ProjectSummary {
+export function countUsedServices(projects: readonly Pick<Project, 'links'>[]): number {
+  const usedLinks = projects.flatMap(({ links }) => activeLinks(links))
+
+  return new Set(usedLinks.map(({ service }) => service.id)).size
+}
+
+export function projectLook({ kind, color }: Pick<Project, 'kind' | 'color'>): ProjectLook {
+  return { kind: kind.value, color }
+}
+
+export function summarizeProject(project: Project): ProjectSummary {
+  const { id, name, state, description, links } = project
   const serviceNames = new Set(activeLinks(links).map(({ service }) => service.name))
 
   return {
     id,
     name,
     state,
+    look: projectLook(project),
     description: description.value ?? '',
     serviceNames: [...serviceNames],
   }

@@ -1,5 +1,7 @@
 import { resolveLink } from '@src/domain/link'
+import { projectLook } from '@src/domain/project'
 import { RefusalError } from '@src/domain/refusal'
+import { resolveField } from '@src/domain/resolveField'
 import { refuseSecrets } from '@src/domain/secrets'
 import type { Service } from '@src/domain/service'
 import { describeService } from '@src/domain/service'
@@ -35,6 +37,10 @@ export async function readServices(database: DatabaseSession): Promise<Service[]
         id: link.project.id,
         name: link.project.name,
         state: link.project.state,
+        look: projectLook({
+          kind: resolveField(link.project.detectedKind, link.project.manualKind),
+          color: link.project.color,
+        }),
       },
     })),
   }))

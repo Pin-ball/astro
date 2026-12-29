@@ -1,14 +1,19 @@
+import type { ProductionState } from '@src/domain/deployment'
+import { describeProduction } from '@src/domain/deployment'
+import type { LinkEnvironment } from '@src/domain/link'
 import { activeLinks } from '@src/domain/link'
 import type { Project } from '@src/domain/project'
-import { countOpenQuestions } from '@src/domain/project'
+import { countOpenQuestions, isHosted, projectLook } from '@src/domain/project'
+import type { ProjectLook } from '@src/domain/projectLook'
 import type { ServiceSummary } from '@src/domain/service'
 import type { Usage } from '@src/domain/usage'
 import { USAGES } from '@src/domain/usage'
 import { affectedProjectIds } from './impact'
 
 export type GraphProject = Pick<Project, 'id' | 'name' | 'state'> & {
-  readonly address: string | null
+  readonly look: ProjectLook
   readonly isHosted: boolean
+  readonly production: ProductionState | null
   readonly openQuestionCount: number
 }
 
@@ -18,6 +23,7 @@ export type GraphLink = {
   readonly projectId: string
   readonly serviceId: string
   readonly usages: readonly Usage[]
+  readonly environments: readonly LinkEnvironment[]
   readonly isToCheck: boolean
 }
 
@@ -27,7 +33,10 @@ export type Graph = {
   readonly links: readonly GraphLink[]
 }
 
-type SourceProject = Pick<Project, 'id' | 'name' | 'state' | 'address' | 'links' | 'questions'>
+type SourceProject = Pick<
+  Project,
+  'id' | 'name' | 'state' | 'kind' | 'color' | 'repositories' | 'links' | 'questions'
+>
 
 function mergeUsages(usages: Iterable<Usage | null>): Usage[] {
   const found = new Set(usages)
@@ -42,6 +51,7 @@ function linkServices({ id, links }: SourceProject): GraphLink[] {
     projectId: id,
     serviceId,
     usages: mergeUsages(serviceLinks.map(({ usage }) => usage.value)),
+    environments: serviceLinks.flatMap(({ environment }) => environment.value ?? []),
     isToCheck: serviceLinks.some(
       ({ usage, missingSince }) => usage.value === null || missingSince !== null,
     ),
@@ -79,8 +89,11 @@ export function buildGraph(allProjects: readonly SourceProject[]): Graph {
       id: project.id,
       name: project.name,
       state: project.state,
-      address: project.address.value,
-      isHosted: activeLinks(project.links).some(({ usage }) => usage.value === 'hosting'),
+      look: projectLook(project),
+      isHosted: isHosted(project),
+      production:
+        describeProduction(project.repositories) ??
+        (isHosted(project) ? { kind: 'unknown' } : null),
       openQuestionCount: countOpenQuestions([project]),
     })),
     services: listServices(projects, links),

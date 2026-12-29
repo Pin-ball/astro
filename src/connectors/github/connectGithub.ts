@@ -6,7 +6,7 @@ import { requestJson, requestPages, requestText } from '@src/connectors/request'
 import type { RepositoryReference } from '@src/domain/repositoryReading'
 import { readEnvironments } from './readEnvironments'
 import type { GithubRepository } from './schemas'
-import { COMMIT, REPOSITORIES, REPOSITORY, TREE } from './schemas'
+import { COMMIT, COMPARISON, REPOSITORIES, REPOSITORY, TREE } from './schemas'
 
 const API_URL = 'https://api.github.com'
 const SITE_URL = 'https://github.com'
@@ -99,6 +99,25 @@ export function connectGithub(token: string): Connector {
       fileUrl: ({ fullName }, { commit, path }, line) => {
         const url = `${SITE_URL}/${encodePath(fullName)}/blob/${commit}/${encodePath(path)}`
         return line === null ? url : `${url}#L${line}`
+      },
+
+      commitUrl: ({ fullName }, commit) => `${SITE_URL}/${encodePath(fullName)}/commit/${commit}`,
+
+      comparisonUrl: ({ fullName }, { from, to }) =>
+        `${SITE_URL}/${encodePath(fullName)}/compare/${from}...${to}`,
+
+      compareCommits: async (repository, { from, to }) => {
+        const url = apiUrl(repository, `/compare/${from}...${to}`)
+        const { ahead_by, commits } = await requestJson(url, access, COMPARISON)
+
+        return {
+          count: ahead_by,
+          oldestFirst: commits.map(({ sha, commit: { message, committer } }) => ({
+            commit: sha,
+            title: message.split('\n')[0] ?? null,
+            createdAt: committer.date,
+          })),
+        }
       },
 
       listEnvironments: (repository) =>

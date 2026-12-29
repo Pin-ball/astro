@@ -1,16 +1,21 @@
 import type { LinkEnvironment } from '@src/domain/link'
 import type { Project, ProjectLink } from '@src/domain/project'
+import type { ProjectKind } from '@src/domain/projectLook'
 import type { ProjectState } from '@src/domain/projectState'
 import { resolveField } from '@src/domain/resolveField'
 import { describePlatform } from '@src/domain/service'
 import type { Usage } from '@src/domain/usage'
 
-export function createLink(catalogKey: string, usage: Usage | null): ProjectLink {
+export function createLink(
+  catalogKey: string,
+  usage: Usage | null,
+  environment: LinkEnvironment | null = null,
+): ProjectLink {
   return {
     id: `${catalogKey}-${usage}`,
     usage: resolveField(usage, null),
     resource: resolveField<string>(null, null),
-    environment: resolveField<LinkEnvironment>(null, null),
+    environment: resolveField(environment, null),
     isManual: false,
     isRejected: false,
     missingSince: null,
@@ -29,6 +34,8 @@ export function createProject({
     id: name,
     name,
     state,
+    kind: resolveField<ProjectKind>(null, null),
+    color: 'blue',
     description: resolveField<string>(null, null),
     address: resolveField<string>(null, null),
     repositories: [],

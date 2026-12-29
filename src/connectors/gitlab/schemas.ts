@@ -24,6 +24,10 @@ export const PROJECT_CONTENT = z.object({ empty_repo: z.boolean() })
 
 export const COMMIT = z.object({ id: z.string() })
 
+export const COMPARISON = z.object({
+  commits: z.array(z.object({ id: z.string(), title: z.string(), created_at: DATE })),
+})
+
 export const ENVIRONMENTS = z.array(
   z.object({
     name: z.string(),

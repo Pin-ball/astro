@@ -1,8 +1,9 @@
+import type { LinkEnvironment } from '@src/domain/link'
 import type { Usage } from '@src/domain/usage'
 import type { Graph, GraphLink } from './buildGraph'
 import { affectedProjectIds } from './impact'
 
-export const HIGHLIGHTS = ['toCheck', 'shared'] as const
+export const HIGHLIGHTS = ['toCheck', 'shared', 'production', 'preview'] as const
 
 export type Highlight = (typeof HIGHLIGHTS)[number]
 
@@ -64,11 +65,25 @@ function highlightShared({ services, links: allLinks }: Graph): HighlightedGraph
   }
 }
 
+function highlightEnvironment(
+  { links: allLinks }: Graph,
+  environment: LinkEnvironment,
+): HighlightedGraph {
+  const links = allLinks.filter(
+    ({ environments }) => environments.includes(environment) || environments.includes('all'),
+  )
+
+  return { ...emphasize(links, []), count: new Set(links.map(({ serviceId }) => serviceId)).size }
+}
+
 export function highlightGraph(graph: Graph, highlight: Highlight): HighlightedGraph {
   switch (highlight) {
     case 'toCheck':
       return highlightToCheck(graph)
     case 'shared':
       return highlightShared(graph)
+    case 'production':
+    case 'preview':
+      return highlightEnvironment(graph, highlight)
   }
 }

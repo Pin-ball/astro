@@ -7,7 +7,7 @@ import { TREE_ENTRIES } from '@src/connectors/schemas'
 import type { RepositoryReference } from '@src/domain/repositoryReading'
 import { readEnvironments } from './readEnvironments'
 import type { GitlabProject } from './schemas'
-import { COMMIT, PROJECT, PROJECT_CONTENT, PROJECTS } from './schemas'
+import { COMMIT, COMPARISON, PROJECT, PROJECT_CONTENT, PROJECTS } from './schemas'
 
 const API_URL = 'https://gitlab.com/api/v4'
 const SITE_URL = 'https://gitlab.com'
@@ -103,6 +103,25 @@ export function connectGitlab(token: string): Connector {
       fileUrl: ({ fullName }, { commit, path }, line) => {
         const url = `${SITE_URL}/${encodePath(fullName)}/-/blob/${commit}/${encodePath(path)}`
         return line === null ? url : `${url}#L${line}`
+      },
+
+      commitUrl: ({ fullName }, commit) => `${SITE_URL}/${encodePath(fullName)}/-/commit/${commit}`,
+
+      comparisonUrl: ({ fullName }, { from, to }) =>
+        `${SITE_URL}/${encodePath(fullName)}/-/compare/${from}...${to}`,
+
+      compareCommits: async (repository, { from, to }) => {
+        const url = apiUrl(repository, `/repository/compare?from=${from}&to=${to}`)
+        const { commits } = await requestJson(url, access, COMPARISON)
+
+        return {
+          count: commits.length,
+          oldestFirst: commits.map(({ id, title, created_at }) => ({
+            commit: id,
+            title,
+            createdAt: created_at,
+          })),
+        }
       },
 
       listEnvironments: (repository) => readEnvironments(apiUrl(repository), access),

@@ -57,6 +57,21 @@ it('keeps shared services with another usage or an unknown one', () => {
   expect(ids(highlightGraph(graph, 'shared'))).toEqual(['blog', 'github', 'shop', 'supabase'])
 })
 
+it('highlights the services of an environment, and those used in all of them', () => {
+  const production = createLink('neon', 'database', 'production')
+  const everywhere = createLink('brevo', 'email', 'all')
+  const unknown = createLink('sentry', 'errorTracking')
+  const graph = buildGraph([
+    createProject({ name: 'shop', links: [production, everywhere, unknown] }),
+    createProject({ name: 'blog', links: [production] }),
+  ])
+  const highlighted = highlightGraph(graph, 'production')
+
+  expect(highlighted.count).toBe(2)
+  expect(ids(highlighted)).toEqual(['blog', 'brevo', 'neon', 'shop'])
+  expect(ids(highlightGraph(graph, 'preview'))).toEqual(['brevo', 'shop'])
+})
+
 it('highlights missing services, unknown usages and variables without service', () => {
   const highlighted = highlightGraph(
     buildGraph([

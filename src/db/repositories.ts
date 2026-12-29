@@ -1,8 +1,9 @@
 import { detectedAddress, detectedText } from '@src/domain/detectedText'
+import { chooseProjectColor } from '@src/domain/projectLook'
 import { projectNameRefusal, projectNamesFor } from '@src/domain/projectName'
 import { RefusalError } from '@src/domain/refusal'
 import type { TrackedRepository } from '@src/domain/repositoryOffer'
-import type { RepositoryDescription } from '@src/domain/repositoryReading'
+import type { RepositoryDescription, RepositoryReading } from '@src/domain/repositoryReading'
 import { isSameText } from '@src/lib/isSameText'
 import type { DatabaseSession, Transaction } from './client'
 import { lockProjects } from './lockTable'
@@ -38,6 +39,7 @@ async function findOrCreateProject(
   const takenNames = projects.map(({ name }) => name)
   const project = await transaction.orm.public.Project.create({
     name: findFreeName(repository, takenNames),
+    color: chooseProjectColor(projects.map(({ color }) => color)),
   })
 
   return project.id
@@ -94,7 +96,7 @@ export async function saveTrackedRepositories(
 export async function saveDescription(
   transaction: Transaction,
   repositoryId: string,
-  { fullName, defaultBranch, description, address }: RepositoryDescription,
+  { fullName, defaultBranch, description, address, kind, isCodePartial }: RepositoryReading,
 ): Promise<void> {
   const repositories = transaction.orm.public.Repository.where({ id: repositoryId })
   const previous = await repositories.firstOrThrow()
@@ -107,7 +109,7 @@ export async function saveDescription(
       project.repositories.length === 1 && project.repositories[0]?.repositoryId === repositoryId,
   )
 
-  for (const { id, name } of describedProjects) {
+  for (const { id, name, detectedKind } of describedProjects) {
     const isNamedAfterRepository = projectNamesFor(previous.platform, previous.fullName).some(
       (repositoryName) => isSameText(repositoryName, name),
     )
@@ -118,6 +120,7 @@ export async function saveDescription(
       name: isRenamed ? findFreeName({ platform: previous.platform, fullName }, otherNames) : name,
       detectedDescription: detectedText(description),
       detectedAddress: detectedAddress(address),
+      detectedKind: isCodePartial ? (kind ?? detectedKind) : kind,
     })
   }
 }

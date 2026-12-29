@@ -1,4 +1,4 @@
-import type { DeployedEnvironment } from '@src/domain/deployment'
+import type { DeployedEnvironment, UnreleasedCommit } from '@src/domain/deployment'
 import type { OfferedRepository } from '@src/domain/repositoryOffer'
 import type { RepositoryDescription, RepositoryReference } from '@src/domain/repositoryReading'
 
@@ -14,6 +14,16 @@ export type FileLocation = {
   readonly path: string
 }
 
+export type CommitRange = {
+  readonly from: string
+  readonly to: string
+}
+
+export type Comparison = {
+  readonly count: number
+  readonly oldestFirst: readonly Omit<UnreleasedCommit, 'url'>[]
+}
+
 export type CodeReader = {
   readonly listRepositories: () => Promise<RemoteRepository[]>
   readonly refreshRepository: (repository: RepositoryReference) => Promise<RemoteRepository>
@@ -26,6 +36,12 @@ export type CodeReader = {
     location: FileLocation,
     line: number | null,
   ) => string
+  readonly commitUrl: (repository: RepositoryReference, commit: string) => string
+  readonly comparisonUrl: (repository: RepositoryReference, range: CommitRange) => string
+  readonly compareCommits: (
+    repository: RepositoryReference,
+    range: CommitRange,
+  ) => Promise<Comparison>
   readonly listEnvironments: (repository: RepositoryReference) => Promise<DeployedEnvironment[]>
 }
 

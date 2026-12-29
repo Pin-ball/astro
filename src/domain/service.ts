@@ -3,6 +3,7 @@ import { CATALOG } from './catalog'
 import { compareNames } from './compareNames'
 import type { Link } from './link'
 import { activeLinks } from './link'
+import type { ProjectLook } from './projectLook'
 import type { ProjectState } from './projectState'
 import type { Usage } from './usage'
 import { USAGES } from './usage'
@@ -21,7 +22,12 @@ export type ServiceDescription = {
 }
 
 export type ServiceLink = Link & {
-  readonly project: { readonly id: string; readonly name: string; readonly state: ProjectState }
+  readonly project: {
+    readonly id: string
+    readonly name: string
+    readonly state: ProjectState
+    readonly look: ProjectLook
+  }
 }
 
 export type Service = ServiceDescription & {

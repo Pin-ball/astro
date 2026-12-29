@@ -106,6 +106,28 @@ describe('createProject', () => {
 
 describe('updateProject', () => {
   it(
+    'changes the look of a project, and forgets a kind equal to the detected one',
+    inRolledBackTransaction(async (transaction) => {
+      const id = await createNamedProject(transaction, 'astro')
+      await transaction.orm.public.Project.where({ id }).updateFirst({ detectedKind: 'website' })
+
+      await updateProject(transaction, id, { kind: 'webApp', color: 'pink' })
+      const [corrected] = await readProjects(transaction)
+      await updateProject(transaction, id, { kind: 'website' })
+      const [restored] = await readProjects(transaction)
+
+      expect(corrected).toMatchObject({
+        kind: { value: 'webApp', detected: 'website', isCorrected: true },
+        color: 'pink',
+      })
+      expect(restored).toMatchObject({
+        kind: { value: 'website', isCorrected: false },
+        color: 'pink',
+      })
+    }),
+  )
+
+  it(
     'keeps a correction when the detected value changes, then restores the detected value',
     inRolledBackTransaction(async (transaction) => {
       const id = await createNamedProject(transaction, 'astro')

@@ -11,6 +11,29 @@ enum ProjectState {
   archived = "archived"
 }
 
+enum ProjectKind {
+  @@type("pg/text@1")
+  website = "website"
+  webApp = "webApp"
+  mobileApp = "mobileApp"
+  api = "api"
+  cli = "cli"
+  game = "game"
+  other = "other"
+}
+
+enum ProjectColor {
+  @@type("pg/text@1")
+  yellow = "yellow"
+  green = "green"
+  teal = "teal"
+  sky = "sky"
+  blue = "blue"
+  violet = "violet"
+  pink = "pink"
+  red = "red"
+}
+
 enum Usage {
   @@type("pg/text@1")
   repository = "repository"
@@ -73,6 +96,9 @@ model Project {
   id                  String              @id @onCreate(uuid(7))
   name                String
   state               ProjectState        @default(active)
+  detectedKind        ProjectKind?
+  manualKind          ProjectKind?
+  color               ProjectColor
   detectedDescription String?
   manualDescription   String?
   detectedAddress     String?
@@ -127,20 +153,23 @@ model Link {
 }
 
 model Repository {
-  id             String              @id @onCreate(uuid(7))
-  platform       String
-  externalId     String
-  fullName       String
-  defaultBranch  String
-  analyzedCommit String?
-  isTracked      Boolean             @default(true)
-  createdAt      temporal.CreatedAt
-  updatedAt      temporal.UpdatedAt
-  projects       ProjectRepository[]
-  evidence       Evidence[]
-  questions      VariableQuestion[]
-  deployments    Deployment[]
-  scanSteps      ScanStep[]
+  id                String              @id @onCreate(uuid(7))
+  platform          String
+  externalId        String
+  fullName          String
+  defaultBranch     String
+  analyzedCommit    String?
+  unreleasedCount   Int?
+  comparisonUrl     String?
+  isTracked         Boolean             @default(true)
+  createdAt         temporal.CreatedAt
+  updatedAt         temporal.UpdatedAt
+  projects          ProjectRepository[]
+  evidence          Evidence[]
+  questions         VariableQuestion[]
+  deployments       Deployment[]
+  unreleasedCommits UnreleasedCommit[]
+  scanSteps         ScanStep[]
 
   @@unique([platform, externalId])
   @@map("repositories")
@@ -200,12 +229,25 @@ model Deployment {
   environment  String
   isProduction Boolean
   commit       String
+  commitUrl    String
   status       DeploymentStatus
   address      String?
   deployedAt   DateTime
   repository   Repository       @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 
   @@map("deployments")
+}
+
+model UnreleasedCommit {
+  id           String     @id @onCreate(uuid(7))
+  repositoryId String
+  commit       String
+  title        String?
+  url          String
+  committedAt  DateTime
+  repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@map("unreleased_commits")
 }
 
 model Scan {

@@ -19,11 +19,11 @@ export function ProjectList({ projects }: { projects: readonly ProjectSummary[] 
   const t = useTranslations()
 
   const items = projects.map(
-    ({ description, ...project }): ProjectItem => ({
+    ({ description, look, ...project }): ProjectItem => ({
       ...project,
       subtitle: description,
       searchText: `${project.name} ${description}`,
-      tile: <ProjectIcon name={project.name} />,
+      tile: <ProjectIcon look={look} />,
     }),
   )
 

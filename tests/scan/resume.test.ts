@@ -107,6 +107,9 @@ describe('claimStep', () => {
         ...fakeRepository({ fullName: 'owner/late' }),
         services: [],
         unknownVariables: [],
+        environments: [],
+        unreleased: null,
+        kind: null,
         isCodePartial: false,
       })
 

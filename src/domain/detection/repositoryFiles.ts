@@ -9,6 +9,8 @@ const IGNORED_FOLDERS = new Set([
   'vendor',
 ])
 
+const SIDE_FOLDER = /(?:^|\/)(?:docs|e2e|examples|templates|\.[^/]+)\//
+
 const ENV_FILE = /^\.env(?:\.|$)/
 const ENV_TEMPLATE = /^\.env\.(?:.+\.)?(?:example|sample|template)$/
 const ENCRYPTED_ENV_FILE = '.env.vault'
@@ -22,6 +24,10 @@ export function isAuthored(path: string): boolean {
     .split('/')
     .slice(0, -1)
     .some((folder) => IGNORED_FOLDERS.has(folder))
+}
+
+export function isMainCode(path: string): boolean {
+  return !SIDE_FOLDER.test(path)
 }
 
 export function isPackageManifest(path: string): boolean {

@@ -12,6 +12,7 @@ import { TextField } from '@src/components/ui/TextField'
 import { TextTooltip } from '@src/components/ui/TextTooltip'
 import { changedValues } from '@src/components/workspace/changedValues'
 import type { Project } from '@src/domain/project'
+import { projectLook } from '@src/domain/project'
 import { PROJECT_STATES } from '@src/domain/projectState'
 import type { KnownService } from '@src/domain/service'
 import { PATHS } from '@src/paths'
@@ -72,7 +73,7 @@ export function ProjectEditor({ project, services }: ProjectEditorProps) {
       <EditableHeader
         formId={formId}
         title={t('Actions.editTitle', { name: project.name })}
-        tile={<ProjectIcon name={values.name} size="large" />}
+        tile={<ProjectIcon look={projectLook(project)} size="large" />}
         facts={
           <>
             <SelectField

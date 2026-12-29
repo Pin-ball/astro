@@ -45,6 +45,26 @@ function connect() {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('GitLab connector', () => {
+  it('compares two commits and links to them', async () => {
+    const range = { from: 'old', to: 'new' }
+    answer({
+      '/projects/7/repository/compare?from=old&to=new': {
+        body: { commits: [{ id: 'new', title: 'Fix the map', created_at: CREATED_AT }] },
+      },
+    })
+
+    expect(await connect().compareCommits(REPOSITORY, range)).toEqual({
+      count: 1,
+      oldestFirst: [{ commit: 'new', title: 'Fix the map', createdAt: new Date(CREATED_AT) }],
+    })
+    expect(connect().commitUrl(REPOSITORY, 'new')).toBe(
+      'https://gitlab.com/group/team/app/-/commit/new',
+    )
+    expect(connect().comparisonUrl(REPOSITORY, range)).toBe(
+      'https://gitlab.com/group/team/app/-/compare/old...new',
+    )
+  })
+
   it('lists the projects of every page, without those it cannot read or about to be deleted', async () => {
     const list = '/projects?membership=true&min_access_level=20&per_page=100'
     const fetchMock = answer({

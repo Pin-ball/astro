@@ -51,6 +51,16 @@ describe('detect', () => {
     ])
   })
 
+  it('reads the kind of project from its main code, not from its documentation', () => {
+    const { kind } = detectIn({
+      'package.json': '{ "dependencies": { "@nestjs/core": "11" } }',
+      'docs/package.json': '{ "dependencies": { "react-dom": "19" } }',
+      '.github/cli/release.sh': '',
+    })
+
+    expect(kind).toBe('api')
+  })
+
   it('works from configuration files alone, without an example file', () => {
     expect(describeServices({ 'vercel.json': '', 'web/sentry.server.config.ts': '' })).toEqual([
       { service: 'vercel hosting', signals: ['vercel.json'] },

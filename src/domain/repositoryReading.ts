@@ -1,5 +1,6 @@
-import type { DeployedEnvironment } from './deployment'
+import type { DeployedEnvironment, DeploymentWithUrl, UnreleasedWork } from './deployment'
 import type { Evidence } from './project'
+import type { ProjectKind } from './projectLook'
 import type { Usage } from './usage'
 
 export type EvidenceReading = Omit<Evidence, 'id' | 'repository' | 'questionId'>
@@ -23,8 +24,10 @@ export type RepositoryDescription = RepositoryReference & {
 
 export type RepositoryReading = RepositoryDescription & {
   readonly commit: string | null
+  readonly kind: ProjectKind | null
   readonly services: readonly ServiceReading[]
   readonly unknownVariables: readonly EvidenceReading[]
-  readonly environments: readonly DeployedEnvironment[]
+  readonly environments: readonly DeployedEnvironment<DeploymentWithUrl>[]
+  readonly unreleased: UnreleasedWork | null
   readonly isCodePartial: boolean
 }

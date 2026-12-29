@@ -1,6 +1,6 @@
 #!/usr/bin/env -S node
-import type { Contract as End } from '../../snapshots/537033f83d185eaf6ca575c13408a3caeac7807b6cbfb8013c3ffefcc2949de2/contract';
-import endContract from '../../snapshots/537033f83d185eaf6ca575c13408a3caeac7807b6cbfb8013c3ffefcc2949de2/contract.json' with { type: 'json' };
+import type { Contract as End } from '../../snapshots/67cc82e440074b290ac5c17bd5fbcd0df0c4a76aec2703eaaeabdfb1e08e3d9c/contract';
+import endContract from '../../snapshots/67cc82e440074b290ac5c17bd5fbcd0df0c4a76aec2703eaaeabdfb1e08e3d9c/contract.json' with { type: 'json' };
 import {
   Migration,
   MigrationCLI,
@@ -23,6 +23,7 @@ export default class M extends Migration<never, End> {
         columns: [
           col('address', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('commit', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('commitUrl', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('deployedAt', 'timestamptz(3)', {
             notNull: true,
             codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
@@ -134,15 +135,18 @@ export default class M extends Migration<never, End> {
         schema: 'public',
         table: 'projects',
         columns: [
+          col('color', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('createdAt', 'timestamptz(3)', {
             notNull: true,
             codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
           }),
           col('detectedAddress', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('detectedDescription', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('detectedKind', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('manualAddress', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('manualDescription', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('manualKind', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('name', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('state', 'text', {
             notNull: true,
@@ -157,6 +161,18 @@ export default class M extends Migration<never, End> {
         constraints: [
           primaryKey(['id']),
           checkExpression(
+            'projects_color_check_8d0a652d',
+            sql`"color" IN ('yellow', 'green', 'teal', 'sky', 'blue', 'violet', 'pink', 'red')`,
+          ),
+          checkExpression(
+            'projects_detectedKind_check_dbcff4ca',
+            sql`"detectedKind" IN ('website', 'webApp', 'mobileApp', 'api', 'cli', 'game', 'other')`,
+          ),
+          checkExpression(
+            'projects_manualKind_check_ac28e705',
+            sql`"manualKind" IN ('website', 'webApp', 'mobileApp', 'api', 'cli', 'game', 'other')`,
+          ),
+          checkExpression(
             'projects_state_check_01783ec9',
             sql`"state" IN ('active', 'paused', 'archived')`,
           ),
@@ -167,6 +183,7 @@ export default class M extends Migration<never, End> {
         table: 'repositories',
         columns: [
           col('analyzedCommit', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('comparisonUrl', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('createdAt', 'timestamptz(3)', {
             notNull: true,
             codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
@@ -181,6 +198,7 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: 'pg/bool@1' },
           }),
           col('platform', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('unreleasedCount', 'int4', { codecRef: { codecId: 'pg/int4@1' } }),
           col('updatedAt', 'timestamptz(3)', {
             notNull: true,
             codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
@@ -288,6 +306,22 @@ export default class M extends Migration<never, End> {
             sql`"usage" IN ('repository', 'hosting', 'database', 'auth', 'email', 'domain', 'storage', 'payment', 'errorTracking', 'analytics', 'other')`,
           ),
         ],
+      }),
+      this.createTable({
+        schema: 'public',
+        table: 'unreleased_commits',
+        columns: [
+          col('commit', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('committedAt', 'timestamptz(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+          col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('repositoryId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('title', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('url', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+        ],
+        constraints: [primaryKey(['id'])],
       }),
       this.createTable({
         schema: 'public',
@@ -401,6 +435,12 @@ export default class M extends Migration<never, End> {
       }),
       this.createIndex({
         schema: 'public',
+        table: 'unreleased_commits',
+        index: 'unreleased_commits_repositoryId_idx_dce7a8ba',
+        columns: ['repositoryId'],
+      }),
+      this.createIndex({
+        schema: 'public',
         table: 'variable_questions',
         index: 'variable_questions_linkId_idx_09c902f6',
         columns: ['linkId'],
@@ -497,6 +537,16 @@ export default class M extends Migration<never, End> {
           name: 'scan_steps_scanId_fkey',
           columns: ['scanId'],
           references: { schema: 'public', table: 'scans', columns: ['id'] },
+          onDelete: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'unreleased_commits',
+        foreignKey: {
+          name: 'unreleased_commits_repositoryId_fkey',
+          columns: ['repositoryId'],
+          references: { schema: 'public', table: 'repositories', columns: ['id'] },
           onDelete: 'cascade',
         },
       }),

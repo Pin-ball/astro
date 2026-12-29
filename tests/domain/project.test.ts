@@ -2,12 +2,14 @@ import type { Evidence, VariableQuestion } from '@src/domain/project'
 import {
   compareProjects,
   countOpenQuestions,
+  countUsedServices,
   groupEvidence,
   repositoryUrl,
   resourceName,
 } from '@src/domain/project'
 import type { ProjectState } from '@src/domain/projectState'
 import { expect, it } from 'vitest'
+import { createLink } from './graph/graphFixtures'
 
 const VARIABLE: Evidence = {
   id: 'variable',
@@ -53,6 +55,17 @@ it('counts the questions still open across projects', () => {
     countOpenQuestions([
       { questions: [openQuestion, dismissedQuestion] },
       { questions: [openQuestion] },
+    ]),
+  ).toBe(2)
+})
+
+it('counts each service still in use once', () => {
+  const removedLink = { ...createLink('stripe', 'payment'), isRejected: true }
+
+  expect(
+    countUsedServices([
+      { links: [createLink('supabase', 'auth'), createLink('supabase', 'database')] },
+      { links: [createLink('supabase', 'auth'), createLink('brevo', 'email'), removedLink] },
     ]),
   ).toBe(2)
 })

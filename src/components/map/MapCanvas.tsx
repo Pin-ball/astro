@@ -1,6 +1,7 @@
 import '@xyflow/react/base.css'
 import { ProjectIcon } from '@src/components/icons/ProjectIcon'
 import { ServiceIcon } from '@src/components/icons/ServiceIcon'
+import { useProductionLabel } from '@src/components/versions/useProductionLabel'
 import { arrangeGraph } from '@src/domain/graph/arrangeGraph'
 import type { Graph } from '@src/domain/graph/buildGraph'
 import type { Emphasis, Highlight } from '@src/domain/graph/emphasis'
@@ -40,6 +41,7 @@ export function MapCanvas({
   onLeave,
 }: MapCanvasProps) {
   const t = useTranslations()
+  const labelOfProduction = useProductionLabel()
   const { fitView, getViewport, setCenter } = useReactFlow()
   const width = useViewportStore((viewport) => viewport.width)
   const height = useViewportStore((viewport) => viewport.height)
@@ -95,17 +97,18 @@ export function MapCanvas({
       data: {
         href: isSelected ? PATHS.map.overview : itemHref,
         icon: isProject ? (
-          <ProjectIcon name={placed.project.name} />
+          <ProjectIcon look={placed.project.look} />
         ) : (
           <ServiceIcon service={placed.service} />
         ),
         name: isProject ? placed.project.name : placed.service.name,
         subtitle: isProject
-          ? placed.project.address
+          ? placed.project.production && labelOfProduction(placed.project.production)
           : t('Map.projectCount', { count: placed.service.projectCount }),
         isSelected,
         isDimmed: emphasis !== null && !emphasis.ids.has(id),
         isWarning: isWarning && emphasis?.ids.has(id) === true,
+        isFailing: isProject && placed.project.production?.kind === 'failed',
         onPoint: () => onPoint(id),
         onLeave: () => onLeave(id),
         onKeyboardFocus: () => {

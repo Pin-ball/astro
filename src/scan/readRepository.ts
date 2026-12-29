@@ -1,5 +1,5 @@
 import type { CodeReader, Connector, RemoteRepository } from '@src/connectors/contract'
-import type { DeployedEnvironment, Deployment } from '@src/domain/deployment'
+import type { DeployedEnvironment, Deployment, DeploymentWithUrl } from '@src/domain/deployment'
 import { deployedAddress } from '@src/domain/detectedText'
 import type { DetectedService, Signal } from '@src/domain/detection/detect'
 import { detect } from '@src/domain/detection/detect'
@@ -12,27 +12,42 @@ import type {
 } from '@src/domain/repositoryReading'
 import { looksLikeSecret } from '@src/domain/secrets'
 import { mapInBatches } from '@src/lib/mapInBatches'
+import { readUnreleased } from './readUnreleased'
 
 const FILES_READ_AT_ONCE = 5
 
-type CodeReading = Pick<RepositoryReading, 'services' | 'unknownVariables' | 'isCodePartial'>
+type CodeReading = Pick<
+  RepositoryReading,
+  'kind' | 'services' | 'unknownVariables' | 'isCodePartial'
+>
 
 type OnlineDeployment = Deployment & { readonly address: string }
 
-function withCleanAddress(deployment: Deployment): Deployment {
-  return { ...deployment, address: deployedAddress(deployment.address) }
+const EMPTY_CODE: CodeReading = {
+  kind: null,
+  services: [],
+  unknownVariables: [],
+  isCodePartial: false,
 }
 
 async function readEnvironments(
   code: CodeReader,
   repository: RepositoryReference,
-): Promise<DeployedEnvironment[]> {
+): Promise<DeployedEnvironment<DeploymentWithUrl>[]> {
   const environments = await code.listEnvironments(repository)
+
+  function withCommitUrl(deployment: Deployment): DeploymentWithUrl {
+    return {
+      ...deployment,
+      address: deployedAddress(deployment.address),
+      commitUrl: code.commitUrl(repository, deployment.commit),
+    }
+  }
 
   return environments.map((environment) => ({
     ...environment,
-    latest: withCleanAddress(environment.latest),
-    online: environment.online && withCleanAddress(environment.online),
+    latest: withCommitUrl(environment.latest),
+    online: environment.online && withCommitUrl(environment.online),
   }))
 }
 
@@ -69,7 +84,7 @@ async function readCode(
   )
   const onlineDeployments = listOnlineDeployments(environments)
 
-  const { services, unknownSignals, unreadableFiles } = detect({
+  const { kind, services, unknownSignals, unreadableFiles } = detect({
     paths,
     contents: new Map(contents),
     deployedHosts: [...onlineDeployments.keys()],
@@ -96,6 +111,7 @@ async function readCode(
   }
 
   return {
+    kind,
     services: services.flatMap(toReading),
     unknownVariables: unknownSignals.flatMap(toEvidence),
     isCodePartial: isTruncated || unreadableFiles.length > 0,
@@ -112,10 +128,10 @@ export async function readRepository(
     code.findLastCommit(current),
     readEnvironments(code, current),
   ])
-  const { services, unknownVariables, isCodePartial }: CodeReading =
-    commit === null
-      ? { services: [], unknownVariables: [], isCodePartial: false }
-      : await readCode(code, current, commit, environments)
+  const [{ kind, services, unknownVariables, isCodePartial }, unreleased] = await Promise.all([
+    commit === null ? EMPTY_CODE : readCode(code, current, commit, environments),
+    readUnreleased(code, current, commit, environments),
+  ])
 
   const repositoryService: ServiceReading = {
     catalogKey,
@@ -135,9 +151,11 @@ export async function readRepository(
   return {
     ...current,
     commit,
+    kind,
     services: [repositoryService, ...services],
     unknownVariables,
     environments,
+    unreleased,
     isCodePartial,
   }
 }

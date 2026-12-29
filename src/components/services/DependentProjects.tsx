@@ -25,7 +25,7 @@ export function DependentProjects({ service }: { service: Service }) {
         <Card>
           {links.map(({ id, project, usage, resource, environment }) => (
             <CardRow key={id} href={PATHS.projects.detail(project.id)}>
-              <ProjectIcon name={project.name} />
+              <ProjectIcon look={project.look} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{project.name}</span>
                 <span className="text-muted-foreground block truncate text-[13px]">

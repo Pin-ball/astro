@@ -16,6 +16,16 @@ export const REPOSITORIES = z.array(REPOSITORY)
 
 export const COMMIT = z.object({ sha: z.string() })
 
+export const COMPARISON = z.object({
+  ahead_by: z.number(),
+  commits: z.array(
+    z.object({
+      sha: z.string(),
+      commit: z.object({ message: z.string(), committer: z.object({ date: DATE }) }),
+    }),
+  ),
+})
+
 export const TREE = z.object({
   truncated: z.boolean(),
   tree: TREE_ENTRIES,

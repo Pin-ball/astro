@@ -34,13 +34,22 @@ export function RepositoryChoice({ offer, hasProjects }: RepositoryChoiceProps) 
       footer={
         <>
           {rows.length > 0 && (
-            <Button variant="primary" disabled={isPending || chosenKeys.size === 0} onClick={save}>
+            <Button
+              variant="primary"
+              size="large"
+              disabled={isPending || chosenKeys.size === 0}
+              onClick={save}
+            >
               {chosenKeys.size === 0
                 ? t('Repositories.chooseOne')
                 : t('Welcome.submit', { count: chosenKeys.size })}
             </Button>
           )}
-          <Button href={hasProjects ? PATHS.projects.list : PATHS.projects.new} variant="ghost">
+          <Button
+            href={hasProjects ? PATHS.projects.list : PATHS.projects.new}
+            variant="ghost"
+            size="large"
+          >
             {t(hasProjects ? 'Welcome.openProjects' : 'Welcome.addByHand')}
           </Button>
         </>

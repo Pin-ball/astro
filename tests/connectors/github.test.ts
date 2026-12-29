@@ -79,6 +79,32 @@ describe('GitHub connector', () => {
     expect(connect().repositoryUrl(repository)).toBe('https://github.com/owner/renamed')
   })
 
+  it('compares two commits and links to them', async () => {
+    const range = { from: 'old', to: 'new' }
+    answer({
+      '/repos/owner/app/compare/old...new': {
+        body: {
+          ahead_by: 300,
+          commits: [
+            {
+              sha: 'new',
+              commit: { message: 'Fix the map\n\nDetails', committer: { date: CREATED_AT } },
+            },
+          ],
+        },
+      },
+    })
+
+    expect(await connect().compareCommits(REPOSITORY, range)).toEqual({
+      count: 300,
+      oldestFirst: [{ commit: 'new', title: 'Fix the map', createdAt: new Date(CREATED_AT) }],
+    })
+    expect(connect().commitUrl(REPOSITORY, 'new')).toBe('https://github.com/owner/app/commit/new')
+    expect(connect().comparisonUrl(REPOSITORY, range)).toBe(
+      'https://github.com/owner/app/compare/old...new',
+    )
+  })
+
   it.each([
     [{ body: { sha: 'abc' } }, 'abc'],
     [{ status: 409, body: { message: 'Git Repository is empty.' } }, null],

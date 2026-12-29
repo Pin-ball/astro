@@ -1,14 +1,17 @@
 import type { TileSize } from '@src/components/ui/Tile'
 import { Tile } from '@src/components/ui/Tile'
-import { Folder } from 'lucide-react'
+import type { ProjectLook } from '@src/domain/projectLook'
+import { ProjectKindIcon } from './ProjectKindIcon'
 
 type ProjectIconProps = {
-  readonly name: string
+  readonly look: ProjectLook
   readonly size?: TileSize
 }
 
-export function ProjectIcon({ name, size }: ProjectIconProps) {
-  const [initial] = name.trim()
-
-  return <Tile size={size}>{initial ?? <Folder />}</Tile>
+export function ProjectIcon({ look: { kind, color }, size }: ProjectIconProps) {
+  return (
+    <Tile size={size} color={`var(--project-${color})`}>
+      <ProjectKindIcon kind={kind} />
+    </Tile>
+  )
 }
