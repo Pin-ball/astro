@@ -1,4 +1,5 @@
 import { CATALOG } from '@src/domain/catalog'
+import { findCompetingLockfiles } from '@src/domain/dependencies/findCompetingLockfiles'
 import type { Evidence, EvidenceKind } from '@src/domain/project'
 import type { ProjectKind } from '@src/domain/projectLook'
 import type { Usage } from '@src/domain/usage'
@@ -36,6 +37,7 @@ export type Detection = {
   readonly services: readonly DetectedService[]
   readonly unknownSignals: readonly Signal[]
   readonly committedEnvFiles: readonly string[]
+  readonly competingLockfiles: readonly string[]
   readonly unreadableFiles: readonly string[]
 }
 
@@ -133,6 +135,7 @@ export function detect({ paths, contents, deployedHosts }: RepositoryContent): D
         namesExternalAccess(comparedText(signal)),
     ),
     committedEnvFiles: authoredPaths.filter(isCommittedEnv),
+    competingLockfiles: findCompetingLockfiles(authoredPaths.filter(isMainCode)),
     unreadableFiles: files.filter((file) => !file.signals).map(({ path }) => path),
   }
 }

@@ -113,6 +113,9 @@ describe('claimStep', () => {
         kind: null,
         audit: { kind: 'impossible' },
         supportEnds: [],
+        pendingFixes: [],
+        flaggedFiles: [],
+        failedWorkflows: null,
         isCodePartial: false,
       })
 

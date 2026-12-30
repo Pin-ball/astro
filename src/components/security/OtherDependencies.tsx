@@ -18,7 +18,9 @@ export function OtherDependencies({ alerts }: { alerts: readonly DependencyAlert
           <span className="text-muted-foreground grid w-8 shrink-0 place-items-center [&_svg]:size-4">
             <Ellipsis />
           </span>
-          <span className="min-w-0 flex-1 font-medium">{t('otherDependencies')}</span>
+          <span className="min-w-0 flex-1 font-medium">
+            {t('otherDependencies', { count: alerts.length })}
+          </span>
           <PackageCount count={packageCount} />
         </>
       }

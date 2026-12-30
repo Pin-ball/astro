@@ -1,5 +1,6 @@
 import type { InstalledPackage } from '@src/domain/dependencies/installedPackage'
 import type { DeployedEnvironment, UnreleasedCommit } from '@src/domain/deployment'
+import type { FailedWorkflow } from '@src/domain/repositoryHealth'
 import type { OfferedRepository } from '@src/domain/repositoryOffer'
 import type { RepositoryDescription, RepositoryReference } from '@src/domain/repositoryReading'
 import type { Runtime, SupportEnd } from '@src/domain/supportEnd'
@@ -46,11 +47,15 @@ export type CodeReader = {
     range: CommitRange,
   ) => Promise<Comparison>
   readonly listEnvironments: (repository: RepositoryReference) => Promise<DeployedEnvironment[]>
+  readonly listFailedWorkflows?: (
+    repository: RepositoryReference,
+  ) => Promise<FailedWorkflow[] | null>
 }
 
 export type Connector = {
   readonly catalogKey: string
   readonly code?: CodeReader
+  readonly findTokenExpiry?: () => Promise<Date | null>
 }
 
 export type SecuritySources = {

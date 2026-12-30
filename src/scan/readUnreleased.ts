@@ -1,6 +1,7 @@
 import { ConnectorError } from '@src/connectors/ConnectorError'
 import type { CodeReader, CommitRange, Comparison } from '@src/connectors/contract'
 import type { DeployedEnvironment, UnreleasedWork } from '@src/domain/deployment'
+import { findProduction } from '@src/domain/deployment'
 import { detectedText } from '@src/domain/detectedText'
 import type { RepositoryReference } from '@src/domain/repositoryReading'
 
@@ -28,7 +29,7 @@ export async function readUnreleased(
   lastCommit: string | null,
   environments: readonly DeployedEnvironment[],
 ): Promise<UnreleasedWork | null> {
-  const production = environments.find(({ isProduction }) => isProduction)
+  const production = findProduction(environments)
   if (lastCommit === null || !production?.online) return null
 
   const range = { from: production.online.commit, to: lastCommit }

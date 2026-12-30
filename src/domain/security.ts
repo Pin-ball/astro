@@ -1,27 +1,24 @@
+import { daysUntil } from '@src/lib/calendar'
 import { compareNames } from './compareNames'
 import { compareVersions } from './dependencies/compareVersions'
 import { mergePackages } from './dependencies/installedPackage'
-import type { Project } from './project'
-import type { ProjectState } from './projectState'
+import type { Project, ProjectRepository } from './project'
 import type { SupportEnd } from './supportEnd'
 import { mergeRuntimes } from './supportEnd'
 import type { Severity, VulnerablePackage } from './vulnerability'
-import { SEVERITIES } from './vulnerability'
+import { advisoryKey, SEVERITIES } from './vulnerability'
 
 export type RepositorySecurity = {
   readonly isAudited: boolean
   readonly vulnerablePackages: readonly VulnerablePackage[]
+  readonly pendingFixes: readonly VulnerablePackage[]
   readonly supportEnds: readonly SupportEnd[]
 }
-
-export type SeverityReduction = 'development' | 'paused' | 'archived'
 
 export type PackageAlert = VulnerablePackage & {
   readonly fixedVersion: string | null
   readonly isPartlyFixed: boolean
   readonly severity: Severity
-  readonly advisedSeverity: Severity
-  readonly reduction: SeverityReduction | null
 }
 
 export type DependencyAlert = {
@@ -29,6 +26,11 @@ export type DependencyAlert = {
   readonly severity: Severity
   readonly packages: readonly PackageAlert[]
   readonly advisoryCount: number
+}
+
+export type VulnerabilitySummary = {
+  readonly severity: Severity | null
+  readonly vulnerableDependencyCount: number
 }
 
 export type SupportAlert = SupportEnd & {
@@ -43,7 +45,6 @@ export type ProjectSecurity = {
   readonly supportAlerts: readonly SupportAlert[]
 }
 
-const DAY_MS = 86_400_000
 const ANNOUNCED_DAYS = 180
 const CLOSE_DAYS = 60
 
@@ -57,41 +58,26 @@ export function findWorstSeverity(severities: Iterable<Severity | null>): Severi
   return SEVERITIES.find((severity) => found.has(severity)) ?? null
 }
 
-function lowerSeverity(severity: Severity): Severity {
-  return SEVERITIES[SEVERITIES.indexOf(severity) + 1] ?? severity
-}
-
-function findReduction(isProduction: boolean, state: ProjectState): SeverityReduction | null {
-  if (state !== 'active') return state
-
-  return isProduction ? null : 'development'
-}
-
-function describePackage(vulnerable: VulnerablePackage, state: ProjectState): PackageAlert {
-  const { advisories, isProduction } = vulnerable
+function describePackage(vulnerable: VulnerablePackage): PackageAlert {
+  const { advisories } = vulnerable
   const sortedAdvisories = advisories.toSorted((first, second) =>
     compareSeverities(first.severity, second.severity),
   )
-  const advisedSeverity = sortedAdvisories[0]?.severity ?? 'low'
   const fixedVersions = advisories
     .flatMap(({ fixedVersion }) => fixedVersion ?? [])
     .toSorted(compareVersions)
-  const reduction = findReduction(isProduction, state)
-  const severity = reduction ? lowerSeverity(advisedSeverity) : advisedSeverity
 
   return {
     ...vulnerable,
     advisories: sortedAdvisories,
     fixedVersion: fixedVersions.at(-1) ?? null,
     isPartlyFixed: fixedVersions.length > 0 && fixedVersions.length < advisories.length,
-    severity,
-    advisedSeverity,
-    reduction: severity === advisedSeverity ? null : reduction,
+    severity: sortedAdvisories[0]?.severity ?? 'low',
   }
 }
 
 function describeSupport(supportEnd: SupportEnd, now: Date): SupportAlert[] {
-  const daysLeft = (supportEnd.endsAt.getTime() - now.getTime()) / DAY_MS
+  const daysLeft = daysUntil(supportEnd.endsAt, now)
   if (daysLeft > ANNOUNCED_DAYS) return []
 
   return [
@@ -103,25 +89,28 @@ function describeSupport(supportEnd: SupportEnd, now: Date): SupportAlert[] {
   ]
 }
 
-function listPackageAlerts({
-  repositories,
-  state,
-}: Pick<Project, 'repositories' | 'state'>): PackageAlert[] {
-  const packages = repositories.flatMap(({ security }) => security.vulnerablePackages)
-
+function describePackages(packages: readonly VulnerablePackage[]): PackageAlert[] {
   return mergePackages(packages)
-    .map((vulnerable) => describePackage(vulnerable, state))
+    .map(describePackage)
     .toSorted(
       (first, second) =>
-        compareSeverities(first.severity, second.severity) ||
-        compareSeverities(first.advisedSeverity, second.advisedSeverity) ||
-        compareNames(first, second),
+        compareSeverities(first.severity, second.severity) || compareNames(first, second),
     )
 }
 
-function countAdvisories(packages: readonly PackageAlert[]): number {
+function listPackageAlerts({ repositories }: Pick<Project, 'repositories'>): PackageAlert[] {
+  return describePackages(repositories.flatMap(({ security }) => security.vulnerablePackages))
+}
+
+export function listPendingFixes({
+  security,
+}: Pick<ProjectRepository, 'security'>): PackageAlert[] {
+  return describePackages(security.pendingFixes)
+}
+
+export function countAdvisories(packages: readonly PackageAlert[]): number {
   const keys = packages.flatMap(({ name, advisories }) =>
-    advisories.map(({ id }) => `${name} ${id}`),
+    advisories.map((advisory) => advisoryKey(name, advisory)),
   )
 
   return new Set(keys).size
@@ -145,14 +134,23 @@ export function groupByDependency(alerts: readonly PackageAlert[]): DependencyAl
     )
 }
 
-export function listProductionAlerts(
-  project: Pick<Project, 'repositories' | 'state'>,
-): PackageAlert[] {
+export function summarizeVulnerabilities(
+  project: Pick<Project, 'repositories'>,
+): VulnerabilitySummary {
+  const alerts = listProductionAlerts(project)
+
+  return {
+    severity: findWorstSeverity(alerts.map(({ severity }) => severity)),
+    vulnerableDependencyCount: groupByDependency(alerts).length,
+  }
+}
+
+export function listProductionAlerts(project: Pick<Project, 'repositories'>): PackageAlert[] {
   return listPackageAlerts(project).filter(({ isProduction }) => isProduction)
 }
 
 export function describeSecurity(
-  project: Pick<Project, 'repositories' | 'state'>,
+  project: Pick<Project, 'repositories'>,
   now: Date,
 ): ProjectSecurity {
   const { repositories } = project

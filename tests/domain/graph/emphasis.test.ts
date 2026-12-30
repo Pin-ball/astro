@@ -144,8 +144,8 @@ it('highlights vulnerable projects, linked only to the service of the package', 
   expect(highlighted.count).toBe(1)
   expect(ids(highlighted)).toEqual(['shop', 'stripe'])
   expect(graph.projects).toMatchObject([
-    { name: 'shop', severity: 'critical', vulnerablePackageCount: 2 },
-    { name: 'blog', severity: null, vulnerablePackageCount: 0 },
+    { name: 'shop', severity: 'critical', vulnerableDependencyCount: 2 },
+    { name: 'blog', severity: null, vulnerableDependencyCount: 0 },
   ])
   expect(graph.services.map(({ id, severity }) => [id, severity])).toEqual([
     ['brevo', null],

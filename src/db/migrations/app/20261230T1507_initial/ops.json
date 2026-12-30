@@ -115,6 +115,104 @@
     ]
   },
   {
+    "id": "table.failed_workflows",
+    "label": "Create table \"failed_workflows\"",
+    "summary": "Creates table \"failed_workflows\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "failed_workflows"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"failed_workflows\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"failed_workflows\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"failed_workflows\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"failed_workflows\"",
+        "sql": "CREATE TABLE \"public\".\"failed_workflows\" (\n  \"failedAt\" timestamptz(3) NOT NULL,\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"path\" text NOT NULL,\n  \"repositoryId\" text NOT NULL,\n  \"url\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"failed_workflows\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"failed_workflows\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"failed_workflows\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.flagged_files",
+    "label": "Create table \"flagged_files\"",
+    "summary": "Creates table \"flagged_files\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "flagged_files"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"flagged_files\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"flagged_files\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"flagged_files\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"flagged_files\"",
+        "sql": "CREATE TABLE \"public\".\"flagged_files\" (\n  \"id\" text NOT NULL,\n  \"kind\" text NOT NULL,\n  \"path\" text NOT NULL,\n  \"repositoryId\" text NOT NULL,\n  \"url\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"flagged_files_kind_check_991ef423\" CHECK (\"kind\" IN ('committedEnv', 'competingLockfile'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"flagged_files\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"flagged_files\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"flagged_files\""
+        }
+      }
+    ]
+  },
+  {
     "id": "table.links",
     "label": "Create table \"links\"",
     "summary": "Creates table \"links\"",
@@ -159,6 +257,55 @@
         "expectation": {
           "expects": "present",
           "object": "table \"links\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.platform_tokens",
+    "label": "Create table \"platform_tokens\"",
+    "summary": "Creates table \"platform_tokens\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "platform_tokens"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"platform_tokens\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"platform_tokens\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"platform_tokens\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"platform_tokens\"",
+        "sql": "CREATE TABLE \"public\".\"platform_tokens\" (\n  \"expiresAt\" timestamptz(3) NOT NULL,\n  \"platform\" text NOT NULL,\n  PRIMARY KEY (\"platform\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"platform_tokens\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"platform_tokens\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"platform_tokens\""
         }
       }
     ]
@@ -290,7 +437,7 @@
     "execute": [
       {
         "description": "create table \"repositories\"",
-        "sql": "CREATE TABLE \"public\".\"repositories\" (\n  \"analyzedCommit\" text,\n  \"comparisonUrl\" text,\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"defaultBranch\" text NOT NULL,\n  \"externalId\" text NOT NULL,\n  \"fullName\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"isAudited\" bool DEFAULT false NOT NULL,\n  \"isTracked\" bool DEFAULT true NOT NULL,\n  \"platform\" text NOT NULL,\n  \"unreleasedCount\" int4,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "sql": "CREATE TABLE \"public\".\"repositories\" (\n  \"analyzedCommit\" text,\n  \"areWorkflowsRead\" bool DEFAULT false NOT NULL,\n  \"comparisonUrl\" text,\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"defaultBranch\" text NOT NULL,\n  \"externalId\" text NOT NULL,\n  \"fullName\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"isAudited\" bool DEFAULT false NOT NULL,\n  \"isTracked\" bool DEFAULT true NOT NULL,\n  \"platform\" text NOT NULL,\n  \"pushedAt\" timestamptz(3),\n  \"unreleasedCount\" int4,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
         "params": []
       }
     ],
@@ -453,6 +600,55 @@
         "expectation": {
           "expects": "present",
           "object": "table \"services\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.set_asides",
+    "label": "Create table \"set_asides\"",
+    "summary": "Creates table \"set_asides\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "set_asides"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"set_asides\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"set_asides\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"set_asides\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"set_asides\"",
+        "sql": "CREATE TABLE \"public\".\"set_asides\" (\n  \"actionId\" text NOT NULL,\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"knownAdvisories\" text[] NOT NULL,\n  \"level\" text NOT NULL,\n  \"reason\" text,\n  \"until\" timestamptz(3),\n  PRIMARY KEY (\"actionId\"),\n  CONSTRAINT \"set_aside_outcome_a18a0403\" CHECK (num_nonnulls(\"until\", \"reason\") = 1),\n  CONSTRAINT \"set_asides_knownAdvisories_elem_not_null_d916ccd3\" CHECK (array_position(\"knownAdvisories\", NULL) IS NULL),\n  CONSTRAINT \"set_asides_level_check_600134b9\" CHECK (\"level\" IN ('critical', 'high', 'moderate', 'low', 'info')),\n  CONSTRAINT \"set_asides_reason_check_ccd0a1cd\" CHECK (\"reason\" IN ('acceptedRisk', 'falseAlarm', 'notConcerned'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"set_asides\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"set_asides\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"set_asides\""
         }
       }
     ]
@@ -633,7 +829,7 @@
     "execute": [
       {
         "description": "create table \"vulnerabilities\"",
-        "sql": "CREATE TABLE \"public\".\"vulnerabilities\" (\n  \"advisory\" text NOT NULL,\n  \"cve\" text,\n  \"fixedVersion\" text,\n  \"id\" text NOT NULL,\n  \"isProduction\" bool NOT NULL,\n  \"manager\" text NOT NULL,\n  \"package\" text NOT NULL,\n  \"path\" text[] NOT NULL,\n  \"repositoryId\" text NOT NULL,\n  \"severity\" text NOT NULL,\n  \"title\" text NOT NULL,\n  \"url\" text NOT NULL,\n  \"version\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"vulnerabilities_manager_check_7045a6f3\" CHECK (\"manager\" IN ('npm', 'pnpm')),\n  CONSTRAINT \"vulnerabilities_path_elem_not_null_afae3f60\" CHECK (array_position(\"path\", NULL) IS NULL),\n  CONSTRAINT \"vulnerabilities_severity_check_70fa1cb5\" CHECK (\"severity\" IN ('critical', 'high', 'moderate', 'low'))\n)",
+        "sql": "CREATE TABLE \"public\".\"vulnerabilities\" (\n  \"advisory\" text NOT NULL,\n  \"cve\" text,\n  \"fixedVersion\" text,\n  \"id\" text NOT NULL,\n  \"isPendingFix\" bool DEFAULT false NOT NULL,\n  \"isProduction\" bool NOT NULL,\n  \"manager\" text NOT NULL,\n  \"package\" text NOT NULL,\n  \"path\" text[] NOT NULL,\n  \"repositoryId\" text NOT NULL,\n  \"severity\" text NOT NULL,\n  \"title\" text NOT NULL,\n  \"url\" text NOT NULL,\n  \"version\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"vulnerabilities_manager_check_7045a6f3\" CHECK (\"manager\" IN ('npm', 'pnpm')),\n  CONSTRAINT \"vulnerabilities_path_elem_not_null_afae3f60\" CHECK (array_position(\"path\", NULL) IS NULL),\n  CONSTRAINT \"vulnerabilities_severity_check_70fa1cb5\" CHECK (\"severity\" IN ('critical', 'high', 'moderate', 'low'))\n)",
         "params": []
       }
     ],
@@ -1032,6 +1228,104 @@
           "i",
           "I",
           "\"public\".\"evidence\"",
+          "btree",
+          "[\"repositoryId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.failed_workflows.failed_workflows_repositoryId_idx_dce7a8ba",
+    "label": "Create index \"failed_workflows_repositoryId_idx_dce7a8ba\" on \"failed_workflows\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "failed_workflows_repositoryId_idx_dce7a8ba",
+        "table": "failed_workflows"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"failed_workflows_repositoryId_idx_dce7a8ba\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"failed_workflows_repositoryId_idx_dce7a8ba\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"failed_workflows_repositoryId_idx_dce7a8ba\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"failed_workflows_repositoryId_idx_dce7a8ba\"",
+        "sql": "CREATE INDEX \"failed_workflows_repositoryId_idx_dce7a8ba\" ON \"public\".\"failed_workflows\" (\"repositoryId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"failed_workflows_repositoryId_idx_dce7a8ba\" exists on \"failed_workflows\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"failed_workflows_repositoryId_idx_dce7a8ba\"",
+          "i",
+          "I",
+          "\"public\".\"failed_workflows\"",
+          "btree",
+          "[\"repositoryId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.flagged_files.flagged_files_repositoryId_idx_dce7a8ba",
+    "label": "Create index \"flagged_files_repositoryId_idx_dce7a8ba\" on \"flagged_files\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "flagged_files_repositoryId_idx_dce7a8ba",
+        "table": "flagged_files"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"flagged_files_repositoryId_idx_dce7a8ba\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"flagged_files_repositoryId_idx_dce7a8ba\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"flagged_files_repositoryId_idx_dce7a8ba\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"flagged_files_repositoryId_idx_dce7a8ba\"",
+        "sql": "CREATE INDEX \"flagged_files_repositoryId_idx_dce7a8ba\" ON \"public\".\"flagged_files\" (\"repositoryId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"flagged_files_repositoryId_idx_dce7a8ba\" exists on \"flagged_files\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"flagged_files_repositoryId_idx_dce7a8ba\"",
+          "i",
+          "I",
+          "\"public\".\"flagged_files\"",
           "btree",
           "[\"repositoryId\"]",
           "[0]"
@@ -1721,6 +2015,110 @@
           "f",
           "[\"linkId\"]",
           "\"public\".\"links\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.failed_workflows.failed_workflows_repositoryId_fkey",
+    "label": "Add foreign key \"failed_workflows_repositoryId_fkey\" on \"failed_workflows\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "failed_workflows_repositoryId_fkey",
+        "table": "failed_workflows"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"failed_workflows_repositoryId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "failed_workflows_repositoryId_fkey",
+          "public",
+          "\"public\".\"failed_workflows\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"failed_workflows_repositoryId_fkey\" on \"failed_workflows\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"failed_workflows_repositoryId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"failed_workflows\"\nADD CONSTRAINT \"failed_workflows_repositoryId_fkey\"\nFOREIGN KEY (\"repositoryId\")\nREFERENCES \"public\".\"repositories\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"failed_workflows_repositoryId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "failed_workflows_repositoryId_fkey",
+          "public",
+          "\"public\".\"failed_workflows\"",
+          "f",
+          "[\"repositoryId\"]",
+          "\"public\".\"repositories\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.flagged_files.flagged_files_repositoryId_fkey",
+    "label": "Add foreign key \"flagged_files_repositoryId_fkey\" on \"flagged_files\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "flagged_files_repositoryId_fkey",
+        "table": "flagged_files"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"flagged_files_repositoryId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "flagged_files_repositoryId_fkey",
+          "public",
+          "\"public\".\"flagged_files\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"flagged_files_repositoryId_fkey\" on \"flagged_files\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"flagged_files_repositoryId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"flagged_files\"\nADD CONSTRAINT \"flagged_files_repositoryId_fkey\"\nFOREIGN KEY (\"repositoryId\")\nREFERENCES \"public\".\"repositories\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"flagged_files_repositoryId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "flagged_files_repositoryId_fkey",
+          "public",
+          "\"public\".\"flagged_files\"",
+          "f",
+          "[\"repositoryId\"]",
+          "\"public\".\"repositories\"",
           "[\"id\"]",
           "c",
           "a"

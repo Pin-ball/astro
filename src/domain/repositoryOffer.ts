@@ -10,12 +10,14 @@ export type OfferedRepository = Pick<RepositoryReference, 'externalId' | 'fullNa
 export type PlatformOffer = {
   readonly platform: string
   readonly failure: ConnectorFailure | null
+  readonly canReadCi: boolean
   readonly repositories: readonly OfferedRepository[]
 }
 
 export type TrackedRepository = Pick<RepositoryReference, 'externalId' | 'fullName'> & {
   readonly id: string
   readonly platform: string
+  readonly isCiUnread: boolean
 }
 
 export type RepositoryRow = OfferedRepository & {
@@ -24,6 +26,7 @@ export type RepositoryRow = OfferedRepository & {
   readonly repositoryId: string | null
   readonly availability: 'offered' | 'gone' | 'unread'
   readonly isSuggested: boolean
+  readonly isCiUnread: boolean
 }
 
 type PlatformFailure = {
@@ -59,13 +62,14 @@ export function listRepositoryRows(
   trackedRepositories: readonly TrackedRepository[],
   now: Date,
 ): RepositoryRow[] {
-  const trackedIds = new Map(
-    trackedRepositories.map((repository) => [keyOf(repository), repository.id]),
+  const trackedByKey = new Map(
+    trackedRepositories.map((repository) => [keyOf(repository), repository]),
   )
-  const offeredRows = offers.flatMap(({ platform, repositories }) =>
+  const offeredRows = offers.flatMap(({ platform, canReadCi, repositories }) =>
     repositories.map((repository): RepositoryRow => {
       const { externalId, fullName, isArchived, isFork, pushedAt } = repository
       const key = keyOf({ platform, externalId })
+      const tracked = trackedByKey.get(key)
 
       return {
         key,
@@ -75,9 +79,10 @@ export function listRepositoryRows(
         isArchived,
         isFork,
         pushedAt,
-        repositoryId: trackedIds.get(key) ?? null,
+        repositoryId: tracked?.id ?? null,
         availability: 'offered',
         isSuggested: isRecent(repository, now) && !isArchived && !isFork,
+        isCiUnread: canReadCi && tracked?.isCiUnread === true,
       }
     }),
   )
@@ -99,6 +104,7 @@ export function listRepositoryRows(
         repositoryId: repository.id,
         availability: readPlatforms.has(repository.platform) ? 'gone' : 'unread',
         isSuggested: false,
+        isCiUnread: false,
       }),
     )
 

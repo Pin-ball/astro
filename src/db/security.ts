@@ -10,9 +10,11 @@ type VulnerabilityRow = Omit<VulnerablePackage, 'name' | 'advisories'> &
     readonly advisory: string
   }
 
+type SavedVulnerabilityRow = VulnerabilityRow & { readonly isPendingFix: boolean }
+
 type SecurityRow = {
   readonly isAudited: boolean
-  readonly vulnerabilities: readonly VulnerabilityRow[]
+  readonly vulnerabilities: readonly SavedVulnerabilityRow[]
   readonly supportEnds: readonly SupportEnd[]
 }
 
@@ -25,12 +27,29 @@ function toRows({ name, advisories, ...installed }: VulnerablePackage): Vulnerab
   }))
 }
 
+async function replacePackages(
+  transaction: Transaction,
+  scope: { readonly repositoryId: string; readonly isPendingFix: boolean },
+  packages: readonly VulnerablePackage[],
+): Promise<void> {
+  const { Vulnerability } = transaction.orm.public
+
+  await Vulnerability.where(scope).deleteAll()
+  await Vulnerability.createAll(
+    packages.flatMap(toRows).map((row) => ({ ...row, path: [...row.path], ...scope })),
+  )
+}
+
 export async function saveSecurity(
   transaction: Transaction,
   repositoryId: string,
-  { audit, supportEnds }: Pick<RepositoryReading, 'audit' | 'supportEnds'>,
+  {
+    audit,
+    supportEnds,
+    pendingFixes,
+  }: Pick<RepositoryReading, 'audit' | 'supportEnds' | 'pendingFixes'>,
 ): Promise<void> {
-  const { Repository, SupportEnd, Vulnerability } = transaction.orm.public
+  const { Repository, SupportEnd } = transaction.orm.public
 
   if (audit.kind !== 'unavailable') {
     const packages = audit.kind === 'done' ? audit.vulnerablePackages : []
@@ -38,10 +57,11 @@ export async function saveSecurity(
     await Repository.where({ id: repositoryId }).updateFirst({
       isAudited: audit.kind === 'done' && audit.isComplete,
     })
-    await Vulnerability.where({ repositoryId }).deleteAll()
-    await Vulnerability.createAll(
-      packages.flatMap(toRows).map((row) => ({ ...row, path: [...row.path], repositoryId })),
-    )
+    await replacePackages(transaction, { repositoryId, isPendingFix: false }, packages)
+  }
+
+  if (pendingFixes) {
+    await replacePackages(transaction, { repositoryId, isPendingFix: true }, pendingFixes)
   }
 
   if (supportEnds) {
@@ -50,41 +70,43 @@ export async function saveSecurity(
   }
 }
 
+function toPackages(rows: readonly VulnerabilityRow[]): VulnerablePackage[] {
+  const rowsByPackage = Map.groupBy(rows, ({ package: name, version }) => `${name}@${version}`)
+
+  return [...rowsByPackage.values()].flatMap(([row, ...otherRows]) =>
+    row
+      ? [
+          {
+            manager: row.manager,
+            name: row.package,
+            version: row.version,
+            isProduction: row.isProduction,
+            path: row.path,
+            advisories: [row, ...otherRows].map(
+              ({ advisory, cve, title, severity, url, fixedVersion }) => ({
+                id: advisory,
+                cve,
+                title,
+                severity,
+                url,
+                fixedVersion,
+              }),
+            ),
+          },
+        ]
+      : [],
+  )
+}
+
 export function describeRepositorySecurity({
   isAudited,
   vulnerabilities,
   supportEnds,
 }: SecurityRow): RepositorySecurity {
-  const rowsByPackage = Map.groupBy(
-    vulnerabilities,
-    ({ package: name, version }) => `${name}@${version}`,
-  )
-
   return {
     isAudited,
-    vulnerablePackages: [...rowsByPackage.values()].flatMap(([row, ...otherRows]) =>
-      row
-        ? [
-            {
-              manager: row.manager,
-              name: row.package,
-              version: row.version,
-              isProduction: row.isProduction,
-              path: row.path,
-              advisories: [row, ...otherRows].map(
-                ({ advisory, cve, title, severity, url, fixedVersion }) => ({
-                  id: advisory,
-                  cve,
-                  title,
-                  severity,
-                  url,
-                  fixedVersion,
-                }),
-              ),
-            },
-          ]
-        : [],
-    ),
+    vulnerablePackages: toPackages(vulnerabilities.filter(({ isPendingFix }) => !isPendingFix)),
+    pendingFixes: toPackages(vulnerabilities.filter(({ isPendingFix }) => isPendingFix)),
     supportEnds: supportEnds.map(({ product, version, url, endsAt, advisedVersion }) => ({
       product,
       version,

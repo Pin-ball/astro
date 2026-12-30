@@ -10,7 +10,7 @@ type TagProps = {
 }
 
 const TONE_CLASSES: Record<TagTone, string> = {
-  neutral: 'bg-accent',
+  neutral: 'bg-foreground/10',
   warning: 'bg-warning/15 text-warning',
   critical: 'bg-critical/15 text-critical',
   high: 'bg-high/15 text-high',

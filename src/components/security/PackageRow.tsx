@@ -1,19 +1,27 @@
 import type { PackageAlert } from '@src/domain/security'
 import { shortenTitle } from '@src/domain/vulnerability'
+import { cn } from '@src/lib/cn'
 import { AdvisoryCount } from './AdvisoryCount'
 import { AdvisoryList } from './AdvisoryList'
 import { AlertRow } from './AlertRow'
 import { SeverityDot } from './SeverityDot'
 import { useVersionLabel } from './useVersionLabel'
 
-export function PackageRow({ alert }: { alert: PackageAlert }) {
+type PackageRowProps = {
+  readonly alert: PackageAlert
+  readonly isNested?: boolean
+  readonly isOpenByDefault?: boolean
+}
+
+export function PackageRow({ alert, isNested = false, isOpenByDefault = false }: PackageRowProps) {
   const labelOfVersion = useVersionLabel()
   const { name, advisories, severity } = alert
   const [worstAdvisory] = advisories
 
   return (
     <AlertRow
-      isNested
+      isNested={isNested}
+      isOpenByDefault={isOpenByDefault}
       summary={
         <>
           <SeverityDot severity={severity} />
@@ -32,7 +40,9 @@ export function PackageRow({ alert }: { alert: PackageAlert }) {
         </>
       }
     >
-      <AdvisoryList alert={alert} />
+      <div className={cn(!isNested && 'pr-4 pb-3.5 pl-9.5')}>
+        <AdvisoryList alert={alert} />
+      </div>
     </AlertRow>
   )
 }

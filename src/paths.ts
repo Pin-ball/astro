@@ -5,6 +5,10 @@ export const PATHS = {
   signIn: '/sign-in',
   signInCallback: '/api/auth/callback/github',
   scanSteps: (scanId: string) => `/api/scans/${scanId}/steps`,
+  toDo: {
+    list: '/to-do',
+    detail: (id: string) => `/to-do/${id}`,
+  },
   projects: {
     list: '/projects',
     new: '/projects/new',

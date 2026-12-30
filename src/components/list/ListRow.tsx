@@ -1,6 +1,5 @@
 import { SplitLink } from '@src/components/layout/SplitLink'
 import { useSplitNavigation } from '@src/components/layout/SplitNavigation'
-import { Tag } from '@src/components/ui/Tag'
 import type { ReactNode } from 'react'
 import { useEffect, useRef } from 'react'
 
@@ -8,9 +7,9 @@ type ListRowProps = {
   readonly href: string
   readonly tile: ReactNode
   readonly title: string
-  readonly subtitle: string
+  readonly subtitle: ReactNode
   readonly mark?: ReactNode
-  readonly badge?: string | undefined
+  readonly badge?: ReactNode
   readonly isCurrent: boolean
   readonly isShownByDefault: boolean
 }
@@ -51,7 +50,7 @@ export function ListRow({
       {(mark || badge) && (
         <span className="flex h-9.5 items-center gap-1.5">
           {mark}
-          {badge && <Tag>{badge}</Tag>}
+          {badge}
         </span>
       )}
     </SplitLink>

@@ -1,11 +1,13 @@
 {
   "Sidebar": {
     "label": "Navigation",
+    "toDo": "To do",
     "projects": "Projects",
     "services": "Services",
     "map": "Map",
     "settings": "Settings",
-    "toggle": "Show the full sidebar"
+    "toggle": "Show the full sidebar",
+    "critical": "{count, plural, one {# critical action} other {# critical actions}}"
   },
   "Actions": {
     "resizeList": "Resize the list",
@@ -23,26 +25,30 @@
   },
   "List": {
     "filter": "Filter",
+    "activeFilters": "{count, plural, one {# active filter} other {# active filters}}",
     "sort": "Sort",
     "currentSort": "Current sort: {sort}",
     "searchFilter": "Search filters",
     "choices": "{filter}: {count} selected",
     "or": " or ",
     "removeFilter": "Remove the {filter} filter",
+    "removeSort": "Remove the {sort} sort",
     "visible": "{visible} of {total}",
     "noResult": "No results.",
     "showAll": "Show all",
     "projects": {
       "search": "{count, plural, =0 {Search projects} one {Search projects} other {Search # projects}}",
-      "add": "Add project",
       "empty": "No projects yet."
     },
     "services": {
       "search": "{count, plural, =0 {Search services} one {Search services} other {Search # services}}",
-      "add": "Add service",
       "empty": "No services yet."
     },
-    "sortByName": "Name"
+    "sortByName": "Name",
+    "toDo": {
+      "search": "{count, plural, =0 {Search actions} one {Search actions} other {Search # actions}}",
+      "empty": "Nothing to do for now."
+    }
   },
   "Projects": {
     "title": "Projects",
@@ -158,6 +164,73 @@
     "source": "Source: repository deployments",
     "address": "Address"
   },
+  "ToDo": {
+    "title": "To do",
+    "committedEnv": "Remove {file} from the repository",
+    "committedEnvHint": "Then renew the secrets it contains",
+    "failedDeployment": "Failed deployment on {environment}",
+    "pendingFix": "Release a security fix to production",
+    "failedWorkflow": "“{workflow}” is failing",
+    "failedSince": "Since {date}",
+    "competingLockfiles": "Keep a single lockfile",
+    "inactivity": "Pause this project?",
+    "inactiveSince": "No push since {date}",
+    "pause": "Pause",
+    "paused": "Project paused",
+    "updateDependency": "Update {name}",
+    "watchDependency": "Watch {name}, no fix available",
+    "updateRuntime": "Update {name}",
+    "missingLink": "Check whether {service} is still used",
+    "missingSince": "Not detected since {date}",
+    "unknownUsage": "Clarify the purpose of {service}",
+    "unknownVariable": "Match {variable} with a service",
+    "tokenExpiry": "Renew the {platform} token",
+    "tokenExpires": "Expires on {date}",
+    "tokenExpired": "Expired since {date}",
+    "project": "Project",
+    "level": "Severity",
+    "empty": "Nothing to do",
+    "emptyDescription": "Actions appear here after each scan.",
+    "severalProjects": "Several projects",
+    "noProject": "No project",
+    "fix": "Fix",
+    "packages": "Vulnerable packages",
+    "affectedProjects": "Affected projects",
+    "location": "Where it happens",
+    "answer": "Your answer",
+    "openCommit": "View commit",
+    "openRun": "View run",
+    "openSupport": "View support dates",
+    "committedEnvFix": "Then add the file to .gitignore and renew its secrets: they stay readable in the Git history.",
+    "competingLockfilesFix": "Keep the one of your package manager and delete the others.",
+    "unfixed": "No fix published yet.",
+    "developmentTag": "Dev"
+  },
+  "SetAside": {
+    "title": "Set aside",
+    "setAside": "Set aside",
+    "showAgain": "Show it again",
+    "tomorrow": "Tomorrow",
+    "nextWeek": "In a week",
+    "nextMonth": "In a month",
+    "ignore": "Or ignore it",
+    "reasons": {
+      "acceptedRisk": "Accepted risk",
+      "falseAlarm": "False alarm",
+      "notConcerned": "Doesn’t concern me"
+    },
+    "comesBack": "The action comes back if its severity rises. When ignored, it also comes back with any new vulnerability.",
+    "postponed": "Action set aside",
+    "ignored": "Action ignored",
+    "restored": "Action back in the list",
+    "restore": "Put back in the list",
+    "until": "Set aside until {date}",
+    "ignoredBecause": "Ignored: {reason}"
+  },
+  "Calendar": {
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month"
+  },
   "Security": {
     "title": "Security",
     "safe": "No known vulnerability.",
@@ -168,19 +241,14 @@
     "unfixed": "{version}, no fix yet",
     "advisoryCount": "{count, plural, one {# vulnerability} other {# vulnerabilities}}",
     "packageCount": "{count, plural, one {# package} other {# packages}}",
-    "otherDependencies": "Other dependencies",
+    "otherDependencies": "{count, plural, one {# other dependency} other {# other dependencies}}",
     "development": "Security in development",
     "via": "via {path}",
     "majorUpdate": "test it, may be a major version",
     "copy": "Copy the command",
     "copied": "Command copied",
     "copyFailed": "Unable to copy",
-    "reductions": {
-      "development": "Originally {severity}, lowered because not in production",
-      "paused": "Originally {severity}, lowered because the project is paused",
-      "archived": "Originally {severity}, lowered because the project is archived"
-    },
-    "inProduction": "{severity} · {count, plural, one {# vulnerable package} other {# vulnerable packages}}",
+    "inProduction": "{severity} · {count, plural, one {# vulnerable dependency} other {# vulnerable dependencies}}",
     "fixedIn": "fixed in {version}",
     "withoutFix": "no fix yet",
     "supportEnds": "Support ends on {date}",
@@ -191,7 +259,8 @@
     "critical": "Critical",
     "high": "High",
     "moderate": "Moderate",
-    "low": "Low"
+    "low": "Low",
+    "info": "Info"
   },
   "Map": {
     "title": "Map",
@@ -199,7 +268,7 @@
     "serviceImpact": "{count, plural, one {If {service} goes down, # project is affected.} other {If {service} goes down, # projects are affected.}}",
     "projectUse": "{count, plural, =0 {{project} uses no service.} one {{project} uses # service.} other {{project} uses # services.}}",
     "projectCount": "{count, plural, one {# project} other {# projects}}",
-    "vulnerability": "{severity} · {count, plural, one {# package} other {# packages}}",
+    "vulnerability": "{severity} · {count, plural, one {# dependency} other {# dependencies}}",
     "empty": "No project to show",
     "emptyDescription": "The map is built from the tracked projects.",
     "tooNarrow": "The map needs a wider screen",
@@ -274,7 +343,8 @@
   "Environments": {
     "all": "All environments",
     "production": "Production",
-    "preview": "Preview"
+    "preview": "Preview",
+    "development": "Development"
   },
   "Usages": {
     "repository": "Repository",
@@ -354,13 +424,15 @@
     "archived": "Archived",
     "fork": "Fork",
     "gone": "Not found",
+    "ciUnread": "CI not read",
+    "ciUnreadReason": "The GitHub token lacks the Actions read permission: a CI failure would not be reported.",
     "save": "Save and scan",
     "chooseOne": "Choose at least one repository",
     "changes": "{added, plural, =0 {} one {# repository added} other {# repositories added}}{added, plural, =0 {} other {{removed, plural, =0 {} other {, }}}}{removed, plural, =0 {} one {# repository removed} other {# repositories removed}}",
     "tokenMissing": "No read token. One is enough, GitHub or GitLab.",
     "unread": "{platform} repositories not read. {reason}",
     "tokenHelp": {
-      "github": "Create a read-only fine-grained token (Contents, Deployments and Metadata), set it as GITHUB_TOKEN, then restart Astro.",
+      "github": "Create a read-only fine-grained token (Actions, Contents, Deployments and Metadata), set it as GITHUB_TOKEN, then restart Astro.",
       "gitlab": "Create a fine-grained token with only the Read permission on Project, Commit, Repository, Environment and Deployment, then on Project in the User tab. Set it as GITLAB_TOKEN, then restart Astro."
     },
     "createToken": "Create a {platform} token",

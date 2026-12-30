@@ -20,7 +20,13 @@ function offered(externalId: string, values: Partial<OfferedRepository> = {}): O
 }
 
 function tracked(externalId: string, platform = 'github') {
-  return { id: `id-${externalId}`, platform, externalId, fullName: `owner/${externalId}` }
+  return {
+    id: `id-${externalId}`,
+    platform,
+    externalId,
+    fullName: `owner/${externalId}`,
+    isCiUnread: false,
+  }
 }
 
 describe('the chosen repositories', () => {
@@ -32,7 +38,11 @@ describe('the chosen repositories', () => {
       offered('archived', { isArchived: true }),
       offered('fork', { isFork: true }),
     ]
-    const rows = listRepositoryRows([{ platform: 'github', failure: null, repositories }], [], NOW)
+    const rows = listRepositoryRows(
+      [{ platform: 'github', failure: null, canReadCi: true, repositories }],
+      [],
+      NOW,
+    )
 
     expect([...listChosenKeys(rows)]).toEqual(['github/recent'])
   })
@@ -43,12 +53,13 @@ describe('the chosen repositories', () => {
         {
           platform: 'github',
           failure: null,
+          canReadCi: true,
           repositories: [
             offered('one', { pushedAt: new Date('2026-11-01T10:00:00Z') }),
             offered('two'),
           ],
         },
-        { platform: 'gitlab', failure: 'unavailable', repositories: [] },
+        { platform: 'gitlab', failure: 'unavailable', canReadCi: false, repositories: [] },
       ],
       [tracked('one'), tracked('deleted'), tracked('unread', 'gitlab')],
       NOW,
@@ -71,7 +82,7 @@ describe('the chosen repositories', () => {
     ])
     const offers = ['new', 'back', 'dropped'].map((id) => offered(id))
     const rows = listRepositoryRows(
-      [{ platform: 'github', failure: null, repositories: offers }],
+      [{ platform: 'github', failure: null, canReadCi: true, repositories: offers }],
       [tracked('back'), tracked('dropped'), tracked('deleted')],
       NOW,
     )
@@ -82,9 +93,20 @@ describe('the chosen repositories', () => {
 
 it('explains why the repositories of a disconnected platform cannot be read', () => {
   const failures = listPlatformFailures(
-    [{ platform: 'github', failure: null, repositories: [] }],
+    [{ platform: 'github', failure: null, canReadCi: true, repositories: [] }],
     [tracked('one'), tracked('two', 'gitlab'), tracked('three', 'gitlab')],
   )
 
   expect(failures).toEqual([{ platform: 'gitlab', failure: 'unauthorized' }])
+})
+
+it.each([
+  ['the platform refuses it', true, true, true],
+  ['the platform has no CI reading', false, true, false],
+  ['it was read', true, false, false],
+])('tells whether the CI is unread when %s', (_case, canReadCi, isCiUnread, expected) => {
+  const offer = { platform: 'github', failure: null, canReadCi, repositories: [offered('app')] }
+  const rows = listRepositoryRows([offer], [{ ...tracked('app'), isCiUnread }], NOW)
+
+  expect(rows.map((row) => row.isCiUnread)).toEqual([expected])
 })

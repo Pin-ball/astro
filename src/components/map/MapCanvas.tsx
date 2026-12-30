@@ -76,13 +76,13 @@ export function MapCanvas({
   function describeProject({
     production,
     severity,
-    vulnerablePackageCount,
+    vulnerableDependencyCount,
   }: GraphProject): CardSubtitle {
     if (highlight === 'vulnerable' && severity) {
       return {
         subtitle: t('Map.vulnerability', {
           severity: t(`Severities.${severity}`),
-          count: vulnerablePackageCount,
+          count: vulnerableDependencyCount,
         }),
         subtitleTone: severity,
       }

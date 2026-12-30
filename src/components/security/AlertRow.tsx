@@ -7,11 +7,17 @@ import { useState } from 'react'
 type AlertRowProps = {
   readonly summary: ReactNode
   readonly isNested?: boolean
+  readonly isOpenByDefault?: boolean
   readonly children: ReactNode
 }
 
-export function AlertRow({ summary, isNested = false, children }: AlertRowProps) {
-  const [isOpen, setIsOpen] = useState(false)
+export function AlertRow({
+  summary,
+  isNested = false,
+  isOpenByDefault = false,
+  children,
+}: AlertRowProps) {
+  const [isOpen, setIsOpen] = useState(isOpenByDefault)
 
   return (
     <li className={cn(isOpen && !isNested && 'bg-hover/50')}>

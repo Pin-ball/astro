@@ -1,4 +1,3 @@
-import type { ProjectState } from '@src/domain/projectState'
 import { describeSecurity, groupByDependency } from '@src/domain/security'
 import type { SupportEnd } from '@src/domain/supportEnd'
 import { expect, it } from 'vitest'
@@ -6,35 +5,14 @@ import { createAdvisory, createRepository, createVulnerablePackage } from './sec
 
 const NOW = new Date('2026-12-30T00:00:00Z')
 
-it.each<[ProjectState, boolean, string, string | null]>([
-  ['active', true, 'critical', null],
-  ['active', false, 'high', 'development'],
-  ['paused', true, 'high', 'paused'],
-  ['paused', false, 'high', 'paused'],
-])('%s project, production %s: %s', (state, isProduction, severity, reduction) => {
+it.each([true, false])('keeps the severity of the advisory, production %s', (isProduction) => {
   const repositories = [
     createRepository({ vulnerablePackages: [createVulnerablePackage({ isProduction })] }),
   ]
 
-  const { production, development } = describeSecurity({ repositories, state }, NOW)
+  const { production, development } = describeSecurity({ repositories }, NOW)
 
-  expect([...production, ...development]).toMatchObject([
-    { isProduction, severity, advisedSeverity: 'critical', reduction },
-  ])
-})
-
-it('keeps a low severity as it is, without a reason', () => {
-  const vulnerable = createVulnerablePackage({
-    isProduction: false,
-    advisories: [createAdvisory({ severity: 'low' })],
-  })
-
-  const { development } = describeSecurity(
-    { repositories: [createRepository({ vulnerablePackages: [vulnerable] })], state: 'active' },
-    NOW,
-  )
-
-  expect(development).toMatchObject([{ severity: 'low', reduction: null }])
+  expect([...production, ...development]).toMatchObject([{ isProduction, severity: 'critical' }])
 })
 
 it('advises the highest known fix, with the worst advisory first', () => {
@@ -47,7 +25,7 @@ it('advises the highest known fix, with the worst advisory first', () => {
   })
 
   const { production } = describeSecurity(
-    { repositories: [createRepository({ vulnerablePackages: [vulnerable] })], state: 'active' },
+    { repositories: [createRepository({ vulnerablePackages: [vulnerable] })] },
     NOW,
   )
 
@@ -76,7 +54,7 @@ it.each([
   }
 
   const { supportAlerts } = describeSecurity(
-    { repositories: [createRepository({ supportEnds: [supportEnd] })], state: 'active' },
+    { repositories: [createRepository({ supportEnds: [supportEnd] })] },
     NOW,
   )
 
@@ -88,7 +66,7 @@ it('is audited only when every repository is', () => {
   const unaudited = createRepository({ isAudited: false })
 
   const isAudited = [[], [audited, unaudited], [audited]].map(
-    (repositories) => describeSecurity({ repositories, state: 'active' }, NOW).isAudited,
+    (repositories) => describeSecurity({ repositories }, NOW).isAudited,
   )
 
   expect(isAudited).toEqual([false, false, true])
@@ -101,7 +79,7 @@ it('shows once what two repositories share, in production first', () => {
   })
 
   const { production, development } = describeSecurity(
-    { repositories: [inProduction, inDevelopment], state: 'active' },
+    { repositories: [inProduction, inDevelopment] },
     NOW,
   )
 
@@ -119,7 +97,7 @@ it('groups packages by the dependency that installs them, the worst then the lar
   ]
 
   const { production } = describeSecurity(
-    { repositories: [createRepository({ vulnerablePackages })], state: 'active' },
+    { repositories: [createRepository({ vulnerablePackages })] },
     NOW,
   )
   const groups = groupByDependency(production)
@@ -141,34 +119,9 @@ it('counts once an advisory shared by two versions of a package', () => {
   ]
 
   const { production } = describeSecurity(
-    { repositories: [createRepository({ vulnerablePackages })], state: 'active' },
+    { repositories: [createRepository({ vulnerablePackages })] },
     NOW,
   )
 
   expect(groupByDependency(production)).toMatchObject([{ name: 'app', advisoryCount: 3 }])
-})
-
-it('puts a lowered package before one that was low from the start', () => {
-  const vulnerablePackages = [
-    createVulnerablePackage({
-      name: 'ajv',
-      isProduction: false,
-      advisories: [createAdvisory({ severity: 'low' })],
-    }),
-    createVulnerablePackage({
-      name: 'ws',
-      isProduction: false,
-      advisories: [createAdvisory({ severity: 'moderate' })],
-    }),
-  ]
-
-  const { development } = describeSecurity(
-    { repositories: [createRepository({ vulnerablePackages })], state: 'active' },
-    NOW,
-  )
-
-  expect(development).toMatchObject([
-    { name: 'ws', severity: 'low', reduction: 'development' },
-    { name: 'ajv', severity: 'low', reduction: null },
-  ])
 })

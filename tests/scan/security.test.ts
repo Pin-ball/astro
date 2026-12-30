@@ -71,6 +71,7 @@ it(
           advisories: ADVISORIES,
         },
       ],
+      pendingFixes: [],
       supportEnds: [
         {
           product: 'nodejs',
@@ -106,6 +107,7 @@ it(
     expect(lastReading?.security).toEqual({
       isAudited: false,
       vulnerablePackages: [],
+      pendingFixes: [],
       supportEnds: [],
     })
   }),

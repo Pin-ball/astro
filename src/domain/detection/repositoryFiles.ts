@@ -48,6 +48,10 @@ function isDependencyFile(path: string): boolean {
   return isMainCode(path) && (isLockfile(path) || isNodeVersionFile(path) || isRegistryFile(path))
 }
 
+export function listDependencyFiles(paths: readonly string[]): string[] {
+  return paths.filter((path) => isAuthored(path) && isDependencyFile(path))
+}
+
 export function listFilesToRead(paths: readonly string[]): string[] {
   return paths.filter(
     (path) =>

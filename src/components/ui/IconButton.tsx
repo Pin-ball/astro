@@ -10,13 +10,21 @@ type ElementProps =
 type IconButtonProps = ElementProps & {
   readonly label: string
   readonly detail?: string | undefined
+  readonly isActive?: boolean
 }
 
-export function IconButton({ label, detail, className, ...props }: IconButtonProps) {
+export function IconButton({
+  label,
+  detail,
+  isActive = false,
+  className,
+  ...props
+}: IconButtonProps) {
   const shared = {
     'aria-label': label,
     className: cn(
       'text-muted-foreground hover:bg-accent hover:text-foreground data-popup-open:bg-accent data-popup-open:text-foreground relative grid size-7.5 shrink-0 place-items-center rounded-md [&_svg]:size-4',
+      isActive && 'text-foreground',
       className,
     ),
   }

@@ -1,14 +1,20 @@
 'use client'
 
+import { Tag } from '@src/components/ui/Tag'
 import { PATHS } from '@src/paths'
-import { Folder, Layers, Network, Settings } from 'lucide-react'
+import { Folder, Inbox, Layers, Network, Settings } from 'lucide-react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { Logo } from './Logo'
 import { SidebarItem } from './SidebarItem'
 
-export function Sidebar({ scanButton }: { scanButton: ReactNode }) {
+type SidebarProps = {
+  readonly criticalCount: number
+  readonly scanButton: ReactNode
+}
+
+export function Sidebar({ criticalCount, scanButton }: SidebarProps) {
   const t = useTranslations('Sidebar')
 
   return (
@@ -24,6 +30,20 @@ export function Sidebar({ scanButton }: { scanButton: ReactNode }) {
         aria-label={t('label')}
         className="max-tablet:mt-0 max-tablet:flex-row mt-3.5 flex flex-col gap-0.5"
       >
+        <SidebarItem
+          href={PATHS.toDo.list}
+          label={t('toDo')}
+          hint={criticalCount > 0 ? t('critical', { count: criticalCount }) : undefined}
+          badge={
+            criticalCount > 0 && (
+              <Tag tone="critical">
+                <span aria-hidden="true">{criticalCount}</span>
+                <span className="sr-only">{t('critical', { count: criticalCount })}</span>
+              </Tag>
+            )
+          }
+          icon={<Inbox />}
+        />
         <SidebarItem href={PATHS.projects.list} label={t('projects')} icon={<Folder />} />
         <SidebarItem href={PATHS.services.list} label={t('services')} icon={<Layers />} />
         <div className="max-tablet:hidden">

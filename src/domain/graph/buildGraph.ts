@@ -5,7 +5,11 @@ import { activeLinks } from '@src/domain/link'
 import type { Project } from '@src/domain/project'
 import { countOpenQuestions, isHosted, projectLook } from '@src/domain/project'
 import type { ProjectLook } from '@src/domain/projectLook'
-import { findWorstSeverity, listProductionAlerts } from '@src/domain/security'
+import {
+  findWorstSeverity,
+  listProductionAlerts,
+  summarizeVulnerabilities,
+} from '@src/domain/security'
 import type { ServiceSummary } from '@src/domain/service'
 import type { Usage } from '@src/domain/usage'
 import { USAGES } from '@src/domain/usage'
@@ -18,7 +22,7 @@ export type GraphProject = Pick<Project, 'id' | 'name' | 'state'> & {
   readonly production: ProductionState | null
   readonly openQuestionCount: number
   readonly severity: Severity | null
-  readonly vulnerablePackageCount: number
+  readonly vulnerableDependencyCount: number
 }
 
 export type GraphService = ServiceSummary & {
@@ -112,8 +116,6 @@ function listServices(projects: readonly SourceProject[], links: readonly GraphL
 }
 
 function describeProject(project: SourceProject): GraphProject {
-  const alerts = listProductionAlerts(project)
-
   return {
     id: project.id,
     name: project.name,
@@ -123,8 +125,7 @@ function describeProject(project: SourceProject): GraphProject {
     production:
       describeProduction(project.repositories) ?? (isHosted(project) ? { kind: 'unknown' } : null),
     openQuestionCount: countOpenQuestions([project]),
-    severity: findWorstSeverity(alerts.map(({ severity }) => severity)),
-    vulnerablePackageCount: alerts.length,
+    ...summarizeVulnerabilities(project),
   }
 }
 

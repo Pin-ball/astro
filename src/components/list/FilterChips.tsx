@@ -1,6 +1,7 @@
 import type { ListSettings } from '@src/components/workspace/listSettings'
-import { X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import type { ReactNode } from 'react'
+import { RemovableChip } from './RemovableChip'
 import type { ListFilter } from './selectItems'
 import { chosenOptions } from './selectItems'
 
@@ -9,6 +10,8 @@ type FilterChipsProps<Item> = {
   readonly chosenValues: ListSettings['filters']
   readonly visibleCount: number
   readonly totalCount: number
+  readonly isCountHidden?: boolean
+  readonly sortChip?: ReactNode
   readonly onRemove: (filter: ListFilter<Item>) => void
 }
 
@@ -19,6 +22,8 @@ export function FilterChips<Item>({
   chosenValues,
   visibleCount,
   totalCount,
+  isCountHidden = false,
+  sortChip,
   onRemove,
 }: FilterChipsProps<Item>) {
   const t = useTranslations('List')
@@ -36,19 +41,16 @@ export function FilterChips<Item>({
       {filters
         .filter((filter) => chosenOptions(filter, chosenValues).length > 0)
         .map((filter) => (
-          <button
+          <RemovableChip
             key={filter.key}
-            type="button"
-            aria-label={t('removeFilter', { filter: summarize(filter) })}
-            className="bg-accent hover:bg-border flex h-6.5 max-w-full items-center gap-1.5 rounded-[7px] px-2.5"
-            onClick={() => onRemove(filter)}
-          >
-            <span className="truncate">{summarize(filter)}</span>
-            <X className="text-muted-foreground size-3.25 shrink-0" />
-          </button>
+            label={summarize(filter)}
+            removeLabel={t('removeFilter', { filter: summarize(filter) })}
+            onRemove={() => onRemove(filter)}
+          />
         ))}
+      {sortChip}
       <span role="status" className="text-muted-foreground ml-auto">
-        {t('visible', { visible: visibleCount, total: totalCount })}
+        {!isCountHidden && t('visible', { visible: visibleCount, total: totalCount })}
       </span>
     </div>
   )

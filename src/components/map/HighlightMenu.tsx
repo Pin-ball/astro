@@ -2,7 +2,6 @@ import { ChoiceMenu } from '@src/components/ui/ChoiceMenu'
 import { IconButton } from '@src/components/ui/IconButton'
 import type { Highlight } from '@src/domain/graph/emphasis'
 import { HIGHLIGHTS } from '@src/domain/graph/emphasis'
-import { cn } from '@src/lib/cn'
 import { Spotlight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
@@ -21,7 +20,7 @@ export function HighlightMenu({ current, countOf, onChange }: HighlightMenuProps
         <IconButton
           label={t('highlight')}
           detail={current === null ? undefined : t(`highlights.${current}`)}
-          className={cn(current !== null && 'bg-accent text-foreground')}
+          isActive={current !== null}
         >
           <Spotlight />
         </IconButton>

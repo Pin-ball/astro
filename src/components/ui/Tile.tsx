@@ -11,8 +11,8 @@ type TileProps = {
 
 const SIZE_CLASSES: Record<TileSize, string> = {
   small: 'size-4 rounded-sm text-[10px] [&_svg]:size-4',
-  medium: 'bg-accent size-8 rounded-[9px] text-sm [&_svg]:size-4.5',
-  large: 'bg-accent size-12 rounded-[13px] text-xl [&_svg]:size-6.5',
+  medium: 'bg-foreground/10 size-8 rounded-[9px] text-sm [&_svg]:size-4.5',
+  large: 'bg-foreground/10 size-12 rounded-[13px] text-xl [&_svg]:size-6.5',
 }
 
 export function Tile({ size = 'medium', color, children }: TileProps) {

@@ -1,6 +1,7 @@
 import type { DeployedEnvironment, DeploymentWithUrl, UnreleasedWork } from './deployment'
 import type { Evidence } from './project'
 import type { ProjectKind } from './projectLook'
+import type { FailedWorkflow, FlaggedFile } from './repositoryHealth'
 import type { SupportEnd } from './supportEnd'
 import type { Usage } from './usage'
 import type { VulnerablePackage } from './vulnerability'
@@ -34,6 +35,7 @@ export type AuditReading =
   | { readonly kind: 'unavailable' }
 
 export type RepositoryReading = RepositoryDescription & {
+  readonly pushedAt: Date | null
   readonly commit: string | null
   readonly kind: ProjectKind | null
   readonly services: readonly ServiceReading[]
@@ -42,5 +44,8 @@ export type RepositoryReading = RepositoryDescription & {
   readonly unreleased: UnreleasedWork | null
   readonly audit: AuditReading
   readonly supportEnds: readonly SupportEnd[] | null
+  readonly pendingFixes: readonly VulnerablePackage[] | null
+  readonly flaggedFiles: readonly FlaggedFile[] | null
+  readonly failedWorkflows: readonly FailedWorkflow[] | null
   readonly isCodePartial: boolean
 }

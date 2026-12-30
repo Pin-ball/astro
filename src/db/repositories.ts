@@ -69,10 +69,15 @@ async function trackRepository(
 export async function readTrackedRepositories(
   database: DatabaseSession,
 ): Promise<TrackedRepository[]> {
-  return database.orm.public.Repository.where({ isTracked: true })
+  const repositories = await database.orm.public.Repository.where({ isTracked: true })
     .orderBy((repository) => repository.fullName.asc())
-    .select('id', 'platform', 'externalId', 'fullName')
+    .select('id', 'platform', 'externalId', 'fullName', 'analyzedCommit', 'areWorkflowsRead')
     .all()
+
+  return repositories.map(({ analyzedCommit, areWorkflowsRead, ...repository }) => ({
+    ...repository,
+    isCiUnread: analyzedCommit !== null && !areWorkflowsRead,
+  }))
 }
 
 export async function saveTrackedRepositories(

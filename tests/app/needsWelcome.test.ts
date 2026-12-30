@@ -27,7 +27,13 @@ const PROJECT: Project = {
   links: [],
   questions: [],
 }
-const REPOSITORY = { id: 'id', platform: 'github', externalId: '1', fullName: 'owner/one' }
+const REPOSITORY = {
+  id: 'id',
+  platform: 'github',
+  externalId: '1',
+  fullName: 'owner/one',
+  isCiUnread: false,
+}
 
 beforeEach(() => {
   vi.mocked(readDatabaseStatus).mockResolvedValue({ state: 'ready' })

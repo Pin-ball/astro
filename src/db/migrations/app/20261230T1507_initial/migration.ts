@@ -1,6 +1,6 @@
 #!/usr/bin/env -S node
-import type { Contract as End } from '../../snapshots/5399405d334dd79904e84480966fd1ef2fa02e0f4c305e9d7059babd85649d8c/contract';
-import endContract from '../../snapshots/5399405d334dd79904e84480966fd1ef2fa02e0f4c305e9d7059babd85649d8c/contract.json' with { type: 'json' };
+import type { Contract as End } from '../../snapshots/3ce5bf283cba1dd039f429f3fdf3ca4ce02a0789619a7fa5caddeb6c97af31be/contract';
+import endContract from '../../snapshots/3ce5bf283cba1dd039f429f3fdf3ca4ce02a0789619a7fa5caddeb6c97af31be/contract.json' with { type: 'json' };
 import {
   Migration,
   MigrationCLI,
@@ -66,6 +66,40 @@ export default class M extends Migration<never, End> {
       }),
       this.createTable({
         schema: 'public',
+        table: 'failed_workflows',
+        columns: [
+          col('failedAt', 'timestamptz(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+          col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('name', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('path', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('repositoryId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('url', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+        ],
+        constraints: [primaryKey(['id'])],
+      }),
+      this.createTable({
+        schema: 'public',
+        table: 'flagged_files',
+        columns: [
+          col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('kind', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('path', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('repositoryId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('url', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+        ],
+        constraints: [
+          primaryKey(['id']),
+          checkExpression(
+            'flagged_files_kind_check_991ef423',
+            sql`"kind" IN ('committedEnv', 'competingLockfile')`,
+          ),
+        ],
+      }),
+      this.createTable({
+        schema: 'public',
         table: 'links',
         columns: [
           col('createdAt', 'timestamptz(3)', {
@@ -116,6 +150,18 @@ export default class M extends Migration<never, End> {
             sql`"detectionKey" IS NOT NULL OR "manualUsage" IS NOT NULL`,
           ),
         ],
+      }),
+      this.createTable({
+        schema: 'public',
+        table: 'platform_tokens',
+        columns: [
+          col('expiresAt', 'timestamptz(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+          col('platform', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+        ],
+        constraints: [primaryKey(['platform'])],
       }),
       this.createTable({
         schema: 'public',
@@ -183,6 +229,11 @@ export default class M extends Migration<never, End> {
         table: 'repositories',
         columns: [
           col('analyzedCommit', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('areWorkflowsRead', 'bool', {
+            notNull: true,
+            default: lit(false),
+            codecRef: { codecId: 'pg/bool@1' },
+          }),
           col('comparisonUrl', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('createdAt', 'timestamptz(3)', {
             notNull: true,
@@ -203,6 +254,9 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: 'pg/bool@1' },
           }),
           col('platform', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('pushedAt', 'timestamptz(3)', {
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
           col('unreleasedCount', 'int4', { codecRef: { codecId: 'pg/int4@1' } }),
           col('updatedAt', 'timestamptz(3)', {
             notNull: true,
@@ -314,6 +368,42 @@ export default class M extends Migration<never, End> {
       }),
       this.createTable({
         schema: 'public',
+        table: 'set_asides',
+        columns: [
+          col('actionId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('createdAt', 'timestamptz(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+          col('knownAdvisories', 'text[]', {
+            notNull: true,
+            codecRef: { codecId: 'pg/text@1', many: true },
+          }),
+          col('level', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('reason', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('until', 'timestamptz(3)', {
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+        ],
+        constraints: [
+          primaryKey(['actionId']),
+          checkExpression('set_aside_outcome_a18a0403', sql`num_nonnulls("until", "reason") = 1`),
+          checkExpression(
+            'set_asides_knownAdvisories_elem_not_null_d916ccd3',
+            sql`array_position("knownAdvisories", NULL) IS NULL`,
+          ),
+          checkExpression(
+            'set_asides_level_check_600134b9',
+            sql`"level" IN ('critical', 'high', 'moderate', 'low', 'info')`,
+          ),
+          checkExpression(
+            'set_asides_reason_check_ccd0a1cd',
+            sql`"reason" IN ('acceptedRisk', 'falseAlarm', 'notConcerned')`,
+          ),
+        ],
+      }),
+      this.createTable({
+        schema: 'public',
         table: 'support_ends',
         columns: [
           col('advisedVersion', 'text', { codecRef: { codecId: 'pg/text@1' } }),
@@ -382,6 +472,11 @@ export default class M extends Migration<never, End> {
           col('cve', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('fixedVersion', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('isPendingFix', 'bool', {
+            notNull: true,
+            default: lit(false),
+            codecRef: { codecId: 'pg/bool@1' },
+          }),
           col('isProduction', 'bool', { notNull: true, codecRef: { codecId: 'pg/bool@1' } }),
           col('manager', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('package', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
@@ -454,6 +549,18 @@ export default class M extends Migration<never, End> {
         schema: 'public',
         table: 'evidence',
         index: 'evidence_repositoryId_idx_dce7a8ba',
+        columns: ['repositoryId'],
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'failed_workflows',
+        index: 'failed_workflows_repositoryId_idx_dce7a8ba',
+        columns: ['repositoryId'],
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'flagged_files',
+        index: 'flagged_files_repositoryId_idx_dce7a8ba',
         columns: ['repositoryId'],
       }),
       this.createIndex({
@@ -552,6 +659,26 @@ export default class M extends Migration<never, End> {
           name: 'evidence_linkId_fkey',
           columns: ['linkId'],
           references: { schema: 'public', table: 'links', columns: ['id'] },
+          onDelete: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'failed_workflows',
+        foreignKey: {
+          name: 'failed_workflows_repositoryId_fkey',
+          columns: ['repositoryId'],
+          references: { schema: 'public', table: 'repositories', columns: ['id'] },
+          onDelete: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'flagged_files',
+        foreignKey: {
+          name: 'flagged_files_repositoryId_fkey',
+          columns: ['repositoryId'],
+          references: { schema: 'public', table: 'repositories', columns: ['id'] },
           onDelete: 'cascade',
         },
       }),

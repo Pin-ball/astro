@@ -1,12 +1,13 @@
 import { Block } from '@src/components/detail/Block'
 import { Card } from '@src/components/detail/Card'
 import { CardRow } from '@src/components/detail/CardRow'
+import { StatusRow } from '@src/components/detail/StatusRow'
 import { ProjectIcon } from '@src/components/icons/ProjectIcon'
 import { compareNames } from '@src/domain/compareNames'
 import type { Service } from '@src/domain/service'
 import { countDependentProjects, dependentLinks } from '@src/domain/service'
 import { PATHS } from '@src/paths'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, Folder } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useUsageLabel } from './useUsageLabel'
 
@@ -20,7 +21,9 @@ export function DependentProjects({ service }: { service: Service }) {
   return (
     <Block title={t('Services.usedBy')} count={countDependentProjects(service.links)}>
       {links.length === 0 ? (
-        <p className="text-muted-foreground">{t('Services.unused')}</p>
+        <Card>
+          <StatusRow icon={<Folder />}>{t('Services.unused')}</StatusRow>
+        </Card>
       ) : (
         <Card>
           {links.map(({ id, project, usage, resource, environment }) => (

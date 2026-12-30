@@ -2,15 +2,17 @@ import { ConnectorError } from '@src/connectors/ConnectorError'
 import type { Connector, RemoteRepository } from '@src/connectors/contract'
 import { encodePath, listFilePaths } from '@src/connectors/repositoryPaths'
 import type { RequestAccess } from '@src/connectors/request'
-import { requestJson, requestPages, requestText } from '@src/connectors/request'
+import { requestHeader, requestJson, requestPages, requestText } from '@src/connectors/request'
 import type { RepositoryReference } from '@src/domain/repositoryReading'
 import { readEnvironments } from './readEnvironments'
+import { readFailedWorkflows } from './readFailedWorkflows'
 import type { GithubRepository } from './schemas'
 import { COMMIT, COMPARISON, REPOSITORIES, REPOSITORY, TREE } from './schemas'
 
 const API_URL = 'https://api.github.com'
 const SITE_URL = 'https://github.com'
 const RAW_CONTENT = 'application/vnd.github.raw+json'
+const EXPIRY_HEADER = 'github-authentication-token-expiration'
 const EMPTY_REPOSITORY_STATUS = 409
 
 function apiUrl({ fullName }: RepositoryReference, path: string): URL {
@@ -122,6 +124,16 @@ export function connectGithub(token: string): Connector {
 
       listEnvironments: (repository) =>
         readEnvironments(apiUrl(repository, '/deployments'), access),
+
+      listFailedWorkflows: (repository) =>
+        readFailedWorkflows(apiUrl(repository, '/actions'), access, repository.defaultBranch),
+    },
+
+    findTokenExpiry: async () => {
+      const text = await requestHeader(new URL(`${API_URL}/rate_limit`), access, EXPIRY_HEADER)
+      const expiresAt = new Date(text ?? '')
+
+      return Number.isNaN(expiresAt.getTime()) ? null : expiresAt
     },
   }
 }

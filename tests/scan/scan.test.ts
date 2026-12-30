@@ -1,33 +1,18 @@
 import type { Transaction } from '@src/db/client'
 import { linkService, recordRejection, updateLink } from '@src/db/links'
 import { readProjects, updateProject } from '@src/db/projects'
-import type { DeployedEnvironment, Deployment } from '@src/domain/deployment'
+import type { Deployment } from '@src/domain/deployment'
 import type { ProjectLink } from '@src/domain/project'
 import type { Usage } from '@src/domain/usage'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createNamedProject } from '../db/createNamedProject'
 import { inRolledBackTransaction } from '../db/inRolledBackTransaction'
 import type { FakeRepository } from './createFakePlatform'
-import { fakeRepository } from './createFakePlatform'
+import { DEPLOYMENT, fakeRepository, PRODUCTION } from './createFakePlatform'
 import { onlyProject } from './onlyProject'
 import { trackAndScan } from './trackAndScan'
 
 const SECRET = 'xkeysib-A1b2C3d4E5f6G7h8'
-
-const DEPLOYMENT: Deployment = {
-  commit: 'online',
-  status: 'succeeded',
-  address: 'https://app-1a2b.vercel.app',
-  createdAt: new Date('2026-12-01T10:00:00Z'),
-}
-
-const PRODUCTION: DeployedEnvironment = {
-  name: 'Production',
-  isProduction: true,
-  latest: DEPLOYMENT,
-  online: DEPLOYMENT,
-  isTruncated: false,
-}
 
 async function findLink(transaction: Transaction, serviceName: string): Promise<ProjectLink> {
   const { links } = await onlyProject(transaction)

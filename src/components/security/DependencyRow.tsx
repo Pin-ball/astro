@@ -2,7 +2,6 @@ import { Tile } from '@src/components/ui/Tile'
 import { listUpdateCommands } from '@src/domain/dependencies/updateCommands'
 import type { DependencyAlert } from '@src/domain/security'
 import { ShieldAlert } from 'lucide-react'
-import { useTranslations } from 'next-intl'
 import { AdvisoryCount } from './AdvisoryCount'
 import { AdvisoryList } from './AdvisoryList'
 import { AlertRow } from './AlertRow'
@@ -13,7 +12,6 @@ import { UpdateCommandLine } from './UpdateCommandLine'
 import { useVersionLabel } from './useVersionLabel'
 
 export function DependencyRow({ alert }: { alert: DependencyAlert }) {
-  const t = useTranslations()
   const labelOfVersion = useVersionLabel()
   const { name, severity, packages, advisoryCount } = alert
   const [worstPackage] = packages
@@ -55,19 +53,12 @@ export function DependencyRow({ alert }: { alert: DependencyAlert }) {
         {listUpdateCommands(name, packages).map((command) => (
           <UpdateCommandLine key={command.text} command={command} />
         ))}
-        {worstPackage?.reduction && (
-          <p className="text-muted-foreground">
-            {t(`Security.reductions.${worstPackage.reduction}`, {
-              severity: t(`Severities.${worstPackage.advisedSeverity}`),
-            })}
-          </p>
-        )}
         {onlyPackage && <AdvisoryList alert={onlyPackage} />}
       </div>
       {!onlyPackage && (
         <ul className="pb-2">
           {packages.map((item) => (
-            <PackageRow key={`${item.name}@${item.version}`} alert={item} />
+            <PackageRow key={`${item.name}@${item.version}`} alert={item} isNested />
           ))}
         </ul>
       )}

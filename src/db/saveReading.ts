@@ -2,6 +2,7 @@ import type { RepositoryReading } from '@src/domain/repositoryReading'
 import type { DatabaseSession } from './client'
 import { saveDeployments, saveUnreleased } from './deployments'
 import { saveDetectedLinks } from './detectedLinks'
+import { saveHealth } from './health'
 import { lockProjects, lockServices } from './lockTable'
 import { saveDescription } from './repositories'
 import type { RunningStep } from './scans'
@@ -33,6 +34,7 @@ export async function saveReading(
     if (!isOnlineVersionCut) await saveUnreleased(transaction, repositoryId, reading.unreleased)
 
     await saveSecurity(transaction, repositoryId, reading)
+    await saveHealth(transaction, repositoryId, reading)
 
     const attachments = await transaction.orm.public.ProjectRepository.where({ repositoryId }).all()
     let newLinks = 0
@@ -52,6 +54,7 @@ export async function saveReading(
         reading.isCodePartial ||
         reading.audit.kind === 'unavailable' ||
         reading.supportEnds === null ||
+        reading.pendingFixes === null ||
         reading.environments.some(({ isTruncated }) => isTruncated),
       newLinks,
       missingLinks,

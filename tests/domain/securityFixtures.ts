@@ -38,6 +38,15 @@ export function createRepository(security: Partial<RepositorySecurity> = {}): Pr
     lastCommit: null,
     environments: [],
     unreleased: null,
-    security: { isAudited: true, vulnerablePackages: [], supportEnds: [], ...security },
+    pushedAt: null,
+    flaggedFiles: [],
+    failedWorkflows: null,
+    security: {
+      isAudited: true,
+      vulnerablePackages: [],
+      pendingFixes: [],
+      supportEnds: [],
+      ...security,
+    },
   }
 }

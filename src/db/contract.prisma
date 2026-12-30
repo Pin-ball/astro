@@ -100,6 +100,22 @@ enum Severity {
   low = "low"
 }
 
+enum ActionLevel {
+  @@type("pg/text@1")
+  critical = "critical"
+  high = "high"
+  moderate = "moderate"
+  low = "low"
+  info = "info"
+}
+
+enum IgnoreReason {
+  @@type("pg/text@1")
+  acceptedRisk = "acceptedRisk"
+  falseAlarm = "falseAlarm"
+  notConcerned = "notConcerned"
+}
+
 enum PackageManager {
   @@type("pg/text@1")
   npm = "npm"
@@ -110,6 +126,12 @@ enum RuntimeProduct {
   @@type("pg/text@1")
   nodejs = "nodejs"
   nextjs = "nextjs"
+}
+
+enum FlaggedFileKind {
+  @@type("pg/text@1")
+  committedEnv = "committedEnv"
+  competingLockfile = "competingLockfile"
 }
 
 model Project {
@@ -182,6 +204,8 @@ model Repository {
   unreleasedCount   Int?
   comparisonUrl     String?
   isAudited         Boolean             @default(false)
+  pushedAt          DateTime?
+  areWorkflowsRead  Boolean             @default(false)
   isTracked         Boolean             @default(true)
   createdAt         temporal.CreatedAt
   updatedAt         temporal.UpdatedAt
@@ -192,6 +216,8 @@ model Repository {
   unreleasedCommits UnreleasedCommit[]
   vulnerabilities   Vulnerability[]
   supportEnds       SupportEnd[]
+  flaggedFiles      FlaggedFile[]
+  failedWorkflows   FailedWorkflow[]
   scanSteps         ScanStep[]
 
   @@unique([platform, externalId])
@@ -280,6 +306,7 @@ model Vulnerability {
   package      String
   version      String
   isProduction Boolean
+  isPendingFix Boolean        @default(false)
   path         String[]
   advisory     String
   cve          String?
@@ -303,6 +330,48 @@ model SupportEnd {
   repository     Repository     @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 
   @@map("support_ends")
+}
+
+model FlaggedFile {
+  id           String          @id @onCreate(uuid(7))
+  repositoryId String
+  kind         FlaggedFileKind
+  path         String
+  url          String
+  repository   Repository      @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@map("flagged_files")
+}
+
+model FailedWorkflow {
+  id           String     @id @onCreate(uuid(7))
+  repositoryId String
+  path         String
+  name         String
+  url          String
+  failedAt     DateTime
+  repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@map("failed_workflows")
+}
+
+model PlatformToken {
+  platform  String   @id
+  expiresAt DateTime
+
+  @@map("platform_tokens")
+}
+
+model SetAside {
+  actionId        String             @id
+  level           ActionLevel
+  knownAdvisories String[]
+  until           DateTime?
+  reason          IgnoreReason?
+  createdAt       temporal.CreatedAt
+
+  @@check(expression: sql`num_nonnulls("until", "reason") = 1`, name: "set_aside_outcome")
+  @@map("set_asides")
 }
 
 model Scan {

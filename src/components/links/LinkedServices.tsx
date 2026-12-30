@@ -1,17 +1,16 @@
 import { Block } from '@src/components/detail/Block'
 import { Card } from '@src/components/detail/Card'
+import { StatusRow } from '@src/components/detail/StatusRow'
 import { useFocusOnClose } from '@src/components/forms/useFocusOnClose'
 import { IconButton } from '@src/components/ui/IconButton'
 import { activeLinks } from '@src/domain/link'
 import type { Project } from '@src/domain/project'
-import { isProjectSource } from '@src/domain/project'
 import type { KnownService } from '@src/domain/service'
-import { Plus } from 'lucide-react'
+import { Layers, Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { ActiveLink } from './ActiveLink'
-import { LinkRow } from './LinkRow'
 import { NewLink } from './NewLink'
 import { OpenQuestions } from './OpenQuestions'
+import { ServiceLinkRow } from './ServiceLinkRow'
 import { SetAsideItems } from './SetAsideItems'
 import { useNewLinkDraft } from './useNewLinkDraft'
 
@@ -46,17 +45,15 @@ export function LinkedServices({ project, services }: LinkedServicesProps) {
             {openQuestions.length > 0 && (
               <OpenQuestions questions={openQuestions} links={shownLinks} services={services} />
             )}
-            {shownLinks.map((link) =>
-              isProjectSource(link) ? (
-                <LinkRow key={link.id} link={link} />
-              ) : (
-                <ActiveLink key={link.id} link={link} />
-              ),
-            )}
+            {shownLinks.map((link) => (
+              <ServiceLinkRow key={link.id} link={link} />
+            ))}
           </Card>
         )}
         {shownLinks.length === 0 && openQuestions.length === 0 && !draft.isOpen && (
-          <p className="text-muted-foreground">{t('empty')}</p>
+          <Card>
+            <StatusRow icon={<Layers />}>{t('empty')}</StatusRow>
+          </Card>
         )}
       </Block>
       <SetAsideItems links={rejectedLinks} questions={dismissedQuestions} />

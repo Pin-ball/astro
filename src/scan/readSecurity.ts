@@ -1,24 +1,14 @@
-import { ConnectorError } from '@src/connectors/ConnectorError'
 import type { SecuritySources } from '@src/connectors/contract'
 import type { InstalledPackage } from '@src/domain/dependencies/installedPackage'
 import type { AuditReading, RepositoryReading } from '@src/domain/repositoryReading'
 import type { Runtime } from '@src/domain/supportEnd'
+import { nullWhenUnavailable } from './nullWhenUnavailable'
 
 type SecurityInput = {
   readonly isTruncated: boolean
   readonly isComplete: boolean
   readonly packages: readonly InstalledPackage[] | null
   readonly runtimes: readonly Runtime[]
-}
-
-async function nullWhenUnavailable<Value>(reading: Promise<Value>): Promise<Value | null> {
-  try {
-    return await reading
-  } catch (error) {
-    if (error instanceof ConnectorError) return null
-
-    throw error
-  }
 }
 
 async function audit(

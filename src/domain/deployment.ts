@@ -60,7 +60,9 @@ export function hasFailedOrPendingDeployment({ latest }: LiveEnvironment): boole
   return latest.status === 'failed' || latest.status === 'pending'
 }
 
-export function findProduction(environments: readonly LiveEnvironment[]): LiveEnvironment | null {
+export function findProduction<Item extends Pick<DeployedEnvironment, 'isProduction' | 'online'>>(
+  environments: readonly Item[],
+): Item | null {
   const productions = environments.filter(({ isProduction }) => isProduction)
 
   return productions.find(({ online }) => online !== null) ?? productions[0] ?? null

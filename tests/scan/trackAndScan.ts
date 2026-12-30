@@ -1,3 +1,4 @@
+import type { ConnectorError } from '@src/connectors/ConnectorError'
 import type { SecuritySources } from '@src/connectors/contract'
 import type { DatabaseSession } from '@src/db/client'
 import { startScan } from '@src/db/scans'
@@ -19,8 +20,9 @@ export async function trackAndScan(
   database: DatabaseSession,
   repositories: readonly FakeRepository[],
   security: SecuritySources = SAFE,
+  tokenExpiry: Date | null | ConnectorError = null,
 ): Promise<() => Promise<string>> {
-  const connectors = [createFakePlatform(repositories)]
+  const connectors = [createFakePlatform(repositories, tokenExpiry)]
   const externalIds = repositories.map(({ externalId }) => externalId)
   await trackRepositories(database, connectors, [{ platform: 'gitlab', externalIds }])
   const sources = { connectors, security }

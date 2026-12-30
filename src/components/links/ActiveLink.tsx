@@ -14,9 +14,10 @@ import { useLinkDraft } from './useLinkDraft'
 
 type ActiveLinkProps = {
   readonly link: ProjectLink
+  readonly isOpenByDefault?: boolean
 }
 
-export function ActiveLink({ link }: ActiveLinkProps) {
+export function ActiveLink({ link, isOpenByDefault = false }: ActiveLinkProps) {
   const t = useTranslations('Links')
   const notify = useNotify()
   const draft = useLinkDraft(link)
@@ -41,7 +42,7 @@ export function ActiveLink({ link }: ActiveLinkProps) {
   return (
     <LinkRow
       link={link}
-      isOpenByDefault={editedField !== null}
+      isOpenByDefault={isOpenByDefault || editedField !== null}
       onEditResource={() => edit('resource')}
       actions={
         <>

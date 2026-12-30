@@ -1,12 +1,14 @@
 'use client'
 
 import { ServiceIcon } from '@src/components/icons/ServiceIcon'
+import { AddItemLink } from '@src/components/list/AddItemLink'
 import type { ListItem } from '@src/components/list/ItemList'
 import { ItemList } from '@src/components/list/ItemList'
 import { compareNames } from '@src/domain/compareNames'
 import type { ServiceSummary } from '@src/domain/service'
 import { compareServices } from '@src/domain/service'
 import type { Usage } from '@src/domain/usage'
+import { PATHS } from '@src/paths'
 import { useTranslations } from 'next-intl'
 import { useUsageFilter } from './useUsageFilter'
 import { useUsageSummary } from './useUsageSummary'
@@ -37,6 +39,7 @@ export function ServiceList({ services }: { services: readonly ServiceSummary[] 
   return (
     <ItemList
       name="services"
+      action={<AddItemLink href={PATHS.services.new} label={t('Services.add')} />}
       items={items}
       filters={[usageFilter]}
       sorts={[

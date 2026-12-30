@@ -79,6 +79,17 @@ export async function requestText(url: URL, access: RequestAccess): Promise<stri
   return readText(await send(url, access))
 }
 
+export async function requestHeader(
+  url: URL,
+  access: RequestAccess,
+  name: string,
+): Promise<string | null> {
+  const response = await send(url, access)
+  await response.body?.cancel()
+
+  return response.headers.get(name)
+}
+
 export async function requestJson<Schema extends z.ZodType>(
   url: URL,
   access: RequestAccess,

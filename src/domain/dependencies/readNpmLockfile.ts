@@ -1,3 +1,4 @@
+import { folderOf } from '@src/domain/fileName'
 import { z } from 'zod'
 import type { LockedPackage, Lockfile } from './installedPackage'
 import { isPublicTarball } from './isPublicTarball'
@@ -30,10 +31,6 @@ function isInstalled(key: string): boolean {
   return key.includes(MODULES_FOLDER)
 }
 
-function parentFolder(folder: string): string {
-  return folder.slice(0, Math.max(0, folder.lastIndexOf('/')))
-}
-
 function findKey(
   packages: Readonly<Record<string, NpmPackage>>,
   folder: string,
@@ -43,7 +40,7 @@ function findKey(
   const found = packages[key]
   if (found) return found.link ? found.resolved : key
 
-  return folder === '' ? undefined : findKey(packages, parentFolder(folder), name)
+  return folder === '' ? undefined : findKey(packages, folderOf(folder), name)
 }
 
 export function readNpmLockfile(content: string): Lockfile | undefined {

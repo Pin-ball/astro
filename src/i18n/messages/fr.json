@@ -1,11 +1,13 @@
 {
   "Sidebar": {
     "label": "Navigation",
+    "toDo": "À faire",
     "projects": "Projets",
     "services": "Services",
     "map": "Carte",
     "settings": "Réglages",
-    "toggle": "Afficher la barre latérale en entier"
+    "toggle": "Afficher la barre latérale en entier",
+    "critical": "{count, plural, one {# action critique} other {# actions critiques}}"
   },
   "Actions": {
     "resizeList": "Régler la largeur de la liste",
@@ -23,26 +25,30 @@
   },
   "List": {
     "filter": "Filtrer",
+    "activeFilters": "{count, plural, one {# filtre actif} other {# filtres actifs}}",
     "sort": "Trier",
     "currentSort": "Tri actuel : {sort}",
     "searchFilter": "Rechercher un filtre",
     "choices": "{filter} : {count} choix",
     "or": " ou ",
     "removeFilter": "Retirer le filtre {filter}",
+    "removeSort": "Retirer le tri {sort}",
     "visible": "{visible} sur {total}",
     "noResult": "Aucun résultat.",
     "showAll": "Tout afficher",
     "projects": {
       "search": "{count, plural, =0 {Rechercher un projet} one {Rechercher un projet} other {Rechercher parmi # projets}}",
-      "add": "Ajouter un projet",
       "empty": "Aucun projet pour le moment."
     },
     "services": {
       "search": "{count, plural, =0 {Rechercher un service} one {Rechercher un service} other {Rechercher parmi # services}}",
-      "add": "Ajouter un service",
       "empty": "Aucun service pour le moment."
     },
-    "sortByName": "Nom"
+    "sortByName": "Nom",
+    "toDo": {
+      "search": "{count, plural, =0 {Rechercher une action} one {Rechercher une action} other {Rechercher parmi # actions}}",
+      "empty": "Rien à faire pour le moment."
+    }
   },
   "Projects": {
     "title": "Projets",
@@ -158,6 +164,73 @@
     "source": "Source : déploiements du dépôt",
     "address": "Adresse"
   },
+  "ToDo": {
+    "title": "À faire",
+    "committedEnv": "Retirer {file} du dépôt",
+    "committedEnvHint": "Puis renouveler les secrets qu’il contient",
+    "failedDeployment": "Déploiement en échec sur {environment}",
+    "pendingFix": "Mettre en production un correctif de sécurité",
+    "failedWorkflow": "« {workflow} » en échec",
+    "failedSince": "Depuis le {date}",
+    "competingLockfiles": "Garder un seul lockfile",
+    "inactivity": "Mettre le projet en pause ?",
+    "inactiveSince": "Aucun push depuis le {date}",
+    "pause": "Mettre en pause",
+    "paused": "Projet mis en pause",
+    "updateDependency": "Mettre à jour {name}",
+    "watchDependency": "Surveiller {name}, sans correctif",
+    "updateRuntime": "Mettre à jour {name}",
+    "missingLink": "Vérifier si {service} est encore utilisé",
+    "missingSince": "Plus détecté depuis le {date}",
+    "unknownUsage": "Préciser l’usage de {service}",
+    "unknownVariable": "Associer {variable} à un service",
+    "tokenExpiry": "Renouveler le jeton {platform}",
+    "tokenExpires": "Expire le {date}",
+    "tokenExpired": "Expiré depuis le {date}",
+    "project": "Projet",
+    "level": "Criticité",
+    "empty": "Rien à faire",
+    "emptyDescription": "Les actions apparaissent ici après chaque scan.",
+    "severalProjects": "Plusieurs projets",
+    "noProject": "Sans projet",
+    "fix": "Résoudre",
+    "packages": "Paquets en faille",
+    "affectedProjects": "Projets concernés",
+    "location": "Où ça se passe",
+    "answer": "Ta réponse",
+    "openCommit": "Voir le commit",
+    "openRun": "Voir l’exécution",
+    "openSupport": "Voir les dates de support",
+    "committedEnvFix": "Ajoute ensuite le fichier à .gitignore et renouvelle ses secrets : ils restent lisibles dans l’historique Git.",
+    "competingLockfilesFix": "Garde celui de ton gestionnaire de paquets et supprime les autres.",
+    "unfixed": "Aucun correctif publié pour le moment.",
+    "developmentTag": "Dev"
+  },
+  "SetAside": {
+    "title": "Mises de côté",
+    "setAside": "Mettre de côté",
+    "showAgain": "Me la remontrer",
+    "tomorrow": "Demain",
+    "nextWeek": "Dans une semaine",
+    "nextMonth": "Dans un mois",
+    "ignore": "Ou l’ignorer",
+    "reasons": {
+      "acceptedRisk": "Risque accepté",
+      "falseAlarm": "Fausse alerte",
+      "notConcerned": "Ne me concerne pas"
+    },
+    "comesBack": "L’action revient si sa criticité augmente. Ignorée, elle revient aussi à la première nouvelle faille.",
+    "postponed": "Action mise de côté",
+    "ignored": "Action ignorée",
+    "restored": "Action remise dans la liste",
+    "restore": "Remettre dans la liste",
+    "until": "De côté jusqu’au {date}",
+    "ignoredBecause": "Ignorée : {reason}"
+  },
+  "Calendar": {
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant"
+  },
   "Security": {
     "title": "Sécurité",
     "safe": "Aucune faille connue.",
@@ -168,19 +241,14 @@
     "unfixed": "{version}, sans correctif",
     "advisoryCount": "{count, plural, one {# faille} other {# failles}}",
     "packageCount": "{count, plural, one {# paquet} other {# paquets}}",
-    "otherDependencies": "Autres dépendances",
+    "otherDependencies": "{count, plural, one {# autre dépendance} other {# autres dépendances}}",
     "development": "Sécurité en développement",
     "via": "via {path}",
     "majorUpdate": "à tester, version majeure possible",
     "copy": "Copier la commande",
     "copied": "Commande copiée",
     "copyFailed": "Copie impossible",
-    "reductions": {
-      "development": "{severity} à l’origine, abaissée car hors production",
-      "paused": "{severity} à l’origine, abaissée car projet en pause",
-      "archived": "{severity} à l’origine, abaissée car projet archivé"
-    },
-    "inProduction": "{severity} · {count, plural, one {# paquet en faille} other {# paquets en faille}}",
+    "inProduction": "{severity} · {count, plural, one {# dépendance en faille} other {# dépendances en faille}}",
     "fixedIn": "corrigée en {version}",
     "withoutFix": "sans correctif",
     "supportEnds": "Fin du support le {date}",
@@ -191,7 +259,8 @@
     "critical": "Critique",
     "high": "Élevée",
     "moderate": "Modérée",
-    "low": "Faible"
+    "low": "Faible",
+    "info": "Info"
   },
   "Map": {
     "title": "Carte",
@@ -199,7 +268,7 @@
     "serviceImpact": "{count, plural, one {Si {service} s’arrête, # projet est touché.} other {Si {service} s’arrête, # projets sont touchés.}}",
     "projectUse": "{count, plural, =0 {{project} n’utilise aucun service.} one {{project} utilise # service.} other {{project} utilise # services.}}",
     "projectCount": "{count, plural, one {# projet} other {# projets}}",
-    "vulnerability": "{severity} · {count, plural, one {# paquet} other {# paquets}}",
+    "vulnerability": "{severity} · {count, plural, one {# dépendance} other {# dépendances}}",
     "empty": "Aucun projet à afficher",
     "emptyDescription": "La carte se construit à partir des projets suivis.",
     "tooNarrow": "La carte demande un écran plus large",
@@ -274,7 +343,8 @@
   "Environments": {
     "all": "Tous les environnements",
     "production": "Production",
-    "preview": "Préproduction"
+    "preview": "Préproduction",
+    "development": "Développement"
   },
   "Usages": {
     "repository": "Dépôt",
@@ -354,13 +424,15 @@
     "archived": "Archivé",
     "fork": "Fork",
     "gone": "Introuvable",
+    "ciUnread": "CI non lue",
+    "ciUnreadReason": "Il manque le droit Actions en lecture au jeton GitHub : un échec de CI ne serait pas signalé.",
     "save": "Enregistrer et scanner",
     "chooseOne": "Choisis au moins un dépôt",
     "changes": "{added, plural, =0 {} one {# dépôt en plus} other {# dépôts en plus}}{added, plural, =0 {} other {{removed, plural, =0 {} other {, }}}}{removed, plural, =0 {} one {# dépôt en moins} other {# dépôts en moins}}",
     "tokenMissing": "Aucun jeton de lecture. Un seul suffit, GitHub ou GitLab.",
     "unread": "Dépôts {platform} non lus. {reason}",
     "tokenHelp": {
-      "github": "Crée un jeton « fine-grained » en lecture seule (Contents, Deployments et Metadata), mets-le dans GITHUB_TOKEN, puis redémarre Astro.",
+      "github": "Crée un jeton « fine-grained » en lecture seule (Actions, Contents, Deployments et Metadata), mets-le dans GITHUB_TOKEN, puis redémarre Astro.",
       "gitlab": "Crée un jeton « fine-grained » avec le seul droit Read sur Project, Commit, Repository, Environment et Deployment, puis sur Project dans l’onglet User. Mets-le dans GITLAB_TOKEN, puis redémarre Astro."
     },
     "createToken": "Créer un jeton {platform}",

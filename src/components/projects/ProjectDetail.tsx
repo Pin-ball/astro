@@ -1,6 +1,7 @@
 'use client'
 
 import { editProject } from '@src/actions/projects'
+import { ToDoBlock } from '@src/components/attention/ToDoBlock'
 import { Detail } from '@src/components/detail/Detail'
 import { DetailHeader } from '@src/components/detail/DetailHeader'
 import { usePinnedAddress } from '@src/components/detail/usePinnedAddress'
@@ -23,9 +24,10 @@ import { useProjectDraft } from './useProjectDraft'
 type ProjectDetailProps = {
   readonly project: Project
   readonly services: readonly KnownService[]
+  readonly setAsideIds: readonly string[]
 }
 
-export function ProjectDetail({ project, services }: ProjectDetailProps) {
+export function ProjectDetail({ project, services, setAsideIds }: ProjectDetailProps) {
   const t = useTranslations()
   const draft = useProjectDraft(project)
   const editRef = useFocusOnClose<HTMLButtonElement>(draft.isOpen)
@@ -62,6 +64,7 @@ export function ProjectDetail({ project, services }: ProjectDetailProps) {
         facts={state !== 'active' && <Tag>{t(`States.${state}`)}</Tag>}
       />
       <DeliveryPath project={project} />
+      <ToDoBlock project={project} setAsideIds={setAsideIds} />
       <SecurityBlock project={project} />
       <LinkedServices project={project} services={services} />
     </Detail>

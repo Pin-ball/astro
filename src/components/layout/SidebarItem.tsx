@@ -9,6 +9,7 @@ type SidebarItemProps = {
   readonly href?: string
   readonly label: string
   readonly hint?: string | undefined
+  readonly badge?: ReactNode
   readonly icon: ReactNode
   readonly isDisabled?: boolean
   readonly onClick?: () => void
@@ -18,6 +19,7 @@ export function SidebarItem({
   href,
   label,
   hint,
+  badge,
   icon,
   isDisabled = false,
   onClick,
@@ -32,8 +34,10 @@ export function SidebarItem({
     <>
       {icon}
       <span className="shrink-0">{label}</span>
-      {hint && (
-        <span className="ml-auto shrink-0 text-xs font-normal whitespace-nowrap">{hint}</span>
+      {(badge || hint) && (
+        <span className="ml-auto flex shrink-0 text-xs font-normal whitespace-nowrap">
+          {badge || hint}
+        </span>
       )}
     </>
   )

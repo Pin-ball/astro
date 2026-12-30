@@ -237,6 +237,86 @@ describe('GitHub connector', () => {
     expect(environments.map(({ name }) => name)).toEqual(['live', 'Preview'])
   })
 
+  describe('failed workflows', () => {
+    const WORKFLOWS = '/repos/owner/app/actions/workflows?per_page=100'
+    const RUNS =
+      '/repos/owner/app/actions/runs?branch=feature%2Fmain&exclude_pull_requests=true&per_page=100'
+
+    function run(workflow_id: number, day: number, conclusion: string | null, event = 'push') {
+      return {
+        workflow_id,
+        event,
+        conclusion,
+        html_url: `https://github.com/runs/${workflow_id}-${day}`,
+        created_at: `2026-12-0${day}T10:00:00Z`,
+      }
+    }
+
+    function workflow(id: number, state = 'active') {
+      return { id, name: `Workflow ${id}`, path: `.github/workflows/${id}.yml`, state }
+    }
+
+    it('keeps the last verdict of each active workflow', async () => {
+      const workflows = [workflow(1), workflow(2), workflow(3), workflow(4, 'disabled_manually')]
+      const workflow_runs = [
+        run(1, 5, null),
+        run(1, 4, 'cancelled'),
+        run(1, 2, 'success'),
+        run(1, 3, 'failure'),
+        run(2, 3, 'success'),
+        run(2, 2, 'failure'),
+        run(3, 3, 'failure', 'pull_request'),
+        run(3, 2, 'success'),
+        run(4, 3, 'failure'),
+        run(9, 3, 'failure'),
+      ]
+      answer({ [WORKFLOWS]: { body: { workflows } }, [RUNS]: { body: { workflow_runs } } })
+
+      expect(await connect().listFailedWorkflows?.(REPOSITORY)).toEqual([
+        {
+          path: '.github/workflows/1.yml',
+          name: 'Workflow 1',
+          url: 'https://github.com/runs/1-3',
+          failedAt: new Date('2026-12-03T10:00:00Z'),
+        },
+      ])
+    })
+
+    it('looks further for a workflow missing from the latest runs', async () => {
+      const latestRuns = Array.from({ length: 100 }, () => run(1, 5, 'success'))
+      answer({
+        [WORKFLOWS]: { body: { workflows: [workflow(1), workflow(2)] } },
+        [RUNS]: { body: { workflow_runs: latestRuns } },
+        [RUNS.replace('/runs', '/workflows/2/runs')]: {
+          body: { workflow_runs: [run(2, 1, 'failure')] },
+        },
+      })
+
+      expect(await connect().listFailedWorkflows?.(REPOSITORY)).toMatchObject([
+        { name: 'Workflow 2', url: 'https://github.com/runs/2-1' },
+      ])
+    })
+
+    it('says they are not read without the permission', async () => {
+      answer({ [WORKFLOWS]: { status: 403 }, [RUNS]: { status: 403 } })
+
+      expect(await connect().listFailedWorkflows?.(REPOSITORY)).toBeNull()
+    })
+  })
+
+  it.each([
+    ['2027-11-29 23:00:00 UTC', new Date('2027-11-29T23:00:00Z')],
+    ['2027-11-29 23:00:00 +0100', new Date('2027-11-29T22:00:00Z')],
+    [null, null],
+  ])('reads when the token expires: %s', async (text, expiresAt) => {
+    const headers: Record<string, string> = text
+      ? { 'github-authentication-token-expiration': text }
+      : {}
+    answer({ '/rate_limit': { headers, body: {} } })
+
+    expect(await connectPlatforms({ github: TOKEN })[0]?.findTokenExpiry?.()).toEqual(expiresAt)
+  })
+
   it.each([
     ['unauthorized', { status: 401 }],
     ['forbidden', { status: 403, headers: { 'x-ratelimit-remaining': '12' } }],

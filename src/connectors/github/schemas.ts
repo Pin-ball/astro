@@ -57,6 +57,25 @@ export const DEPLOYMENT_STATUSES = z.array(
   }),
 )
 
+export const WORKFLOWS = z.object({
+  workflows: z.array(
+    z.object({ id: z.number(), name: z.string(), path: z.string(), state: z.string() }),
+  ),
+})
+
+export const WORKFLOW_RUNS = z.object({
+  workflow_runs: z.array(
+    z.object({
+      workflow_id: z.number(),
+      event: z.string(),
+      conclusion: z.string().nullable(),
+      html_url: z.string(),
+      created_at: DATE,
+    }),
+  ),
+})
+
 export type GithubRepository = z.output<typeof REPOSITORY>
 export type GithubDeployment = z.output<typeof DEPLOYMENTS>[number]
 export type GithubDeploymentState = z.output<typeof DEPLOYMENT_STATUSES>[number]['state']
+export type WorkflowRun = z.output<typeof WORKFLOW_RUNS>['workflow_runs'][number]

@@ -40,6 +40,7 @@ export function FilterMenu<Item>({
   const [openKey, setOpenKey] = useState<string>()
   const [query, setQuery] = useState('')
 
+  const activeCount = filters.flatMap((filter) => chosenOptions(filter, chosenValues)).length
   const openFilter = filters.find((filter) => filter.key === openKey)
   const searchedFilters = openFilter ? [openFilter] : filters
   const hasSearch = !openFilter || openFilter.options.length >= SEARCHABLE_OPTION_COUNT
@@ -84,7 +85,11 @@ export function FilterMenu<Item>({
     >
       <Popover.Trigger
         render={
-          <IconButton label={t('filter')}>
+          <IconButton
+            label={t('filter')}
+            detail={activeCount > 0 ? t('activeFilters', { count: activeCount }) : undefined}
+            isActive={activeCount > 0}
+          >
             <ListFilterIcon />
           </IconButton>
         }

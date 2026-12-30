@@ -16,7 +16,11 @@ export function SortMenu<Item>({ sorts, current, onChange }: SortMenuProps<Item>
   return (
     <ChoiceMenu
       trigger={
-        <IconButton label={t('sort')} detail={t('currentSort', { sort: current.label })}>
+        <IconButton
+          label={t('sort')}
+          detail={t('currentSort', { sort: current.label })}
+          isActive={current.key !== sorts[0]?.key}
+        >
           <ArrowDownUp />
         </IconButton>
       }

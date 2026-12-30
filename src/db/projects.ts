@@ -11,6 +11,7 @@ import { refuseSecrets } from '@src/domain/secrets'
 import { describeService } from '@src/domain/service'
 import type { DatabaseSession, Transaction } from './client'
 import { describeDeployedRepository } from './deployments'
+import { describeHealth } from './health'
 import { lockProjects } from './lockTable'
 import { isAnswered } from './questions'
 import { describeRepositorySecurity } from './security'
@@ -60,6 +61,10 @@ export async function readProjects(database: DatabaseSession): Promise<Project[]
           .include('deployments')
           .include('vulnerabilities')
           .include('supportEnds')
+          .include('flaggedFiles', (files) => files.orderBy((file) => file.path.asc()))
+          .include('failedWorkflows', (workflows) =>
+            workflows.orderBy((workflow) => workflow.name.asc()),
+          )
           .include('unreleasedCommits', (commits) =>
             commits.orderBy([(commit) => commit.committedAt.desc(), (commit) => commit.id.asc()]),
           ),
@@ -88,6 +93,7 @@ export async function readProjects(database: DatabaseSession): Promise<Project[]
                 fullName: repository.fullName,
                 path,
                 ...describeDeployedRepository(repository),
+                ...describeHealth(repository),
                 security: describeRepositorySecurity(repository),
               },
             ]

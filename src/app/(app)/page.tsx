@@ -5,5 +5,5 @@ import { redirect } from 'next/navigation'
 
 export default async function HomePage() {
   await requireOwner()
-  redirect((await needsWelcome()) ? PATHS.welcome : PATHS.projects.list)
+  redirect((await needsWelcome()) ? PATHS.welcome : PATHS.toDo.list)
 }
