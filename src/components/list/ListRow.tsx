@@ -9,6 +9,7 @@ type ListRowProps = {
   readonly tile: ReactNode
   readonly title: string
   readonly subtitle: string
+  readonly mark?: ReactNode
   readonly badge?: string | undefined
   readonly isCurrent: boolean
   readonly isShownByDefault: boolean
@@ -19,6 +20,7 @@ export function ListRow({
   tile,
   title,
   subtitle,
+  mark,
   badge,
   isCurrent,
   isShownByDefault,
@@ -46,9 +48,10 @@ export function ListRow({
         <span className="block font-medium wrap-anywhere">{title}</span>
         <span className="text-muted-foreground block truncate text-[12.5px]">{subtitle}</span>
       </span>
-      {badge && (
-        <span className="flex h-9.5 items-center">
-          <Tag>{badge}</Tag>
+      {(mark || badge) && (
+        <span className="flex h-9.5 items-center gap-1.5">
+          {mark}
+          {badge && <Tag>{badge}</Tag>}
         </span>
       )}
     </SplitLink>

@@ -158,12 +158,48 @@
     "source": "Source : déploiements du dépôt",
     "address": "Adresse"
   },
+  "Security": {
+    "title": "Sécurité",
+    "safe": "Aucune faille connue.",
+    "safeInProduction": "Aucune faille connue en production.",
+    "notAudited": "Dépendances non analysées.",
+    "versions": "{version} → {fixedVersion}",
+    "partlyFixed": "{version} → {fixedVersion}, correctif partiel",
+    "unfixed": "{version}, sans correctif",
+    "advisoryCount": "{count, plural, one {# faille} other {# failles}}",
+    "packageCount": "{count, plural, one {# paquet} other {# paquets}}",
+    "otherDependencies": "Autres dépendances",
+    "development": "Sécurité en développement",
+    "via": "via {path}",
+    "majorUpdate": "à tester, version majeure possible",
+    "copy": "Copier la commande",
+    "copied": "Commande copiée",
+    "copyFailed": "Copie impossible",
+    "reductions": {
+      "development": "{severity} à l’origine, abaissée car hors production",
+      "paused": "{severity} à l’origine, abaissée car projet en pause",
+      "archived": "{severity} à l’origine, abaissée car projet archivé"
+    },
+    "inProduction": "{severity} · {count, plural, one {# paquet en faille} other {# paquets en faille}}",
+    "fixedIn": "corrigée en {version}",
+    "withoutFix": "sans correctif",
+    "supportEnds": "Fin du support le {date}",
+    "supportEnded": "Support terminé le {date}",
+    "advisedVersion": "version {version} conseillée"
+  },
+  "Severities": {
+    "critical": "Critique",
+    "high": "Élevée",
+    "moderate": "Modérée",
+    "low": "Faible"
+  },
   "Map": {
     "title": "Carte",
     "hint": "Survole un élément pour voir ses liens.",
     "serviceImpact": "{count, plural, one {Si {service} s’arrête, # projet est touché.} other {Si {service} s’arrête, # projets sont touchés.}}",
     "projectUse": "{count, plural, =0 {{project} n’utilise aucun service.} one {{project} utilise # service.} other {{project} utilise # services.}}",
     "projectCount": "{count, plural, one {# projet} other {# projets}}",
+    "vulnerability": "{severity} · {count, plural, one {# paquet} other {# paquets}}",
     "empty": "Aucun projet à afficher",
     "emptyDescription": "La carte se construit à partir des projets suivis.",
     "tooNarrow": "La carte demande un écran plus large",
@@ -176,12 +212,14 @@
     "noHighlight": "Aucun",
     "highlights": {
       "toCheck": "À vérifier",
+      "vulnerable": "Failles en production",
       "shared": "Services partagés",
       "production": "Production",
       "preview": "Préproduction"
     },
     "highlightHints": {
       "toCheck": "Services non retrouvés, usages inconnus et variables sans service.",
+      "vulnerable": "Projets dont un paquet de production a une faille connue.",
       "shared": "Services utilisés par plusieurs projets, hors dépôt et hébergement.",
       "production": "Services utilisés en production.",
       "preview": "Services utilisés en préproduction."

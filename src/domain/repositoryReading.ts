@@ -1,7 +1,9 @@
 import type { DeployedEnvironment, DeploymentWithUrl, UnreleasedWork } from './deployment'
 import type { Evidence } from './project'
 import type { ProjectKind } from './projectLook'
+import type { SupportEnd } from './supportEnd'
 import type { Usage } from './usage'
+import type { VulnerablePackage } from './vulnerability'
 
 export type EvidenceReading = Omit<Evidence, 'id' | 'repository' | 'questionId'>
 
@@ -22,6 +24,15 @@ export type RepositoryDescription = RepositoryReference & {
   readonly address: string | null
 }
 
+export type AuditReading =
+  | {
+      readonly kind: 'done'
+      readonly isComplete: boolean
+      readonly vulnerablePackages: readonly VulnerablePackage[]
+    }
+  | { readonly kind: 'impossible' }
+  | { readonly kind: 'unavailable' }
+
 export type RepositoryReading = RepositoryDescription & {
   readonly commit: string | null
   readonly kind: ProjectKind | null
@@ -29,5 +40,7 @@ export type RepositoryReading = RepositoryDescription & {
   readonly unknownVariables: readonly EvidenceReading[]
   readonly environments: readonly DeployedEnvironment<DeploymentWithUrl>[]
   readonly unreleased: UnreleasedWork | null
+  readonly audit: AuditReading
+  readonly supportEnds: readonly SupportEnd[] | null
   readonly isCodePartial: boolean
 }

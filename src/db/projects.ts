@@ -13,6 +13,7 @@ import type { DatabaseSession, Transaction } from './client'
 import { describeDeployedRepository } from './deployments'
 import { lockProjects } from './lockTable'
 import { isAnswered } from './questions'
+import { describeRepositorySecurity } from './security'
 
 export type NewProject = {
   readonly name: string
@@ -57,6 +58,8 @@ export async function readProjects(database: DatabaseSession): Promise<Project[]
       repositories.include('repository', (repository) =>
         repository
           .include('deployments')
+          .include('vulnerabilities')
+          .include('supportEnds')
           .include('unreleasedCommits', (commits) =>
             commits.orderBy([(commit) => commit.committedAt.desc(), (commit) => commit.id.asc()]),
           ),
@@ -85,6 +88,7 @@ export async function readProjects(database: DatabaseSession): Promise<Project[]
                 fullName: repository.fullName,
                 path,
                 ...describeDeployedRepository(repository),
+                security: describeRepositorySecurity(repository),
               },
             ]
           : [],

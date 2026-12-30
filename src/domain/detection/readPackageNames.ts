@@ -1,3 +1,4 @@
+import { parseJson } from '@src/domain/parseJson'
 import { z } from 'zod'
 import type { DeclaredName } from './declaredName'
 import { keepFirstDeclarations } from './declaredName'
@@ -10,14 +11,6 @@ const MANIFEST = z.object({
   optionalDependencies: DEPENDENCIES,
   peerDependencies: DEPENDENCIES,
 })
-
-function parseJson(content: string): unknown {
-  try {
-    return JSON.parse(content)
-  } catch {
-    return undefined
-  }
-}
 
 function findLine(lines: readonly string[], field: string, name: string): number | null {
   const fieldIndex = lines.findIndex((line) => line.includes(`"${field}"`))

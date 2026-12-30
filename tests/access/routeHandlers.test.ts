@@ -7,7 +7,7 @@ const runStep = vi.hoisted(() => vi.fn())
 vi.mock('@src/access/requireOwner', () => ({ isOwner: async () => false }))
 vi.mock('@src/db/server', () => ({ database: {} }))
 vi.mock('@src/scan/runStep', () => ({ runStep }))
-vi.mock('@src/scan/server', () => ({ connectors: [] }))
+vi.mock('@src/scan/server', () => ({ connectors: [], security: {} }))
 
 const OPEN_ROUTES = ['auth/callback/github/route.ts']
 const API_FOLDER = resolve(import.meta.dirname, '../../src/app/api')

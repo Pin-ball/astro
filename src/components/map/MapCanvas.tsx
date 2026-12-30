@@ -1,11 +1,13 @@
 import '@xyflow/react/base.css'
 import { ProjectIcon } from '@src/components/icons/ProjectIcon'
 import { ServiceIcon } from '@src/components/icons/ServiceIcon'
+import type { TagTone } from '@src/components/ui/Tag'
 import { useProductionLabel } from '@src/components/versions/useProductionLabel'
 import { arrangeGraph } from '@src/domain/graph/arrangeGraph'
-import type { Graph } from '@src/domain/graph/buildGraph'
-import type { Emphasis, Highlight } from '@src/domain/graph/emphasis'
+import type { Graph, GraphProject } from '@src/domain/graph/buildGraph'
+import type { Highlight } from '@src/domain/graph/emphasis'
 import { focusOn, highlightGraph } from '@src/domain/graph/emphasis'
+import type { Severity } from '@src/domain/vulnerability'
 import { cn } from '@src/lib/cn'
 import { PATHS } from '@src/paths'
 import type { Edge } from '@xyflow/react'
@@ -22,6 +24,17 @@ import { CARD_HEIGHT_PX, CARD_WIDTH_PX, HEADING_HEIGHT_PX, placeNodes } from './
 const NODE_TYPES = { card: MapCard, heading: MapHeading }
 const FIT_OPTIONS = { padding: '24px', maxZoom: 1 } as const
 const NO_NODE_DESCRIPTION = { 'node.a11yDescription.default': '' }
+
+const EDGE_CLASSES: Record<TagTone, string> = {
+  neutral: '[--xy-edge-stroke:var(--foreground)]',
+  warning: '[--xy-edge-stroke:var(--warning)]',
+  critical: '[--xy-edge-stroke:var(--critical)]',
+  high: '[--xy-edge-stroke:var(--high)]',
+  moderate: '[--xy-edge-stroke:var(--moderate)]',
+  low: '[--xy-edge-stroke:var(--low)]',
+}
+
+type CardSubtitle = Pick<MapCardNode['data'], 'subtitle' | 'subtitleTone'>
 
 type MapCanvasProps = {
   readonly graph: Graph
@@ -50,15 +63,36 @@ export function MapCanvas({
   const placedNodes = placeNodes(arrangeGraph(graph))
   const placeKey = placedNodes.map(({ id }) => id).join()
   const columnXs = new Map(placedNodes.map(({ id, x }) => [id, x]))
-  const isWarning = focusedId === undefined && highlight === 'toCheck'
+  const highlighted = highlight === null ? null : highlightGraph(graph, highlight)
+  const emphasis = focusedId === undefined ? highlighted : focusOn(graph, focusedId)
 
-  function findEmphasis(): Emphasis | null {
-    if (focusedId !== undefined) return focusOn(graph, focusedId)
+  function toneOf(isHighlighted: boolean, severity: Severity | null): TagTone {
+    if (!isHighlighted) return 'neutral'
+    if (highlight === 'toCheck') return 'warning'
 
-    return highlight === null ? null : highlightGraph(graph, highlight)
+    return highlight === 'vulnerable' && severity ? severity : 'neutral'
   }
 
-  const emphasis = findEmphasis()
+  function describeProject({
+    production,
+    severity,
+    vulnerablePackageCount,
+  }: GraphProject): CardSubtitle {
+    if (highlight === 'vulnerable' && severity) {
+      return {
+        subtitle: t('Map.vulnerability', {
+          severity: t(`Severities.${severity}`),
+          count: vulnerablePackageCount,
+        }),
+        subtitleTone: severity,
+      }
+    }
+
+    return {
+      subtitle: production && labelOfProduction(production),
+      subtitleTone: production?.kind === 'failed' ? 'warning' : 'neutral',
+    }
+  }
 
   function reveal(x: number, y: number): void {
     const viewport = getViewport()
@@ -102,13 +136,18 @@ export function MapCanvas({
           <ServiceIcon service={placed.service} />
         ),
         name: isProject ? placed.project.name : placed.service.name,
-        subtitle: isProject
-          ? placed.project.production && labelOfProduction(placed.project.production)
-          : t('Map.projectCount', { count: placed.service.projectCount }),
+        ...(isProject
+          ? describeProject(placed.project)
+          : {
+              subtitle: t('Map.projectCount', { count: placed.service.projectCount }),
+              subtitleTone: 'neutral',
+            }),
         isSelected,
         isDimmed: emphasis !== null && !emphasis.ids.has(id),
-        isWarning: isWarning && emphasis?.ids.has(id) === true,
-        isFailing: isProject && placed.project.production?.kind === 'failed',
+        tone: toneOf(
+          highlighted?.ids.has(id) ?? false,
+          isProject ? placed.project.severity : placed.service.severity,
+        ),
         onPoint: () => onPoint(id),
         onLeave: () => onLeave(id),
         onKeyboardFocus: () => {
@@ -131,8 +170,7 @@ export function MapCanvas({
       domAttributes: { 'aria-hidden': true },
       className: cn(
         'transition-opacity',
-        isEmphasized && '[--xy-edge-stroke:var(--foreground)]',
-        isEmphasized && isWarning && '[--xy-edge-stroke:var(--warning)]',
+        isEmphasized && EDGE_CLASSES[toneOf(focusedId === undefined, link.severity)],
         emphasis !== null && !isEmphasized && 'opacity-15',
       ),
     }

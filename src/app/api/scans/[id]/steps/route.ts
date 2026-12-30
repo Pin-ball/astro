@@ -3,7 +3,7 @@ import { readScan } from '@src/db/scans'
 import { database } from '@src/db/server'
 import type { StepResponse } from '@src/domain/scan'
 import { runStep } from '@src/scan/runStep'
-import { connectors } from '@src/scan/server'
+import { connectors, security } from '@src/scan/server'
 
 export async function POST(
   _request: Request,
@@ -13,7 +13,7 @@ export async function POST(
   if (!database) return new Response(null, { status: 503 })
 
   const { id } = await params
-  const hasRun = await runStep(database, connectors, id)
+  const hasRun = await runStep(database, { connectors, security }, id)
   const scan = await readScan(database, id)
   if (!scan) return new Response(null, { status: 404 })
 

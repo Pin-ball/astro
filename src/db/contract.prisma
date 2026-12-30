@@ -92,6 +92,26 @@ enum StepFailure {
   unexpected = "unexpected"
 }
 
+enum Severity {
+  @@type("pg/text@1")
+  critical = "critical"
+  high = "high"
+  moderate = "moderate"
+  low = "low"
+}
+
+enum PackageManager {
+  @@type("pg/text@1")
+  npm = "npm"
+  pnpm = "pnpm"
+}
+
+enum RuntimeProduct {
+  @@type("pg/text@1")
+  nodejs = "nodejs"
+  nextjs = "nextjs"
+}
+
 model Project {
   id                  String              @id @onCreate(uuid(7))
   name                String
@@ -161,6 +181,7 @@ model Repository {
   analyzedCommit    String?
   unreleasedCount   Int?
   comparisonUrl     String?
+  isAudited         Boolean             @default(false)
   isTracked         Boolean             @default(true)
   createdAt         temporal.CreatedAt
   updatedAt         temporal.UpdatedAt
@@ -169,6 +190,8 @@ model Repository {
   questions         VariableQuestion[]
   deployments       Deployment[]
   unreleasedCommits UnreleasedCommit[]
+  vulnerabilities   Vulnerability[]
+  supportEnds       SupportEnd[]
   scanSteps         ScanStep[]
 
   @@unique([platform, externalId])
@@ -248,6 +271,38 @@ model UnreleasedCommit {
   repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 
   @@map("unreleased_commits")
+}
+
+model Vulnerability {
+  id           String         @id @onCreate(uuid(7))
+  repositoryId String
+  manager      PackageManager
+  package      String
+  version      String
+  isProduction Boolean
+  path         String[]
+  advisory     String
+  cve          String?
+  title        String
+  severity     Severity
+  url          String
+  fixedVersion String?
+  repository   Repository     @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@map("vulnerabilities")
+}
+
+model SupportEnd {
+  id             String         @id @onCreate(uuid(7))
+  repositoryId   String
+  product        RuntimeProduct
+  version        String
+  url            String
+  endsAt         DateTime
+  advisedVersion String?
+  repository     Repository     @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@map("support_ends")
 }
 
 model Scan {

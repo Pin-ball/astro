@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'67cc82e440074b290ac5c17bd5fbcd0df0c4a76aec2703eaaeabdfb1e08e3d9c'>;
+  StorageHashBase<'5399405d334dd79904e84480966fd1ef2fa02e0f4c305e9d7059babd85649d8c'>;
 export type ExecutionHash =
-  ExecutionHashBase<'a48a7169b05014fcdc3c3e876f19488fe972c90bc9550035b18c1b79a2ff1736'>;
+  ExecutionHashBase<'0eac18be5fd420e60f6fff6effeb6c7e7523e10cb66454641832508f4f955f2f'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -437,6 +437,19 @@ type FieldTypeOverrides = {
             | 'other';
         };
       };
+      readonly SupportEnd: {
+        readonly product: {
+          readonly output: 'nodejs' | 'nextjs';
+          readonly input: 'nodejs' | 'nextjs';
+        };
+      };
+      readonly Vulnerability: {
+        readonly manager: { readonly output: 'npm' | 'pnpm'; readonly input: 'npm' | 'pnpm' };
+        readonly severity: {
+          readonly output: 'critical' | 'high' | 'moderate' | 'low';
+          readonly input: 'critical' | 'high' | 'moderate' | 'low';
+        };
+      };
     };
   };
 };
@@ -602,6 +615,19 @@ type ColumnTypeOverrides = {
           | 'other';
       };
     };
+    readonly support_ends: {
+      readonly product: {
+        readonly output: 'nodejs' | 'nextjs';
+        readonly input: 'nodejs' | 'nextjs';
+      };
+    };
+    readonly vulnerabilities: {
+      readonly manager: { readonly output: 'npm' | 'pnpm'; readonly input: 'npm' | 'pnpm' };
+      readonly severity: {
+        readonly output: 'critical' | 'high' | 'moderate' | 'low';
+        readonly input: 'critical' | 'high' | 'moderate' | 'low';
+      };
+    };
   };
 };
 export type StorageColumnTypes = ColumnTypesFromStorage<
@@ -702,6 +728,7 @@ export namespace Models {
     externalId: FieldOutputTypes['public']['Repository']['externalId'];
     fullName: FieldOutputTypes['public']['Repository']['fullName'];
     id: FieldOutputTypes['public']['Repository']['id'];
+    isAudited: FieldOutputTypes['public']['Repository']['isAudited'];
     isTracked: FieldOutputTypes['public']['Repository']['isTracked'];
     platform: FieldOutputTypes['public']['Repository']['platform'];
     unreleasedCount: FieldOutputTypes['public']['Repository']['unreleasedCount'];
@@ -711,9 +738,18 @@ export namespace Models {
     projects: public_ProjectRepository[];
     questions: public_VariableQuestion[];
     scanSteps: public_ScanStep[];
+    supportEnds: public_SupportEnd[];
     unreleasedCommits: public_UnreleasedCommit[];
+    vulnerabilities: public_Vulnerability[];
     readonly [RelationKeys]?:
-      'deployments' | 'evidence' | 'projects' | 'questions' | 'scanSteps' | 'unreleasedCommits';
+      | 'deployments'
+      | 'evidence'
+      | 'projects'
+      | 'questions'
+      | 'scanSteps'
+      | 'supportEnds'
+      | 'unreleasedCommits'
+      | 'vulnerabilities';
   };
   export type public_Scan = {
     finishedAt: FieldOutputTypes['public']['Scan']['finishedAt'];
@@ -749,6 +785,17 @@ export namespace Models {
     links: public_Link[];
     readonly [RelationKeys]?: 'links';
   };
+  export type public_SupportEnd = {
+    advisedVersion: FieldOutputTypes['public']['SupportEnd']['advisedVersion'];
+    endsAt: FieldOutputTypes['public']['SupportEnd']['endsAt'];
+    id: FieldOutputTypes['public']['SupportEnd']['id'];
+    product: FieldOutputTypes['public']['SupportEnd']['product'];
+    repositoryId: FieldOutputTypes['public']['SupportEnd']['repositoryId'];
+    url: FieldOutputTypes['public']['SupportEnd']['url'];
+    version: FieldOutputTypes['public']['SupportEnd']['version'];
+    repository: public_Repository;
+    readonly [RelationKeys]?: 'repository';
+  };
   export type public_UnreleasedCommit = {
     commit: FieldOutputTypes['public']['UnreleasedCommit']['commit'];
     committedAt: FieldOutputTypes['public']['UnreleasedCommit']['committedAt'];
@@ -776,6 +823,23 @@ export namespace Models {
     repository: public_Repository;
     readonly [RelationKeys]?: 'link' | 'project' | 'repository';
   };
+  export type public_Vulnerability = {
+    advisory: FieldOutputTypes['public']['Vulnerability']['advisory'];
+    cve: FieldOutputTypes['public']['Vulnerability']['cve'];
+    fixedVersion: FieldOutputTypes['public']['Vulnerability']['fixedVersion'];
+    id: FieldOutputTypes['public']['Vulnerability']['id'];
+    isProduction: FieldOutputTypes['public']['Vulnerability']['isProduction'];
+    manager: FieldOutputTypes['public']['Vulnerability']['manager'];
+    package: FieldOutputTypes['public']['Vulnerability']['package'];
+    path: FieldOutputTypes['public']['Vulnerability']['path'];
+    repositoryId: FieldOutputTypes['public']['Vulnerability']['repositoryId'];
+    severity: FieldOutputTypes['public']['Vulnerability']['severity'];
+    title: FieldOutputTypes['public']['Vulnerability']['title'];
+    url: FieldOutputTypes['public']['Vulnerability']['url'];
+    version: FieldOutputTypes['public']['Vulnerability']['version'];
+    repository: public_Repository;
+    readonly [RelationKeys]?: 'repository';
+  };
 }
 
 export declare const models: {
@@ -789,8 +853,10 @@ export declare const models: {
     Scan: Models.public_Scan;
     ScanStep: Models.public_ScanStep;
     Service: Models.public_Service;
+    SupportEnd: Models.public_SupportEnd;
     UnreleasedCommit: Models.public_UnreleasedCommit;
     VariableQuestion: Models.public_VariableQuestion;
+    Vulnerability: Models.public_Vulnerability;
   };
 };
 
@@ -1319,6 +1385,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly isAudited: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
                 readonly isTracked: {
                   readonly dataType: 'pg/bool';
                   readonly codecId: 'pg/bool@1';
@@ -1581,6 +1657,77 @@ type ContractBase = Omit<
               ];
               foreignKeys: readonly [];
             };
+            readonly support_ends: {
+              columns: {
+                readonly advisedVersion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly endsAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly product: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly repositoryId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly url: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'support_ends_repositoryId_idx_dce7a8ba';
+                  readonly prefix: 'support_ends_repositoryId_idx';
+                  readonly columns: readonly ['repositoryId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'support_ends';
+                    readonly columns: readonly ['repositoryId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'repositories';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly unreleased_commits: {
               columns: {
                 readonly commit: {
@@ -1772,6 +1919,112 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly vulnerabilities: {
+              columns: {
+                readonly advisory: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly cve: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly fixedVersion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isProduction: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly manager: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly package: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly path: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: { readonly elementNullable: false };
+                };
+                readonly repositoryId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly severity: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly url: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'vulnerabilities_repositoryId_idx_dce7a8ba';
+                  readonly prefix: 'vulnerabilities_repositoryId_idx';
+                  readonly columns: readonly ['repositoryId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'vulnerabilities';
+                    readonly columns: readonly ['repositoryId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'repositories';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
           };
           readonly valueSet: {
             readonly DeploymentStatus: {
@@ -1785,6 +2038,10 @@ type ContractBase = Omit<
             readonly LinkEnvironment: {
               readonly kind: 'valueSet';
               readonly values: readonly ['all', 'production', 'preview'];
+            };
+            readonly PackageManager: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['npm', 'pnpm'];
             };
             readonly ProjectColor: {
               readonly kind: 'valueSet';
@@ -1815,9 +2072,17 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['active', 'paused', 'archived'];
             };
+            readonly RuntimeProduct: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['nodejs', 'nextjs'];
+            };
             readonly ScanStepState: {
               readonly kind: 'valueSet';
               readonly values: readonly ['pending', 'running', 'done', 'failed'];
+            };
+            readonly Severity: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['critical', 'high', 'moderate', 'low'];
             };
             readonly StepFailure: {
               readonly kind: 'valueSet';
@@ -1876,6 +2141,10 @@ type ContractBase = Omit<
     readonly scan_steps: { readonly namespace: 'public' & NamespaceId; readonly model: 'ScanStep' };
     readonly scans: { readonly namespace: 'public' & NamespaceId; readonly model: 'Scan' };
     readonly services: { readonly namespace: 'public' & NamespaceId; readonly model: 'Service' };
+    readonly support_ends: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SupportEnd';
+    };
     readonly unreleased_commits: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'UnreleasedCommit';
@@ -1883,6 +2152,10 @@ type ContractBase = Omit<
     readonly variable_questions: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'VariableQuestion';
+    };
+    readonly vulnerabilities: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Vulnerability';
     };
   };
   readonly domain: {
@@ -2379,6 +2652,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly isAudited: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly isTracked: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
@@ -2456,10 +2733,32 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['repositoryId'];
                 };
               };
+              readonly supportEnds: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SupportEnd';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['repositoryId'];
+                };
+              };
               readonly unreleasedCommits: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'UnreleasedCommit';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['repositoryId'];
+                };
+              };
+              readonly vulnerabilities: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Vulnerability';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -2479,6 +2778,7 @@ type ContractBase = Omit<
                 readonly externalId: { readonly column: 'externalId' };
                 readonly fullName: { readonly column: 'fullName' };
                 readonly id: { readonly column: 'id' };
+                readonly isAudited: { readonly column: 'isAudited' };
                 readonly isTracked: { readonly column: 'isTracked' };
                 readonly platform: { readonly column: 'platform' };
                 readonly unreleasedCount: { readonly column: 'unreleasedCount' };
@@ -2691,6 +2991,69 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly SupportEnd: {
+            readonly fields: {
+              readonly advisedVersion: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly endsAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly product: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly repositoryId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly url: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly repository: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Repository';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['repositoryId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'support_ends';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly advisedVersion: { readonly column: 'advisedVersion' };
+                readonly endsAt: { readonly column: 'endsAt' };
+                readonly id: { readonly column: 'id' };
+                readonly product: { readonly column: 'product' };
+                readonly repositoryId: { readonly column: 'repositoryId' };
+                readonly url: { readonly column: 'url' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
           readonly UnreleasedCommit: {
             readonly fields: {
               readonly commit: {
@@ -2857,6 +3220,96 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Vulnerability: {
+            readonly fields: {
+              readonly advisory: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly cve: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly fixedVersion: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isProduction: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly manager: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly package: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly path: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
+              };
+              readonly repositoryId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly severity: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly url: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly repository: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Repository';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['repositoryId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'vulnerabilities';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly advisory: { readonly column: 'advisory' };
+                readonly cve: { readonly column: 'cve' };
+                readonly fixedVersion: { readonly column: 'fixedVersion' };
+                readonly id: { readonly column: 'id' };
+                readonly isProduction: { readonly column: 'isProduction' };
+                readonly manager: { readonly column: 'manager' };
+                readonly package: { readonly column: 'package' };
+                readonly path: { readonly column: 'path' };
+                readonly repositoryId: { readonly column: 'repositoryId' };
+                readonly severity: { readonly column: 'severity' };
+                readonly title: { readonly column: 'title' };
+                readonly url: { readonly column: 'url' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
         };
         readonly enum: {
           readonly DeploymentStatus: {
@@ -2884,6 +3337,13 @@ type ContractBase = Omit<
               { readonly name: 'all'; readonly value: 'all' },
               { readonly name: 'production'; readonly value: 'production' },
               { readonly name: 'preview'; readonly value: 'preview' },
+            ];
+          };
+          readonly PackageManager: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'npm'; readonly value: 'npm' },
+              { readonly name: 'pnpm'; readonly value: 'pnpm' },
             ];
           };
           readonly ProjectColor: {
@@ -2919,6 +3379,13 @@ type ContractBase = Omit<
               { readonly name: 'archived'; readonly value: 'archived' },
             ];
           };
+          readonly RuntimeProduct: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'nodejs'; readonly value: 'nodejs' },
+              { readonly name: 'nextjs'; readonly value: 'nextjs' },
+            ];
+          };
           readonly ScanStepState: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -2926,6 +3393,15 @@ type ContractBase = Omit<
               { readonly name: 'running'; readonly value: 'running' },
               { readonly name: 'done'; readonly value: 'done' },
               { readonly name: 'failed'; readonly value: 'failed' },
+            ];
+          };
+          readonly Severity: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'critical'; readonly value: 'critical' },
+              { readonly name: 'high'; readonly value: 'high' },
+              { readonly name: 'moderate'; readonly value: 'moderate' },
+              { readonly name: 'low'; readonly value: 'low' },
             ];
           };
           readonly StepFailure: {
@@ -2976,6 +3452,10 @@ type ContractBase = Omit<
             { readonly name: 'production'; readonly value: 'production' },
             { readonly name: 'preview'; readonly value: 'preview' },
           ];
+          readonly PackageManager: readonly [
+            { readonly name: 'npm'; readonly value: 'npm' },
+            { readonly name: 'pnpm'; readonly value: 'pnpm' },
+          ];
           readonly ProjectColor: readonly [
             { readonly name: 'yellow'; readonly value: 'yellow' },
             { readonly name: 'green'; readonly value: 'green' },
@@ -3000,11 +3480,21 @@ type ContractBase = Omit<
             { readonly name: 'paused'; readonly value: 'paused' },
             { readonly name: 'archived'; readonly value: 'archived' },
           ];
+          readonly RuntimeProduct: readonly [
+            { readonly name: 'nodejs'; readonly value: 'nodejs' },
+            { readonly name: 'nextjs'; readonly value: 'nextjs' },
+          ];
           readonly ScanStepState: readonly [
             { readonly name: 'pending'; readonly value: 'pending' },
             { readonly name: 'running'; readonly value: 'running' },
             { readonly name: 'done'; readonly value: 'done' },
             { readonly name: 'failed'; readonly value: 'failed' },
+          ];
+          readonly Severity: readonly [
+            { readonly name: 'critical'; readonly value: 'critical' },
+            { readonly name: 'high'; readonly value: 'high' },
+            { readonly name: 'moderate'; readonly value: 'moderate' },
+            { readonly name: 'low'; readonly value: 'low' },
           ];
           readonly StepFailure: readonly [
             { readonly name: 'unauthorized'; readonly value: 'unauthorized' },
@@ -3257,6 +3747,14 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
           readonly ref: {
+            readonly entry: 'support_ends';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
             readonly entry: 'unreleased_commits';
             readonly field: 'id';
             readonly namespace: 'public';
@@ -3278,6 +3776,14 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'variable_questions';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'vulnerabilities';
             readonly field: 'id';
             readonly namespace: 'public';
           };

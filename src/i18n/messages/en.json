@@ -158,12 +158,48 @@
     "source": "Source: repository deployments",
     "address": "Address"
   },
+  "Security": {
+    "title": "Security",
+    "safe": "No known vulnerability.",
+    "safeInProduction": "No known vulnerability in production.",
+    "notAudited": "Dependencies not analyzed.",
+    "versions": "{version} → {fixedVersion}",
+    "partlyFixed": "{version} → {fixedVersion}, partial fix",
+    "unfixed": "{version}, no fix yet",
+    "advisoryCount": "{count, plural, one {# vulnerability} other {# vulnerabilities}}",
+    "packageCount": "{count, plural, one {# package} other {# packages}}",
+    "otherDependencies": "Other dependencies",
+    "development": "Security in development",
+    "via": "via {path}",
+    "majorUpdate": "test it, may be a major version",
+    "copy": "Copy the command",
+    "copied": "Command copied",
+    "copyFailed": "Unable to copy",
+    "reductions": {
+      "development": "Originally {severity}, lowered because not in production",
+      "paused": "Originally {severity}, lowered because the project is paused",
+      "archived": "Originally {severity}, lowered because the project is archived"
+    },
+    "inProduction": "{severity} · {count, plural, one {# vulnerable package} other {# vulnerable packages}}",
+    "fixedIn": "fixed in {version}",
+    "withoutFix": "no fix yet",
+    "supportEnds": "Support ends on {date}",
+    "supportEnded": "Support ended on {date}",
+    "advisedVersion": "version {version} recommended"
+  },
+  "Severities": {
+    "critical": "Critical",
+    "high": "High",
+    "moderate": "Moderate",
+    "low": "Low"
+  },
   "Map": {
     "title": "Map",
     "hint": "Hover an item to see its links.",
     "serviceImpact": "{count, plural, one {If {service} goes down, # project is affected.} other {If {service} goes down, # projects are affected.}}",
     "projectUse": "{count, plural, =0 {{project} uses no service.} one {{project} uses # service.} other {{project} uses # services.}}",
     "projectCount": "{count, plural, one {# project} other {# projects}}",
+    "vulnerability": "{severity} · {count, plural, one {# package} other {# packages}}",
     "empty": "No project to show",
     "emptyDescription": "The map is built from the tracked projects.",
     "tooNarrow": "The map needs a wider screen",
@@ -176,12 +212,14 @@
     "noHighlight": "None",
     "highlights": {
       "toCheck": "To check",
+      "vulnerable": "Vulnerabilities in production",
       "shared": "Shared services",
       "production": "Production",
       "preview": "Preview"
     },
     "highlightHints": {
       "toCheck": "Missing services, unknown purposes and variables without a service.",
+      "vulnerable": "Projects with a known vulnerability in a production package.",
       "shared": "Services used by several projects, except repositories and hosting.",
       "production": "Services used in production.",
       "preview": "Services used in preview."

@@ -27,9 +27,11 @@ export function createLink(
 export function createProject({
   name,
   state = 'active',
+  repositories = [],
   links = [],
   questions = [],
-}: Pick<Project, 'name'> & Partial<Pick<Project, 'state' | 'links' | 'questions'>>): Project {
+}: Pick<Project, 'name'> &
+  Partial<Pick<Project, 'state' | 'repositories' | 'links' | 'questions'>>): Project {
   return {
     id: name,
     name,
@@ -38,7 +40,7 @@ export function createProject({
     color: 'blue',
     description: resolveField<string>(null, null),
     address: resolveField<string>(null, null),
-    repositories: [],
+    repositories,
     links,
     questions,
   }

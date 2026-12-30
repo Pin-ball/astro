@@ -6,6 +6,7 @@ import { lockProjects, lockServices } from './lockTable'
 import { saveDescription } from './repositories'
 import type { RunningStep } from './scans'
 import { finishStep, isStillClaimed } from './scans'
+import { saveSecurity } from './security'
 
 export async function saveReading(
   database: DatabaseSession,
@@ -31,6 +32,8 @@ export async function saveReading(
     )
     if (!isOnlineVersionCut) await saveUnreleased(transaction, repositoryId, reading.unreleased)
 
+    await saveSecurity(transaction, repositoryId, reading)
+
     const attachments = await transaction.orm.public.ProjectRepository.where({ repositoryId }).all()
     let newLinks = 0
     let missingLinks = 0
@@ -46,7 +49,10 @@ export async function saveReading(
     await finishStep(transaction, step, {
       state: 'done',
       isPartial:
-        reading.isCodePartial || reading.environments.some(({ isTruncated }) => isTruncated),
+        reading.isCodePartial ||
+        reading.audit.kind === 'unavailable' ||
+        reading.supportEnds === null ||
+        reading.environments.some(({ isTruncated }) => isTruncated),
       newLinks,
       missingLinks,
       hasNewCode: isKnown && analyzedCommit !== reading.commit,

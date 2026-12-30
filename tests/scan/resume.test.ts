@@ -6,6 +6,7 @@ import { trackRepositories } from '@src/scan/trackRepositories'
 import { describe, expect, it } from 'vitest'
 import { inRolledBackTransaction } from '../db/inRolledBackTransaction'
 import { createFakePlatform, fakeRepository } from './createFakePlatform'
+import { SAFE } from './fakeSecurity'
 
 const REPOSITORIES = [fakeRepository(), fakeRepository({ externalId: '2', fullName: 'owner/web' })]
 const CONNECTORS = [createFakePlatform(REPOSITORIES)]
@@ -45,7 +46,7 @@ describe('startScan', () => {
     inRolledBackTransaction(async (transaction) => {
       await track(transaction, ['1', '2'])
       const interruptedId = await startScan(transaction)
-      await runStep(transaction, CONNECTORS, interruptedId)
+      await runStep(transaction, { connectors: CONNECTORS, security: SAFE }, interruptedId)
       await track(transaction, ['1'])
 
       const nextId = await startScan(transaction)
@@ -75,7 +76,7 @@ describe('readScan', () => {
       await track(transaction, ['1'])
       const firstId = await startScan(transaction)
       const running = await readScan(transaction)
-      await runStep(transaction, CONNECTORS, firstId)
+      await runStep(transaction, { connectors: CONNECTORS, security: SAFE }, firstId)
       const nextId = await startScan(transaction)
 
       expect(running).toMatchObject({ id: firstId, isFirst: true, finishedAt: null })
@@ -110,6 +111,8 @@ describe('claimStep', () => {
         environments: [],
         unreleased: null,
         kind: null,
+        audit: { kind: 'impossible' },
+        supportEnds: [],
         isCodePartial: false,
       })
 

@@ -6,8 +6,11 @@ import type { ProjectColor, ProjectKind, ProjectLook } from './projectLook'
 import type { ProjectState } from './projectState'
 import { PROJECT_STATES } from './projectState'
 import type { ResolvedField } from './resolveField'
+import type { RepositorySecurity } from './security'
+import { findWorstSeverity, listProductionAlerts } from './security'
 import type { ServiceDescription } from './service'
 import type { Usage } from './usage'
+import type { Severity } from './vulnerability'
 
 export type EvidenceKind = 'package' | 'variable' | 'file' | 'deployment' | 'repository'
 
@@ -41,6 +44,7 @@ export type ProjectRepository = DeployedRepository & {
   readonly id: string
   readonly fullName: string
   readonly path: string
+  readonly security: RepositorySecurity
 }
 
 export type Project = {
@@ -60,6 +64,8 @@ export type ProjectSummary = Pick<Project, 'id' | 'name' | 'state'> & {
   readonly look: ProjectLook
   readonly description: string
   readonly serviceNames: readonly string[]
+  readonly severity: Severity | null
+  readonly vulnerablePackageCount: number
 }
 
 type OrderedProject = Pick<Project, 'name' | 'state'>
@@ -135,6 +141,7 @@ export function projectLook({ kind, color }: Pick<Project, 'kind' | 'color'>): P
 
 export function summarizeProject(project: Project): ProjectSummary {
   const { id, name, state, description, links } = project
+  const alerts = listProductionAlerts(project)
   const serviceNames = new Set(activeLinks(links).map(({ service }) => service.name))
 
   return {
@@ -144,6 +151,8 @@ export function summarizeProject(project: Project): ProjectSummary {
     look: projectLook(project),
     description: description.value ?? '',
     serviceNames: [...serviceNames],
+    severity: findWorstSeverity(alerts.map(({ severity }) => severity)),
+    vulnerablePackageCount: alerts.length,
   }
 }
 

@@ -3,7 +3,7 @@ import type { Usage } from '@src/domain/usage'
 import type { Graph, GraphLink } from './buildGraph'
 import { affectedProjectIds } from './impact'
 
-export const HIGHLIGHTS = ['toCheck', 'shared', 'production', 'preview'] as const
+export const HIGHLIGHTS = ['toCheck', 'vulnerable', 'shared', 'production', 'preview'] as const
 
 export type Highlight = (typeof HIGHLIGHTS)[number]
 
@@ -50,6 +50,18 @@ function highlightToCheck({ projects, links }: Graph): HighlightedGraph {
   }
 }
 
+function highlightVulnerable({ projects, links }: Graph): HighlightedGraph {
+  const vulnerableIds = projects.filter(({ severity }) => severity !== null).map(({ id }) => id)
+
+  return {
+    ...emphasize(
+      links.filter(({ severity }) => severity !== null),
+      vulnerableIds,
+    ),
+    count: vulnerableIds.length,
+  }
+}
+
 function highlightShared({ services, links: allLinks }: Graph): HighlightedGraph {
   const links = allLinks.filter((link) => !isCommonLink(link))
   const sharedIds = services
@@ -80,6 +92,8 @@ export function highlightGraph(graph: Graph, highlight: Highlight): HighlightedG
   switch (highlight) {
     case 'toCheck':
       return highlightToCheck(graph)
+    case 'vulnerable':
+      return highlightVulnerable(graph)
     case 'shared':
       return highlightShared(graph)
     case 'production':

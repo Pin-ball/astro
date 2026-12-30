@@ -29,6 +29,7 @@ export type ListItem = {
   readonly subtitle: string
   readonly searchText: string
   readonly tile: ReactNode
+  readonly mark?: ReactNode
 }
 
 type ItemListProps<Item extends ListItem> = {
@@ -119,6 +120,7 @@ export function ItemList<Item extends ListItem>({
                 tile={item.tile}
                 title={item.name}
                 subtitle={item.subtitle}
+                mark={item.mark}
                 badge={badgeOf?.(item, sort)}
                 isCurrent={item.id === segment}
                 isShownByDefault={item.id === defaultId}

@@ -1,6 +1,6 @@
 #!/usr/bin/env -S node
-import type { Contract as End } from '../../snapshots/67cc82e440074b290ac5c17bd5fbcd0df0c4a76aec2703eaaeabdfb1e08e3d9c/contract';
-import endContract from '../../snapshots/67cc82e440074b290ac5c17bd5fbcd0df0c4a76aec2703eaaeabdfb1e08e3d9c/contract.json' with { type: 'json' };
+import type { Contract as End } from '../../snapshots/5399405d334dd79904e84480966fd1ef2fa02e0f4c305e9d7059babd85649d8c/contract';
+import endContract from '../../snapshots/5399405d334dd79904e84480966fd1ef2fa02e0f4c305e9d7059babd85649d8c/contract.json' with { type: 'json' };
 import {
   Migration,
   MigrationCLI,
@@ -192,6 +192,11 @@ export default class M extends Migration<never, End> {
           col('externalId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('fullName', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('isAudited', 'bool', {
+            notNull: true,
+            default: lit(false),
+            codecRef: { codecId: 'pg/bool@1' },
+          }),
           col('isTracked', 'bool', {
             notNull: true,
             default: lit(true),
@@ -309,6 +314,29 @@ export default class M extends Migration<never, End> {
       }),
       this.createTable({
         schema: 'public',
+        table: 'support_ends',
+        columns: [
+          col('advisedVersion', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('endsAt', 'timestamptz(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+          col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('product', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('repositoryId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('url', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('version', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+        ],
+        constraints: [
+          primaryKey(['id']),
+          checkExpression(
+            'support_ends_product_check_215e9f25',
+            sql`"product" IN ('nodejs', 'nextjs')`,
+          ),
+        ],
+      }),
+      this.createTable({
+        schema: 'public',
         table: 'unreleased_commits',
         columns: [
           col('commit', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
@@ -345,6 +373,40 @@ export default class M extends Migration<never, End> {
           col('variable', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
         ],
         constraints: [primaryKey(['id'])],
+      }),
+      this.createTable({
+        schema: 'public',
+        table: 'vulnerabilities',
+        columns: [
+          col('advisory', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('cve', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('fixedVersion', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('isProduction', 'bool', { notNull: true, codecRef: { codecId: 'pg/bool@1' } }),
+          col('manager', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('package', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('path', 'text[]', { notNull: true, codecRef: { codecId: 'pg/text@1', many: true } }),
+          col('repositoryId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('severity', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('title', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('url', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('version', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+        ],
+        constraints: [
+          primaryKey(['id']),
+          checkExpression(
+            'vulnerabilities_manager_check_7045a6f3',
+            sql`"manager" IN ('npm', 'pnpm')`,
+          ),
+          checkExpression(
+            'vulnerabilities_path_elem_not_null_afae3f60',
+            sql`array_position("path", NULL) IS NULL`,
+          ),
+          checkExpression(
+            'vulnerabilities_severity_check_70fa1cb5',
+            sql`"severity" IN ('critical', 'high', 'moderate', 'low')`,
+          ),
+        ],
       }),
       this.addUnique({
         schema: 'public',
@@ -435,6 +497,12 @@ export default class M extends Migration<never, End> {
       }),
       this.createIndex({
         schema: 'public',
+        table: 'support_ends',
+        index: 'support_ends_repositoryId_idx_dce7a8ba',
+        columns: ['repositoryId'],
+      }),
+      this.createIndex({
+        schema: 'public',
         table: 'unreleased_commits',
         index: 'unreleased_commits_repositoryId_idx_dce7a8ba',
         columns: ['repositoryId'],
@@ -449,6 +517,12 @@ export default class M extends Migration<never, End> {
         schema: 'public',
         table: 'variable_questions',
         index: 'variable_questions_repositoryId_idx_dce7a8ba',
+        columns: ['repositoryId'],
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'vulnerabilities',
+        index: 'vulnerabilities_repositoryId_idx_dce7a8ba',
         columns: ['repositoryId'],
       }),
       this.addForeignKey({
@@ -542,6 +616,16 @@ export default class M extends Migration<never, End> {
       }),
       this.addForeignKey({
         schema: 'public',
+        table: 'support_ends',
+        foreignKey: {
+          name: 'support_ends_repositoryId_fkey',
+          columns: ['repositoryId'],
+          references: { schema: 'public', table: 'repositories', columns: ['id'] },
+          onDelete: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
         table: 'unreleased_commits',
         foreignKey: {
           name: 'unreleased_commits_repositoryId_fkey',
@@ -577,6 +661,16 @@ export default class M extends Migration<never, End> {
           name: 'variable_questions_projectId_fkey',
           columns: ['projectId'],
           references: { schema: 'public', table: 'projects', columns: ['id'] },
+          onDelete: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'vulnerabilities',
+        foreignKey: {
+          name: 'vulnerabilities_repositoryId_fkey',
+          columns: ['repositoryId'],
+          references: { schema: 'public', table: 'repositories', columns: ['id'] },
           onDelete: 'cascade',
         },
       }),

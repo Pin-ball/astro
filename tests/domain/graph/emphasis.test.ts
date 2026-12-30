@@ -1,9 +1,11 @@
 import type { Graph } from '@src/domain/graph/buildGraph'
-import { buildGraph } from '@src/domain/graph/buildGraph'
+import { buildGraph, filterGraph } from '@src/domain/graph/buildGraph'
 import type { Emphasis } from '@src/domain/graph/emphasis'
 import { focusOn, highlightGraph } from '@src/domain/graph/emphasis'
 import type { VariableQuestion } from '@src/domain/project'
+import { describePlatform } from '@src/domain/service'
 import { expect, it } from 'vitest'
+import { createAdvisory, createRepository, createVulnerablePackage } from '../securityFixtures'
 import { buildProject, createLink, createProject } from './graphFixtures'
 
 const QUESTION: VariableQuestion = {
@@ -96,4 +98,84 @@ it('highlights missing services, unknown usages and variables without service', 
 
 it('highlights nothing when there is nothing to check', () => {
   expect(highlightGraph(GRAPH, 'toCheck')).toMatchObject({ count: 0 })
+})
+
+it('highlights vulnerable projects, linked only to the service of the package', () => {
+  const evidence = {
+    id: 'evidence',
+    repository: 'owner/shop',
+    commit: null,
+    file: 'package.json',
+    line: 1,
+    kind: 'package' as const,
+    signal: 'stripe',
+    url: 'https://github.com/owner/shop',
+    questionId: null,
+  }
+  const inDevelopment = createVulnerablePackage({ isProduction: false })
+  const graph = buildGraph([
+    createProject({
+      name: 'shop',
+      repositories: [
+        createRepository({
+          vulnerablePackages: [
+            createVulnerablePackage(),
+            createVulnerablePackage({
+              name: 'stripe',
+              advisories: [createAdvisory({ severity: 'high' })],
+            }),
+          ],
+        }),
+      ],
+      links: [
+        createLink('brevo', 'email'),
+        { ...createLink('stripe', 'payment'), evidence: [evidence] },
+      ],
+    }),
+    createProject({
+      name: 'blog',
+      repositories: [createRepository({ vulnerablePackages: [inDevelopment] })],
+      links: [createLink('brevo', 'email')],
+    }),
+  ])
+
+  const highlighted = highlightGraph(graph, 'vulnerable')
+
+  expect(highlighted.count).toBe(1)
+  expect(ids(highlighted)).toEqual(['shop', 'stripe'])
+  expect(graph.projects).toMatchObject([
+    { name: 'shop', severity: 'critical', vulnerablePackageCount: 2 },
+    { name: 'blog', severity: null, vulnerablePackageCount: 0 },
+  ])
+  expect(graph.services.map(({ id, severity }) => [id, severity])).toEqual([
+    ['brevo', null],
+    ['stripe', 'high'],
+  ])
+})
+
+it('forgets the severity of a service whose vulnerable link is filtered out', () => {
+  const sharedLink = { projectId: 'shop', serviceId: 'supabase', environments: [] }
+  const graph: Graph = {
+    projects: [],
+    services: [
+      {
+        id: 'supabase',
+        ...describePlatform('supabase'),
+        projectCount: 2,
+        severity: 'critical',
+      },
+    ],
+    links: [
+      { ...sharedLink, usages: ['auth'], isToCheck: false, severity: 'critical' },
+      {
+        ...sharedLink,
+        projectId: 'blog',
+        usages: ['database'],
+        isToCheck: false,
+        severity: 'moderate',
+      },
+    ],
+  }
+
+  expect(filterGraph(graph, ['database']).services).toMatchObject([{ severity: 'moderate' }])
 })

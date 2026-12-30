@@ -7,6 +7,7 @@ import { usePinnedAddress } from '@src/components/detail/usePinnedAddress'
 import { RevertButton } from '@src/components/forms/RevertButton'
 import { useFocusOnClose } from '@src/components/forms/useFocusOnClose'
 import { LinkedServices } from '@src/components/links/LinkedServices'
+import { SecurityBlock } from '@src/components/security/SecurityBlock'
 import { IconButton } from '@src/components/ui/IconButton'
 import { Tag } from '@src/components/ui/Tag'
 import { DeliveryPath } from '@src/components/versions/DeliveryPath'
@@ -61,6 +62,7 @@ export function ProjectDetail({ project, services }: ProjectDetailProps) {
         facts={state !== 'active' && <Tag>{t(`States.${state}`)}</Tag>}
       />
       <DeliveryPath project={project} />
+      <SecurityBlock project={project} />
       <LinkedServices project={project} services={services} />
     </Detail>
   )

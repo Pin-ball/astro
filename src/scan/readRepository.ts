@@ -1,4 +1,10 @@
-import type { CodeReader, Connector, RemoteRepository } from '@src/connectors/contract'
+import type {
+  CodeReader,
+  Connector,
+  RemoteRepository,
+  SecuritySources,
+} from '@src/connectors/contract'
+import { readDependencies } from '@src/domain/dependencies/readDependencies'
 import type { DeployedEnvironment, Deployment, DeploymentWithUrl } from '@src/domain/deployment'
 import { deployedAddress } from '@src/domain/detectedText'
 import type { DetectedService, Signal } from '@src/domain/detection/detect'
@@ -12,13 +18,19 @@ import type {
 } from '@src/domain/repositoryReading'
 import { looksLikeSecret } from '@src/domain/secrets'
 import { mapInBatches } from '@src/lib/mapInBatches'
+import { readSecurity } from './readSecurity'
 import { readUnreleased } from './readUnreleased'
 
 const FILES_READ_AT_ONCE = 5
 
+export type RepositorySources = {
+  readonly code: CodeReader
+  readonly security: SecuritySources
+}
+
 type CodeReading = Pick<
   RepositoryReading,
-  'kind' | 'services' | 'unknownVariables' | 'isCodePartial'
+  'kind' | 'services' | 'unknownVariables' | 'audit' | 'supportEnds' | 'isCodePartial'
 >
 
 type OnlineDeployment = Deployment & { readonly address: string }
@@ -27,6 +39,8 @@ const EMPTY_CODE: CodeReading = {
   kind: null,
   services: [],
   unknownVariables: [],
+  audit: { kind: 'impossible' },
+  supportEnds: [],
   isCodePartial: false,
 }
 
@@ -68,25 +82,28 @@ function holdsSecret({ signal, file }: Signal): boolean {
 }
 
 async function readCode(
-  code: CodeReader,
+  { code, security }: RepositorySources,
   repository: RemoteRepository,
   commit: string,
   environments: readonly DeployedEnvironment[],
 ): Promise<CodeReading> {
   const { paths, isTruncated } = await code.listFiles(repository, commit)
-  const contents = await mapInBatches(
-    listFilesToRead(paths),
-    FILES_READ_AT_ONCE,
-    async (path): Promise<[string, string]> => [
-      path,
-      await code.readFile(repository, { commit, path }),
-    ],
+  const contents = new Map(
+    await mapInBatches(
+      listFilesToRead(paths),
+      FILES_READ_AT_ONCE,
+      async (path): Promise<[string, string]> => [
+        path,
+        await code.readFile(repository, { commit, path }),
+      ],
+    ),
   )
+  const { packages, runtimes, unreadableFiles: unreadableLockfiles } = readDependencies(contents)
   const onlineDeployments = listOnlineDeployments(environments)
 
   const { kind, services, unknownSignals, unreadableFiles } = detect({
     paths,
-    contents: new Map(contents),
+    contents,
     deployedHosts: [...onlineDeployments.keys()],
   })
 
@@ -110,17 +127,30 @@ async function readCode(
     return evidence.length > 0 ? [{ catalogKey, usage, evidence }] : []
   }
 
+  const { audit, supportEnds } = await readSecurity(security, {
+    isTruncated,
+    isComplete: unreadableLockfiles.length === 0,
+    packages,
+    runtimes: runtimes.map(({ product, version, file }) => ({
+      product,
+      version,
+      url: code.fileUrl(repository, { commit, path: file }, null),
+    })),
+  })
+
   return {
     kind,
     services: services.flatMap(toReading),
     unknownVariables: unknownSignals.flatMap(toEvidence),
-    isCodePartial: isTruncated || unreadableFiles.length > 0,
+    audit,
+    supportEnds,
+    isCodePartial: isTruncated || unreadableFiles.length > 0 || unreadableLockfiles.length > 0,
   }
 }
 
 export async function readRepository(
   { catalogKey }: Connector,
-  code: CodeReader,
+  { code, security }: RepositorySources,
   repository: RepositoryReference,
 ): Promise<RepositoryReading> {
   const current = await code.refreshRepository(repository)
@@ -128,8 +158,8 @@ export async function readRepository(
     code.findLastCommit(current),
     readEnvironments(code, current),
   ])
-  const [{ kind, services, unknownVariables, isCodePartial }, unreleased] = await Promise.all([
-    commit === null ? EMPTY_CODE : readCode(code, current, commit, environments),
+  const [{ services, ...codeReading }, unreleased] = await Promise.all([
+    commit === null ? EMPTY_CODE : readCode({ code, security }, current, commit, environments),
     readUnreleased(code, current, commit, environments),
   ])
 
@@ -150,12 +180,10 @@ export async function readRepository(
 
   return {
     ...current,
+    ...codeReading,
     commit,
-    kind,
     services: [repositoryService, ...services],
-    unknownVariables,
     environments,
     unreleased,
-    isCodePartial,
   }
 }

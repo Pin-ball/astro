@@ -35,13 +35,15 @@ function areSendable(headers: RequestHeaders): boolean {
   }
 }
 
-async function send(url: URL, access: RequestAccess): Promise<Response> {
+async function send(url: URL, access: RequestAccess, body?: unknown): Promise<Response> {
   const { headers } = access
   if (!areSendable(headers)) throw new ConnectorError('unauthorized')
 
-  const response = await fetch(url, { headers, signal: AbortSignal.timeout(TIMEOUT_MS) }).catch(
-    () => undefined,
-  )
+  const response = await fetch(url, {
+    headers,
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+    ...(body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }),
+  }).catch(() => undefined)
   if (!response) throw new ConnectorError('unavailable')
   if (!response.ok) throw new ConnectorError(failureOf(response, access), response.status)
 
@@ -81,8 +83,9 @@ export async function requestJson<Schema extends z.ZodType>(
   url: URL,
   access: RequestAccess,
   schema: Schema,
+  body?: unknown,
 ): Promise<z.output<Schema>> {
-  return readJson(await send(url, access), schema)
+  return readJson(await send(url, access, body), schema)
 }
 
 export async function* requestPages<Schema extends z.ZodType>(

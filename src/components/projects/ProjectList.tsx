@@ -3,6 +3,7 @@
 import { ProjectIcon } from '@src/components/icons/ProjectIcon'
 import type { ListItem } from '@src/components/list/ItemList'
 import { ItemList } from '@src/components/list/ItemList'
+import { SeverityCount } from '@src/components/security/SeverityCount'
 import { compareNames } from '@src/domain/compareNames'
 import type { ProjectSummary } from '@src/domain/project'
 import { compareProjects } from '@src/domain/project'
@@ -19,11 +20,12 @@ export function ProjectList({ projects }: { projects: readonly ProjectSummary[] 
   const t = useTranslations()
 
   const items = projects.map(
-    ({ description, look, ...project }): ProjectItem => ({
+    ({ description, look, severity, vulnerablePackageCount, ...project }): ProjectItem => ({
       ...project,
       subtitle: description,
       searchText: `${project.name} ${description}`,
       tile: <ProjectIcon look={look} />,
+      mark: severity && <SeverityCount severity={severity} count={vulnerablePackageCount} />,
     }),
   )
 

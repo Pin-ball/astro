@@ -1,6 +1,9 @@
+import type { InstalledPackage } from '@src/domain/dependencies/installedPackage'
 import type { DeployedEnvironment, UnreleasedCommit } from '@src/domain/deployment'
 import type { OfferedRepository } from '@src/domain/repositoryOffer'
 import type { RepositoryDescription, RepositoryReference } from '@src/domain/repositoryReading'
+import type { Runtime, SupportEnd } from '@src/domain/supportEnd'
+import type { VulnerablePackage } from '@src/domain/vulnerability'
 
 export type RemoteRepository = RepositoryDescription & OfferedRepository
 
@@ -48,4 +51,9 @@ export type CodeReader = {
 export type Connector = {
   readonly catalogKey: string
   readonly code?: CodeReader
+}
+
+export type SecuritySources = {
+  readonly findAdvisories: (packages: readonly InstalledPackage[]) => Promise<VulnerablePackage[]>
+  readonly findSupportEnds: (runtimes: readonly Runtime[]) => Promise<SupportEnd[]>
 }

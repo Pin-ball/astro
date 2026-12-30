@@ -40,12 +40,20 @@
       "model": "Service",
       "namespace": "public"
     },
+    "support_ends": {
+      "model": "SupportEnd",
+      "namespace": "public"
+    },
     "unreleased_commits": {
       "model": "UnreleasedCommit",
       "namespace": "public"
     },
     "variable_questions": {
       "model": "VariableQuestion",
+      "namespace": "public"
+    },
+    "vulnerabilities": {
+      "model": "Vulnerability",
       "namespace": "public"
     }
   },
@@ -113,6 +121,19 @@
               {
                 "name": "preview",
                 "value": "preview"
+              }
+            ]
+          },
+          "PackageManager": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "npm",
+                "value": "npm"
+              },
+              {
+                "name": "pnpm",
+                "value": "pnpm"
               }
             ]
           },
@@ -203,6 +224,19 @@
               }
             ]
           },
+          "RuntimeProduct": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "nodejs",
+                "value": "nodejs"
+              },
+              {
+                "name": "nextjs",
+                "value": "nextjs"
+              }
+            ]
+          },
           "ScanStepState": {
             "codecId": "pg/text@1",
             "members": [
@@ -221,6 +255,27 @@
               {
                 "name": "failed",
                 "value": "failed"
+              }
+            ]
+          },
+          "Severity": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "critical",
+                "value": "critical"
+              },
+              {
+                "name": "high",
+                "value": "high"
+              },
+              {
+                "name": "moderate",
+                "value": "moderate"
+              },
+              {
+                "name": "low",
+                "value": "low"
               }
             ]
           },
@@ -1160,6 +1215,13 @@
                   "kind": "scalar"
                 }
               },
+              "isAudited": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "isTracked": {
                 "nullable": false,
                 "type": {
@@ -1268,6 +1330,21 @@
                   "namespace": "public"
                 }
               },
+              "supportEnds": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "repositoryId"
+                  ]
+                },
+                "to": {
+                  "model": "SupportEnd",
+                  "namespace": "public"
+                }
+              },
               "unreleasedCommits": {
                 "cardinality": "1:N",
                 "on": {
@@ -1280,6 +1357,21 @@
                 },
                 "to": {
                   "model": "UnreleasedCommit",
+                  "namespace": "public"
+                }
+              },
+              "vulnerabilities": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "repositoryId"
+                  ]
+                },
+                "to": {
+                  "model": "Vulnerability",
                   "namespace": "public"
                 }
               }
@@ -1306,6 +1398,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "isAudited": {
+                  "column": "isAudited"
                 },
                 "isTracked": {
                   "column": "isTracked"
@@ -1668,6 +1763,113 @@
               "table": "services"
             }
           },
+          "SupportEnd": {
+            "fields": {
+              "advisedVersion": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "endsAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "product": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "RuntimeProduct",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "repositoryId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "url": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "repository": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "repositoryId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Repository",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "advisedVersion": {
+                  "column": "advisedVersion"
+                },
+                "endsAt": {
+                  "column": "endsAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "product": {
+                  "column": "product"
+                },
+                "repositoryId": {
+                  "column": "repositoryId"
+                },
+                "url": {
+                  "column": "url"
+                },
+                "version": {
+                  "column": "version"
+                }
+              },
+              "namespaceId": "public",
+              "table": "support_ends"
+            }
+          },
           "UnreleasedCommit": {
             "fields": {
               "commit": {
@@ -1933,6 +2135,179 @@
               },
               "namespaceId": "public",
               "table": "variable_questions"
+            }
+          },
+          "Vulnerability": {
+            "fields": {
+              "advisory": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cve": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "fixedVersion": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "isProduction": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "manager": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "PackageManager",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "package": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "path": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "repositoryId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "severity": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "Severity",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "title": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "url": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "repository": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "repositoryId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Repository",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "advisory": {
+                  "column": "advisory"
+                },
+                "cve": {
+                  "column": "cve"
+                },
+                "fixedVersion": {
+                  "column": "fixedVersion"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isProduction": {
+                  "column": "isProduction"
+                },
+                "manager": {
+                  "column": "manager"
+                },
+                "package": {
+                  "column": "package"
+                },
+                "path": {
+                  "column": "path"
+                },
+                "repositoryId": {
+                  "column": "repositoryId"
+                },
+                "severity": {
+                  "column": "severity"
+                },
+                "title": {
+                  "column": "title"
+                },
+                "url": {
+                  "column": "url"
+                },
+                "version": {
+                  "column": "version"
+                }
+              },
+              "namespaceId": "public",
+              "table": "vulnerabilities"
             }
           }
         }
@@ -2627,6 +3002,15 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "isAudited": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
                 "isTracked": {
                   "codecId": "pg/bool@1",
                   "dataType": "pg/bool",
@@ -2971,6 +3355,99 @@
                 }
               ]
             },
+            "support_ends": {
+              "checks": [
+                {
+                  "expression": "\"product\" IN ('nodejs', 'nextjs')",
+                  "name": "support_ends_product_check_215e9f25",
+                  "prefix": "support_ends_product_check"
+                }
+              ],
+              "columns": {
+                "advisedVersion": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "endsAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "product": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "RuntimeProduct",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "repositoryId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "url": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "version": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "support_ends_repositoryId_idx_dce7a8ba"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "repositoryId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "support_ends"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "repositories"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "repositoryId"
+                  ],
+                  "name": "support_ends_repositoryId_idx_dce7a8ba",
+                  "prefix": "support_ends_repositoryId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "unreleased_commits": {
               "columns": {
                 "commit": {
@@ -3200,6 +3677,145 @@
                   ]
                 }
               ]
+            },
+            "vulnerabilities": {
+              "checks": [
+                {
+                  "expression": "\"manager\" IN ('npm', 'pnpm')",
+                  "name": "vulnerabilities_manager_check_7045a6f3",
+                  "prefix": "vulnerabilities_manager_check"
+                },
+                {
+                  "expression": "array_position(\"path\", NULL) IS NULL",
+                  "name": "vulnerabilities_path_elem_not_null_afae3f60",
+                  "prefix": "vulnerabilities_path_elem_not_null"
+                },
+                {
+                  "expression": "\"severity\" IN ('critical', 'high', 'moderate', 'low')",
+                  "name": "vulnerabilities_severity_check_70fa1cb5",
+                  "prefix": "vulnerabilities_severity_check"
+                }
+              ],
+              "columns": {
+                "advisory": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "cve": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "fixedVersion": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "isProduction": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "nullable": false
+                },
+                "manager": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "PackageManager",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "package": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "path": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
+                },
+                "repositoryId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "severity": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "Severity",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "title": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "url": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "version": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "vulnerabilities_repositoryId_idx_dce7a8ba"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "repositoryId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "vulnerabilities"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "repositories"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "repositoryId"
+                  ],
+                  "name": "vulnerabilities_repositoryId_idx_dce7a8ba",
+                  "prefix": "vulnerabilities_repositoryId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
             }
           },
           "valueSet": {
@@ -3228,6 +3844,13 @@
                 "all",
                 "production",
                 "preview"
+              ]
+            },
+            "PackageManager": {
+              "kind": "valueSet",
+              "values": [
+                "npm",
+                "pnpm"
               ]
             },
             "ProjectColor": {
@@ -3263,6 +3886,13 @@
                 "archived"
               ]
             },
+            "RuntimeProduct": {
+              "kind": "valueSet",
+              "values": [
+                "nodejs",
+                "nextjs"
+              ]
+            },
             "ScanStepState": {
               "kind": "valueSet",
               "values": [
@@ -3270,6 +3900,15 @@
                 "running",
                 "done",
                 "failed"
+              ]
+            },
+            "Severity": {
+              "kind": "valueSet",
+              "values": [
+                "critical",
+                "high",
+                "moderate",
+                "low"
               ]
             },
             "StepFailure": {
@@ -3306,10 +3945,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "67cc82e440074b290ac5c17bd5fbcd0df0c4a76aec2703eaaeabdfb1e08e3d9c"
+    "storageHash": "5399405d334dd79904e84480966fd1ef2fa02e0f4c305e9d7059babd85649d8c"
   },
   "execution": {
-    "executionHash": "a48a7169b05014fcdc3c3e876f19488fe972c90bc9550035b18c1b79a2ff1736",
+    "executionHash": "0eac18be5fd420e60f6fff6effeb6c7e7523e10cb66454641832508f4f955f2f",
     "mutations": {
       "defaults": [
         {
@@ -3560,6 +4199,17 @@
             "kind": "generator"
           },
           "ref": {
+            "entry": "support_ends",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
             "entry": "unreleased_commits",
             "field": "id",
             "namespace": "public"
@@ -3586,6 +4236,17 @@
           },
           "ref": {
             "entry": "variable_questions",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "vulnerabilities",
             "field": "id",
             "namespace": "public"
           }
