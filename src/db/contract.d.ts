@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'3ce5bf283cba1dd039f429f3fdf3ca4ce02a0789619a7fa5caddeb6c97af31be'>;
+  StorageHashBase<'2a7138ffbddee81735a4c3b7d015c4fa099d919adab8a8e1341dd878a6b789df'>;
 export type ExecutionHash =
-  ExecutionHashBase<'bc1e5350b605c2f6cca7700e1b0e22aaca50515c87853d85ecbb304bbc598dc5'>;
+  ExecutionHashBase<'385068202401d85550ebc8a64965862e14d27740e5836a84ef1c7c2d9dffc7d2'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -706,6 +706,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'link' | 'repository';
   };
   export type public_FailedWorkflow = {
+    detectedAt: FieldOutputTypes['public']['FailedWorkflow']['detectedAt'];
     failedAt: FieldOutputTypes['public']['FailedWorkflow']['failedAt'];
     id: FieldOutputTypes['public']['FailedWorkflow']['id'];
     name: FieldOutputTypes['public']['FailedWorkflow']['name'];
@@ -716,6 +717,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'repository';
   };
   export type public_FlaggedFile = {
+    detectedAt: FieldOutputTypes['public']['FlaggedFile']['detectedAt'];
     id: FieldOutputTypes['public']['FlaggedFile']['id'];
     kind: FieldOutputTypes['public']['FlaggedFile']['kind'];
     path: FieldOutputTypes['public']['FlaggedFile']['path'];
@@ -830,6 +832,7 @@ export namespace Models {
     missingLinks: FieldOutputTypes['public']['ScanStep']['missingLinks'];
     newLinks: FieldOutputTypes['public']['ScanStep']['newLinks'];
     repositoryId: FieldOutputTypes['public']['ScanStep']['repositoryId'];
+    resolvedActions: FieldOutputTypes['public']['ScanStep']['resolvedActions'];
     scanId: FieldOutputTypes['public']['ScanStep']['scanId'];
     startedAt: FieldOutputTypes['public']['ScanStep']['startedAt'];
     state: FieldOutputTypes['public']['ScanStep']['state'];
@@ -850,6 +853,8 @@ export namespace Models {
   export type public_SetAside = {
     actionId: FieldOutputTypes['public']['SetAside']['actionId'];
     createdAt: FieldOutputTypes['public']['SetAside']['createdAt'];
+    handledAt: FieldOutputTypes['public']['SetAside']['handledAt'];
+    isFoundAgain: FieldOutputTypes['public']['SetAside']['isFoundAgain'];
     knownAdvisories: FieldOutputTypes['public']['SetAside']['knownAdvisories'];
     level: FieldOutputTypes['public']['SetAside']['level'];
     reason: FieldOutputTypes['public']['SetAside']['reason'];
@@ -897,6 +902,7 @@ export namespace Models {
   export type public_Vulnerability = {
     advisory: FieldOutputTypes['public']['Vulnerability']['advisory'];
     cve: FieldOutputTypes['public']['Vulnerability']['cve'];
+    detectedAt: FieldOutputTypes['public']['Vulnerability']['detectedAt'];
     fixedVersion: FieldOutputTypes['public']['Vulnerability']['fixedVersion'];
     id: FieldOutputTypes['public']['Vulnerability']['id'];
     isPendingFix: FieldOutputTypes['public']['Vulnerability']['isPendingFix'];
@@ -1135,6 +1141,13 @@ type ContractBase = Omit<
             };
             readonly failed_workflows: {
               columns: {
+                readonly detectedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly failedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -1174,7 +1187,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['repositoryId', 'path'] }];
               indexes: readonly [
                 {
                   readonly name: 'failed_workflows_repositoryId_idx_dce7a8ba';
@@ -1200,6 +1213,13 @@ type ContractBase = Omit<
             };
             readonly flagged_files: {
               columns: {
+                readonly detectedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1232,7 +1252,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['repositoryId', 'kind', 'path'] }];
               indexes: readonly [
                 {
                   readonly name: 'flagged_files_repositoryId_idx_dce7a8ba';
@@ -1744,6 +1764,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly resolvedActions: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
                 readonly scanId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1907,6 +1937,23 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
                   readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly handledAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly isFoundAgain: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
                   readonly many: false;
                 };
                 readonly knownAdvisories: {
@@ -2216,6 +2263,13 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly detectedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly fixedVersion: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -2294,7 +2348,17 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [
+                {
+                  readonly columns: readonly [
+                    'repositoryId',
+                    'isPendingFix',
+                    'package',
+                    'version',
+                    'advisory',
+                  ];
+                },
+              ];
               indexes: readonly [
                 {
                   readonly name: 'vulnerabilities_repositoryId_idx_dce7a8ba';
@@ -2633,6 +2697,14 @@ type ContractBase = Omit<
           };
           readonly FailedWorkflow: {
             readonly fields: {
+              readonly detectedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly failedAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -2680,6 +2752,7 @@ type ContractBase = Omit<
               readonly table: 'failed_workflows';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly detectedAt: { readonly column: 'detectedAt' };
                 readonly failedAt: { readonly column: 'failedAt' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
@@ -2691,6 +2764,14 @@ type ContractBase = Omit<
           };
           readonly FlaggedFile: {
             readonly fields: {
+              readonly detectedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2730,6 +2811,7 @@ type ContractBase = Omit<
               readonly table: 'flagged_files';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly detectedAt: { readonly column: 'detectedAt' };
                 readonly id: { readonly column: 'id' };
                 readonly kind: { readonly column: 'kind' };
                 readonly path: { readonly column: 'path' };
@@ -3360,6 +3442,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly resolvedActions: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly scanId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -3413,6 +3499,7 @@ type ContractBase = Omit<
                 readonly missingLinks: { readonly column: 'missingLinks' };
                 readonly newLinks: { readonly column: 'newLinks' };
                 readonly repositoryId: { readonly column: 'repositoryId' };
+                readonly resolvedActions: { readonly column: 'resolvedActions' };
                 readonly scanId: { readonly column: 'scanId' };
                 readonly startedAt: { readonly column: 'startedAt' };
                 readonly state: { readonly column: 'state' };
@@ -3491,6 +3578,18 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly handledAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly isFoundAgain: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly knownAdvisories: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -3520,6 +3619,8 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly actionId: { readonly column: 'actionId' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly handledAt: { readonly column: 'handledAt' };
+                readonly isFoundAgain: { readonly column: 'isFoundAgain' };
                 readonly knownAdvisories: { readonly column: 'knownAdvisories' };
                 readonly level: { readonly column: 'level' };
                 readonly reason: { readonly column: 'reason' };
@@ -3766,6 +3867,14 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly detectedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly fixedVersion: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -3836,6 +3945,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly advisory: { readonly column: 'advisory' };
                 readonly cve: { readonly column: 'cve' };
+                readonly detectedAt: { readonly column: 'detectedAt' };
                 readonly fixedVersion: { readonly column: 'fixedVersion' };
                 readonly id: { readonly column: 'id' };
                 readonly isPendingFix: { readonly column: 'isPendingFix' };
@@ -4151,10 +4261,34 @@ type ContractBase = Omit<
           };
         },
         {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'failed_workflows';
+            readonly field: 'detectedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
           readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'failed_workflows';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'flagged_files';
+            readonly field: 'detectedAt';
             readonly namespace: 'public';
           };
         },
@@ -4387,6 +4521,18 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'variable_questions';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'vulnerabilities';
+            readonly field: 'detectedAt';
             readonly namespace: 'public';
           };
         },

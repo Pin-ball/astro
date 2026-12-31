@@ -1,6 +1,6 @@
 #!/usr/bin/env -S node
-import type { Contract as End } from '../../snapshots/3ce5bf283cba1dd039f429f3fdf3ca4ce02a0789619a7fa5caddeb6c97af31be/contract';
-import endContract from '../../snapshots/3ce5bf283cba1dd039f429f3fdf3ca4ce02a0789619a7fa5caddeb6c97af31be/contract.json' with { type: 'json' };
+import type { Contract as End } from '../../snapshots/2a7138ffbddee81735a4c3b7d015c4fa099d919adab8a8e1341dd878a6b789df/contract';
+import endContract from '../../snapshots/2a7138ffbddee81735a4c3b7d015c4fa099d919adab8a8e1341dd878a6b789df/contract.json' with { type: 'json' };
 import {
   Migration,
   MigrationCLI,
@@ -68,6 +68,10 @@ export default class M extends Migration<never, End> {
         schema: 'public',
         table: 'failed_workflows',
         columns: [
+          col('detectedAt', 'timestamptz(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
           col('failedAt', 'timestamptz(3)', {
             notNull: true,
             codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
@@ -84,6 +88,10 @@ export default class M extends Migration<never, End> {
         schema: 'public',
         table: 'flagged_files',
         columns: [
+          col('detectedAt', 'timestamptz(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
           col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('kind', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('path', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
@@ -300,6 +308,11 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: 'pg/int4@1' },
           }),
           col('repositoryId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('resolvedActions', 'int4', {
+            notNull: true,
+            default: lit(0),
+            codecRef: { codecId: 'pg/int4@1' },
+          }),
           col('scanId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('startedAt', 'timestamptz(3)', {
             codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
@@ -375,6 +388,14 @@ export default class M extends Migration<never, End> {
             notNull: true,
             codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
           }),
+          col('handledAt', 'timestamptz(3)', {
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+          col('isFoundAgain', 'bool', {
+            notNull: true,
+            default: lit(false),
+            codecRef: { codecId: 'pg/bool@1' },
+          }),
           col('knownAdvisories', 'text[]', {
             notNull: true,
             codecRef: { codecId: 'pg/text@1', many: true },
@@ -387,7 +408,10 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(['actionId']),
-          checkExpression('set_aside_outcome_a18a0403', sql`num_nonnulls("until", "reason") = 1`),
+          checkExpression(
+            'set_aside_outcome_ca2f7d77',
+            sql`num_nonnulls("until", "reason", "handledAt") = 1`,
+          ),
           checkExpression(
             'set_asides_knownAdvisories_elem_not_null_d916ccd3',
             sql`array_position("knownAdvisories", NULL) IS NULL`,
@@ -470,6 +494,10 @@ export default class M extends Migration<never, End> {
         columns: [
           col('advisory', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('cve', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('detectedAt', 'timestamptz(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
           col('fixedVersion', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('isPendingFix', 'bool', {
@@ -511,6 +539,18 @@ export default class M extends Migration<never, End> {
       }),
       this.addUnique({
         schema: 'public',
+        table: 'failed_workflows',
+        constraint: 'failed_workflows_repositoryId_path_key',
+        columns: ['repositoryId', 'path'],
+      }),
+      this.addUnique({
+        schema: 'public',
+        table: 'flagged_files',
+        constraint: 'flagged_files_repositoryId_kind_path_key',
+        columns: ['repositoryId', 'kind', 'path'],
+      }),
+      this.addUnique({
+        schema: 'public',
         table: 'links',
         constraint: 'links_projectId_detectionKey_key',
         columns: ['projectId', 'detectionKey'],
@@ -538,6 +578,12 @@ export default class M extends Migration<never, End> {
         table: 'variable_questions',
         constraint: 'variable_questions_projectId_variable_key',
         columns: ['projectId', 'variable'],
+      }),
+      this.addUnique({
+        schema: 'public',
+        table: 'vulnerabilities',
+        constraint: 'vulnerabilities_repositoryId_isPendingFix_package_version_advis',
+        columns: ['repositoryId', 'isPendingFix', 'package', 'version', 'advisory'],
       }),
       this.createIndex({
         schema: 'public',

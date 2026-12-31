@@ -1,8 +1,9 @@
 import type { RepositoryReading } from '@src/domain/repositoryReading'
 import type { RepositorySecurity } from '@src/domain/security'
 import type { SupportEnd } from '@src/domain/supportEnd'
-import type { Advisory, VulnerablePackage } from '@src/domain/vulnerability'
+import type { Advisory, KnownPackage, VulnerablePackage } from '@src/domain/vulnerability'
 import type { Transaction } from './client'
+import { compareRows } from './compareRows'
 
 type VulnerabilityRow = Omit<VulnerablePackage, 'name' | 'advisories'> &
   Omit<Advisory, 'id'> & {
@@ -10,11 +11,22 @@ type VulnerabilityRow = Omit<VulnerablePackage, 'name' | 'advisories'> &
     readonly advisory: string
   }
 
-type SavedVulnerabilityRow = VulnerabilityRow & { readonly isPendingFix: boolean }
+type ScopedRow = Omit<VulnerabilityRow, 'path'> & {
+  readonly path: string[]
+  readonly repositoryId: string
+  readonly isPendingFix: boolean
+}
+
+type SavedRow = VulnerabilityRow & { readonly isPendingFix: boolean; readonly detectedAt: Date }
+
+type PackagesByScope = {
+  readonly current: readonly VulnerablePackage[] | null
+  readonly pendingFixes: readonly VulnerablePackage[] | null
+}
 
 type SecurityRow = {
   readonly isAudited: boolean
-  readonly vulnerabilities: readonly SavedVulnerabilityRow[]
+  readonly vulnerabilities: readonly SavedRow[]
   readonly supportEnds: readonly SupportEnd[]
 }
 
@@ -27,17 +39,53 @@ function toRows({ name, advisories, ...installed }: VulnerablePackage): Vulnerab
   }))
 }
 
-async function replacePackages(
-  transaction: Transaction,
-  scope: { readonly repositoryId: string; readonly isPendingFix: boolean },
+function vulnerabilityKey({
+  isPendingFix,
+  package: name,
+  version,
+  advisory,
+}: Pick<ScopedRow, 'isPendingFix' | 'package' | 'version' | 'advisory'>): string {
+  return JSON.stringify([isPendingFix, name, version, advisory])
+}
+
+function toScopedRows(
+  repositoryId: string,
+  isPendingFix: boolean,
   packages: readonly VulnerablePackage[],
+): ScopedRow[] {
+  return packages
+    .flatMap(toRows)
+    .map((row) => ({ ...row, path: [...row.path], repositoryId, isPendingFix }))
+}
+
+async function saveVulnerabilities(
+  transaction: Transaction,
+  repositoryId: string,
+  packages: PackagesByScope,
 ): Promise<void> {
   const { Vulnerability } = transaction.orm.public
+  const knownRows = await Vulnerability.where({ repositoryId }).all()
+  const isRead = ({ isPendingFix }: Pick<ScopedRow, 'isPendingFix'>): boolean =>
+    (isPendingFix ? packages.pendingFixes : packages.current) !== null
 
-  await Vulnerability.where(scope).deleteAll()
-  await Vulnerability.createAll(
-    packages.flatMap(toRows).map((row) => ({ ...row, path: [...row.path], ...scope })),
-  )
+  const { created, updated, removedIds } = compareRows({
+    previousRows: knownRows.filter(isRead),
+    nextRows: [
+      ...toScopedRows(repositoryId, false, packages.current ?? []),
+      ...toScopedRows(repositoryId, true, packages.pendingFixes ?? []),
+    ],
+    keyOf: vulnerabilityKey,
+    findOrigin: (row) =>
+      knownRows
+        .filter((known) => known.package === row.package && known.advisory === row.advisory)
+        .map(({ detectedAt }) => detectedAt)
+        .toSorted((first, second) => first.getTime() - second.getTime())[0],
+    now: new Date(),
+  })
+
+  await Vulnerability.where((row) => row.id.in(removedIds)).deleteAll()
+  for (const { id, values } of updated) await Vulnerability.where({ id }).updateFirst(values)
+  await Vulnerability.createAll(created)
 }
 
 export async function saveSecurity(
@@ -50,18 +98,17 @@ export async function saveSecurity(
   }: Pick<RepositoryReading, 'audit' | 'supportEnds' | 'pendingFixes'>,
 ): Promise<void> {
   const { Repository, SupportEnd } = transaction.orm.public
+  const auditedPackages = audit.kind === 'done' ? audit.vulnerablePackages : []
+
+  await saveVulnerabilities(transaction, repositoryId, {
+    current: audit.kind === 'unavailable' ? null : auditedPackages,
+    pendingFixes,
+  })
 
   if (audit.kind !== 'unavailable') {
-    const packages = audit.kind === 'done' ? audit.vulnerablePackages : []
-
     await Repository.where({ id: repositoryId }).updateFirst({
       isAudited: audit.kind === 'done' && audit.isComplete,
     })
-    await replacePackages(transaction, { repositoryId, isPendingFix: false }, packages)
-  }
-
-  if (pendingFixes) {
-    await replacePackages(transaction, { repositoryId, isPendingFix: true }, pendingFixes)
   }
 
   if (supportEnds) {
@@ -70,7 +117,7 @@ export async function saveSecurity(
   }
 }
 
-function toPackages(rows: readonly VulnerabilityRow[]): VulnerablePackage[] {
+function toPackages(rows: readonly SavedRow[]): KnownPackage[] {
   const rowsByPackage = Map.groupBy(rows, ({ package: name, version }) => `${name}@${version}`)
 
   return [...rowsByPackage.values()].flatMap(([row, ...otherRows]) =>
@@ -83,13 +130,14 @@ function toPackages(rows: readonly VulnerabilityRow[]): VulnerablePackage[] {
             isProduction: row.isProduction,
             path: row.path,
             advisories: [row, ...otherRows].map(
-              ({ advisory, cve, title, severity, url, fixedVersion }) => ({
+              ({ advisory, cve, title, severity, url, fixedVersion, detectedAt }) => ({
                 id: advisory,
                 cve,
                 title,
                 severity,
                 url,
                 fixedVersion,
+                detectedAt,
               }),
             ),
           },

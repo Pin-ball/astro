@@ -22,7 +22,7 @@ export function SetAsideChoices({ isPending, onChoose }: SetAsideChoicesProps) {
   ]
 
   function postpone(until: Date): void {
-    onChoose({ until, reason: null })
+    onChoose({ until, reason: null, handledAt: null })
   }
 
   return (
@@ -45,7 +45,7 @@ export function SetAsideChoices({ isPending, onChoose }: SetAsideChoicesProps) {
             <Button
               key={reason}
               disabled={isPending}
-              onClick={() => onChoose({ until: null, reason })}
+              onClick={() => onChoose({ until: null, reason, handledAt: null })}
             >
               {t(`reasons.${reason}`)}
             </Button>

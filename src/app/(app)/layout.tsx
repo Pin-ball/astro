@@ -1,35 +1,42 @@
 import { requireOwner } from '@src/access/requireOwner'
 import { AppProviders } from '@src/app/AppProviders'
-import { loadActions, loadTrackedRepositories } from '@src/app/loaders'
+import { loadActions, loadSearchContent, loadTrackedRepositories } from '@src/app/loaders'
+import { Commands } from '@src/components/commands/Commands'
+import { SearchButton } from '@src/components/commands/SearchButton'
 import { AppFrame } from '@src/components/layout/AppFrame'
 import { ListWidthProvider } from '@src/components/layout/ListWidthProvider'
-import { ShortcutsHelp } from '@src/components/layout/ShortcutsHelp'
 import { Sidebar } from '@src/components/layout/Sidebar'
 import { ScanButton } from '@src/components/scanning/ScanButton'
 import { readPreferences } from '@src/preferences/readPreferences'
 
 export default async function AppLayout({ children }: LayoutProps<'/'>) {
   await requireOwner()
-  const [trackedRepositories, { pending }, { sidebar, listWidth }] = await Promise.all([
-    loadTrackedRepositories(),
-    loadActions(),
-    readPreferences(),
-  ])
+  const [trackedRepositories, { pending }, searchContent, { sidebar, listWidth }] =
+    await Promise.all([
+      loadTrackedRepositories(),
+      loadActions(),
+      loadSearchContent(),
+      readPreferences(),
+    ])
+
+  const hasRepositories = trackedRepositories.length > 0
 
   return (
     <AppProviders>
-      <AppFrame
-        initialSidebar={sidebar}
-        sidebar={
-          <Sidebar
-            criticalCount={pending.filter(({ level }) => level === 'critical').length}
-            scanButton={<ScanButton hasRepositories={trackedRepositories.length > 0} />}
-          />
-        }
-      >
-        <ListWidthProvider initialWidth={listWidth}>{children}</ListWidthProvider>
-      </AppFrame>
-      <ShortcutsHelp />
+      <Commands {...searchContent} actions={pending} hasRepositories={hasRepositories}>
+        <AppFrame
+          initialSidebar={sidebar}
+          sidebar={
+            <Sidebar
+              criticalCount={pending.filter(({ level }) => level === 'critical').length}
+              searchButton={<SearchButton />}
+              scanButton={<ScanButton hasRepositories={hasRepositories} />}
+            />
+          }
+        >
+          <ListWidthProvider initialWidth={listWidth}>{children}</ListWidthProvider>
+        </AppFrame>
+      </Commands>
     </AppProviders>
   )
 }

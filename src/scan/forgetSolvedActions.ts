@@ -9,7 +9,7 @@ export async function forgetSolvedActions(
   database: DatabaseSession,
   connectors: readonly Connector[],
 ): Promise<void> {
-  const setAsides = await readSetAsides(database)
+  const setAsides = (await readSetAsides(database)).filter(({ handledAt }) => handledAt === null)
   if (setAsides.length === 0) return
 
   const projects = await readProjects(database)

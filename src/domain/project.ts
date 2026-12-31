@@ -1,3 +1,4 @@
+import type { ActionSummary } from './actionSummary'
 import { compareNames } from './compareNames'
 import type { DeployedRepository } from './deployment'
 import type { Link } from './link'
@@ -8,10 +9,8 @@ import { PROJECT_STATES } from './projectState'
 import type { RepositoryHealth } from './repositoryHealth'
 import type { ResolvedField } from './resolveField'
 import type { RepositorySecurity } from './security'
-import { summarizeVulnerabilities } from './security'
 import type { ServiceDescription } from './service'
 import type { Usage } from './usage'
-import type { Severity } from './vulnerability'
 
 export type EvidenceKind = 'package' | 'variable' | 'file' | 'deployment' | 'repository'
 
@@ -66,8 +65,7 @@ export type ProjectSummary = Pick<Project, 'id' | 'name' | 'state'> & {
   readonly look: ProjectLook
   readonly description: string
   readonly serviceNames: readonly string[]
-  readonly severity: Severity | null
-  readonly vulnerableDependencyCount: number
+  readonly toDo: ActionSummary | null
 }
 
 type OrderedProject = Pick<Project, 'name' | 'state'>
@@ -141,7 +139,7 @@ export function projectLook({ kind, color }: Pick<Project, 'kind' | 'color'>): P
   return { kind: kind.value, color }
 }
 
-export function summarizeProject(project: Project): ProjectSummary {
+export function summarizeProject(project: Project, toDo: ActionSummary | null): ProjectSummary {
   const { id, name, state, description, links } = project
   const serviceNames = new Set(activeLinks(links).map(({ service }) => service.name))
 
@@ -152,7 +150,7 @@ export function summarizeProject(project: Project): ProjectSummary {
     look: projectLook(project),
     description: description.value ?? '',
     serviceNames: [...serviceNames],
-    ...summarizeVulnerabilities(project),
+    toDo,
   }
 }
 

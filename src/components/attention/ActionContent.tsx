@@ -51,6 +51,7 @@ export function ActionContent({ action, project, services }: ActionContentProps)
             <div className="grid gap-2">
               <UpdateCommandLine
                 command={{ text: createUntrackCommand(action.file.path), canBeMajor: false }}
+                hasShortcut
               />
               <p className="text-muted-foreground">{t('committedEnvFix')}</p>
             </div>

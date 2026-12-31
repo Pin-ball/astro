@@ -1,3 +1,5 @@
+import type { NewsSummary } from './news'
+
 export type ConnectorFailure =
   | 'unauthorized'
   | 'forbidden'
@@ -15,16 +17,19 @@ export type ScanStep = {
   readonly isPartial: boolean
   readonly newLinks: number
   readonly missingLinks: number
+  readonly resolvedActions: number
   readonly hasNewCode: boolean
   readonly hasNewVersion: boolean
 }
 
-export type Scan = {
+export type SavedScan = {
   readonly id: string
   readonly isFirst: boolean
   readonly finishedAt: string | null
   readonly steps: readonly ScanStep[]
 }
+
+export type Scan = SavedScan & { readonly news: NewsSummary | null }
 
 export type StepResponse = {
   readonly hasRun: boolean
@@ -39,6 +44,7 @@ export type ScanSummary = {
   readonly partial: number
   readonly newLinks: number
   readonly missingLinks: number
+  readonly resolvedActions: number
   readonly newCode: number
   readonly newVersions: number
 }
@@ -56,6 +62,7 @@ export function summarizeScan({ steps }: Pick<Scan, 'steps'>): ScanSummary {
     partial: count((step) => step.isPartial),
     newLinks: steps.reduce((sum, step) => sum + step.newLinks, 0),
     missingLinks: steps.reduce((sum, step) => sum + step.missingLinks, 0),
+    resolvedActions: steps.reduce((sum, step) => sum + step.resolvedActions, 0),
     newCode: count((step) => step.hasNewCode),
     newVersions: count((step) => step.hasNewVersion),
   }

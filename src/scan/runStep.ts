@@ -5,7 +5,9 @@ import { errorCode } from '@src/db/errorCode'
 import { saveReading } from '@src/db/saveReading'
 import type { RunningStep } from '@src/db/scans'
 import { claimStep, finishStep } from '@src/db/scans'
+import { forgetHandledActions, returnHandledActions } from '@src/db/setAsides'
 import { saveTokenExpiry } from '@src/db/tokens'
+import { listActions, tokenActionId } from '@src/domain/attention'
 import type { StepFailure } from '@src/domain/scan'
 import { forgetSolvedActions } from './forgetSolvedActions'
 import { readRepository } from './readRepository'
@@ -18,9 +20,19 @@ export type ScanSources = {
 async function updateTokenExpiry(
   database: DatabaseSession,
   { catalogKey, findTokenExpiry }: Connector,
+  checkedAt: Date,
 ): Promise<void> {
   try {
-    await saveTokenExpiry(database, catalogKey, (await findTokenExpiry?.()) ?? null)
+    const expiresAt = (await findTokenExpiry?.()) ?? null
+    await saveTokenExpiry(database, catalogKey, expiresAt)
+
+    const tokens = expiresAt ? [{ platform: catalogKey, expiresAt }] : []
+    const actionIds = [tokenActionId(catalogKey)]
+    if (listActions([], tokens, new Date()).length > 0) {
+      await returnHandledActions(database, actionIds, checkedAt)
+    } else {
+      await forgetHandledActions(database, actionIds)
+    }
   } catch (error) {
     if (!(error instanceof ConnectorError)) throw error
   }
@@ -36,7 +48,7 @@ async function readAndSave(
 
   const [reading] = await Promise.all([
     readRepository(connector, { code: connector.code, security }, step.repository),
-    updateTokenExpiry(database, connector),
+    updateTokenExpiry(database, connector, step.startedAt),
   ])
   await saveReading(database, step, reading)
 }

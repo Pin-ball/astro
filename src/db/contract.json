@@ -703,6 +703,16 @@
           },
           "FailedWorkflow": {
             "fields": {
+              "detectedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "failedAt": {
                 "nullable": false,
                 "type": {
@@ -769,6 +779,9 @@
             },
             "storage": {
               "fields": {
+                "detectedAt": {
+                  "column": "detectedAt"
+                },
                 "failedAt": {
                   "column": "failedAt"
                 },
@@ -794,6 +807,16 @@
           },
           "FlaggedFile": {
             "fields": {
+              "detectedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -856,6 +879,9 @@
             },
             "storage": {
               "fields": {
+                "detectedAt": {
+                  "column": "detectedAt"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -1889,6 +1915,13 @@
                   "kind": "scalar"
                 }
               },
+              "resolvedActions": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "scanId": {
                 "nullable": false,
                 "type": {
@@ -1982,6 +2015,9 @@
                 },
                 "repositoryId": {
                   "column": "repositoryId"
+                },
+                "resolvedActions": {
+                  "column": "resolvedActions"
                 },
                 "scanId": {
                   "column": "scanId"
@@ -2115,6 +2151,23 @@
                   }
                 }
               },
+              "handledAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "isFoundAgain": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "knownAdvisories": {
                 "many": {
                   "elementNullable": false
@@ -2170,6 +2223,12 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "handledAt": {
+                  "column": "handledAt"
+                },
+                "isFoundAgain": {
+                  "column": "isFoundAgain"
                 },
                 "knownAdvisories": {
                   "column": "knownAdvisories"
@@ -2578,6 +2637,16 @@
                   "kind": "scalar"
                 }
               },
+              "detectedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "fixedVersion": {
                 "nullable": true,
                 "type": {
@@ -2703,6 +2772,9 @@
                 },
                 "cve": {
                   "column": "cve"
+                },
+                "detectedAt": {
+                  "column": "detectedAt"
                 },
                 "fixedVersion": {
                   "column": "fixedVersion"
@@ -2986,6 +3058,14 @@
             },
             "failed_workflows": {
               "columns": {
+                "detectedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "failedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -3057,7 +3137,14 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "repositoryId",
+                    "path"
+                  ]
+                }
+              ]
             },
             "flagged_files": {
               "checks": [
@@ -3068,6 +3155,14 @@
                 }
               ],
               "columns": {
+                "detectedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -3137,7 +3232,15 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "repositoryId",
+                    "kind",
+                    "path"
+                  ]
+                }
+              ]
             },
             "links": {
               "checks": [
@@ -3775,6 +3878,15 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "resolvedActions": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
                 "scanId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -3990,8 +4102,8 @@
             "set_asides": {
               "checks": [
                 {
-                  "expression": "num_nonnulls(\"until\", \"reason\") = 1",
-                  "name": "set_aside_outcome_a18a0403",
+                  "expression": "num_nonnulls(\"until\", \"reason\", \"handledAt\") = 1",
+                  "name": "set_aside_outcome_ca2f7d77",
                   "prefix": "set_aside_outcome"
                 },
                 {
@@ -4023,6 +4135,23 @@
                   "typeParams": {
                     "precision": 3
                   }
+                },
+                "handledAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "isFoundAgain": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
                 },
                 "knownAdvisories": {
                   "codecId": "pg/text@1",
@@ -4424,6 +4553,14 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "detectedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "fixedVersion": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -4541,7 +4678,17 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "repositoryId",
+                    "isPendingFix",
+                    "package",
+                    "version",
+                    "advisory"
+                  ]
+                }
+              ]
             }
           },
           "valueSet": {
@@ -4696,10 +4843,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3ce5bf283cba1dd039f429f3fdf3ca4ce02a0789619a7fa5caddeb6c97af31be"
+    "storageHash": "2a7138ffbddee81735a4c3b7d015c4fa099d919adab8a8e1341dd878a6b789df"
   },
   "execution": {
-    "executionHash": "bc1e5350b605c2f6cca7700e1b0e22aaca50515c87853d85ecbb304bbc598dc5",
+    "executionHash": "385068202401d85550ebc8a64965862e14d27740e5836a84ef1c7c2d9dffc7d2",
     "mutations": {
       "defaults": [
         {
@@ -4726,12 +4873,40 @@
         },
         {
           "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "failed_workflows",
+            "field": "detectedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
             "id": "uuidv7",
             "kind": "generator"
           },
           "ref": {
             "entry": "failed_workflows",
             "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "flagged_files",
+            "field": "detectedAt",
             "namespace": "public"
           }
         },
@@ -5024,6 +5199,20 @@
           "ref": {
             "entry": "variable_questions",
             "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "vulnerabilities",
+            "field": "detectedAt",
             "namespace": "public"
           }
         },

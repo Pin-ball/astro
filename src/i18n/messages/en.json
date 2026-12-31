@@ -204,7 +204,11 @@
     "committedEnvFix": "Then add the file to .gitignore and renew its secrets: they stay readable in the Git history.",
     "competingLockfilesFix": "Keep the one of your package manager and delete the others.",
     "unfixed": "No fix published yet.",
-    "developmentTag": "Dev"
+    "developmentTag": "Dev",
+    "summary": "{level} · {count, plural, one {# action} other {# actions}}",
+    "none": "Nothing to do",
+    "newAction": "New",
+    "newFlaws": "{count, plural, one {# new flaw} other {# new flaws}}"
   },
   "SetAside": {
     "title": "Set aside",
@@ -225,7 +229,13 @@
     "restored": "Action back in the list",
     "restore": "Put back in the list",
     "until": "Set aside until {date}",
-    "ignoredBecause": "Ignored: {reason}"
+    "ignoredBecause": "Ignored: {reason}",
+    "handle": "Mark as handled",
+    "handled": "Action handled, to be checked by the next scan",
+    "handledTitle": "Handled, to be checked",
+    "toCheck": "Handled, to be checked by the next scan",
+    "foundAgain": "Marked as handled, still there at the last scan",
+    "stillThere": "Still there"
   },
   "Calendar": {
     "previousMonth": "Previous month",
@@ -248,7 +258,6 @@
     "copy": "Copy the command",
     "copied": "Command copied",
     "copyFailed": "Unable to copy",
-    "inProduction": "{severity} · {count, plural, one {# vulnerable dependency} other {# vulnerable dependencies}}",
     "fixedIn": "fixed in {version}",
     "withoutFix": "no fix yet",
     "supportEnds": "Support ends on {date}",
@@ -280,6 +289,7 @@
     "highlight": "Highlight",
     "noHighlight": "None",
     "highlights": {
+      "toDo": "To do",
       "toCheck": "To check",
       "vulnerable": "Vulnerabilities in production",
       "shared": "Shared services",
@@ -287,6 +297,7 @@
       "preview": "Preview"
     },
     "highlightHints": {
+      "toDo": "Projects with something to do, colored by severity.",
       "toCheck": "Missing services, unknown purposes and variables without a service.",
       "vulnerable": "Projects with a known vulnerability in a production package.",
       "shared": "Services used by several projects, except repositories and hosting.",
@@ -322,10 +333,28 @@
     "sessionEndDetail": "{end}, or after 30 days without a visit",
     "signOut": "Sign out"
   },
+  "Search": {
+    "title": "Search",
+    "placeholder": "Search for an action, a project, a service",
+    "empty": "No results.",
+    "scan": "Scan the repositories",
+    "groups": {
+      "commands": "Commands",
+      "toDo": "To do",
+      "projects": "Projects",
+      "services": "Services",
+      "pages": "Pages"
+    }
+  },
   "Shortcuts": {
     "title": "Keyboard shortcuts",
+    "palette": "Search everywhere",
     "move": "Next or previous item",
     "search": "Search the list",
+    "copy": "Copy the command of the action",
+    "openPlatform": "Open the link of the action",
+    "handle": "Mark the action as handled",
+    "setAside": "Set the action aside",
     "close": "Close the menu or clear the search",
     "help": "Show this help",
     "dismiss": "Close"
@@ -449,6 +478,9 @@
       "first": "{read}: {changes}",
       "unchanged": "Scan finished, nothing new",
       "changed": "Scan finished: {changes}",
+      "newActions": "{count, plural, one {# new action} other {# new actions}}",
+      "newFlaws": "{count, plural, one {# new flaw on a known action} other {# new flaws on known actions}}",
+      "resolvedActions": "{count, plural, one {# action resolved} other {# actions resolved}}",
       "newLinks": "{count, plural, one {# service use added} other {# service uses added}}",
       "missingLinks": "{count, plural, one {# use no longer found} other {# uses no longer found}}",
       "newCode": "{count, plural, one {# repository changed} other {# repositories changed}}",
@@ -463,6 +495,7 @@
     "step": {
       "unchanged": "Nothing new",
       "partial": "Partial reading",
+      "resolvedActions": "{count, plural, one {# action resolved} other {# actions resolved}}",
       "newLinks": "{count, plural, one {# use found} other {# uses found}}",
       "missingLinks": "{count, plural, one {# use no longer found} other {# uses no longer found}}",
       "newCode": "Code changed",

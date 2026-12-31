@@ -300,13 +300,13 @@ model UnreleasedCommit {
 }
 
 model Vulnerability {
-  id           String         @id @onCreate(uuid(7))
+  id           String             @id @onCreate(uuid(7))
   repositoryId String
   manager      PackageManager
   package      String
   version      String
   isProduction Boolean
-  isPendingFix Boolean        @default(false)
+  isPendingFix Boolean            @default(false)
   path         String[]
   advisory     String
   cve          String?
@@ -314,8 +314,10 @@ model Vulnerability {
   severity     Severity
   url          String
   fixedVersion String?
-  repository   Repository     @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  detectedAt   temporal.CreatedAt
+  repository   Repository         @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 
+  @@unique([repositoryId, isPendingFix, package, version, advisory])
   @@map("vulnerabilities")
 }
 
@@ -333,25 +335,29 @@ model SupportEnd {
 }
 
 model FlaggedFile {
-  id           String          @id @onCreate(uuid(7))
+  id           String             @id @onCreate(uuid(7))
   repositoryId String
   kind         FlaggedFileKind
   path         String
   url          String
-  repository   Repository      @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  detectedAt   temporal.CreatedAt
+  repository   Repository         @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 
+  @@unique([repositoryId, kind, path])
   @@map("flagged_files")
 }
 
 model FailedWorkflow {
-  id           String     @id @onCreate(uuid(7))
+  id           String             @id @onCreate(uuid(7))
   repositoryId String
   path         String
   name         String
   url          String
   failedAt     DateTime
-  repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  detectedAt   temporal.CreatedAt
+  repository   Repository         @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 
+  @@unique([repositoryId, path])
   @@map("failed_workflows")
 }
 
@@ -368,9 +374,11 @@ model SetAside {
   knownAdvisories String[]
   until           DateTime?
   reason          IgnoreReason?
+  handledAt       DateTime?
+  isFoundAgain    Boolean            @default(false)
   createdAt       temporal.CreatedAt
 
-  @@check(expression: sql`num_nonnulls("until", "reason") = 1`, name: "set_aside_outcome")
+  @@check(expression: sql`num_nonnulls("until", "reason", "handledAt") = 1`, name: "set_aside_outcome")
   @@map("set_asides")
 }
 
@@ -385,20 +393,21 @@ model Scan {
 }
 
 model ScanStep {
-  id            String        @id @onCreate(uuid(7))
-  scanId        String
-  repositoryId  String
-  state         ScanStepState @default(pending)
-  failure       StepFailure?
-  isPartial     Boolean       @default(false)
-  newLinks      Int           @default(0)
-  missingLinks  Int           @default(0)
-  hasNewCode    Boolean       @default(false)
-  hasNewVersion Boolean       @default(false)
-  startedAt     DateTime?
-  finishedAt    DateTime?
-  scan          Scan          @relation(fields: [scanId], references: [id], onDelete: Cascade, index: false)
-  repository    Repository    @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  id              String        @id @onCreate(uuid(7))
+  scanId          String
+  repositoryId    String
+  state           ScanStepState @default(pending)
+  failure         StepFailure?
+  isPartial       Boolean       @default(false)
+  newLinks        Int           @default(0)
+  missingLinks    Int           @default(0)
+  resolvedActions Int           @default(0)
+  hasNewCode      Boolean       @default(false)
+  hasNewVersion   Boolean       @default(false)
+  startedAt       DateTime?
+  finishedAt      DateTime?
+  scan            Scan          @relation(fields: [scanId], references: [id], onDelete: Cascade, index: false)
+  repository      Repository    @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 
   @@unique([scanId, repositoryId])
   @@map("scan_steps")

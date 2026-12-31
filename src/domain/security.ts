@@ -5,17 +5,17 @@ import { mergePackages } from './dependencies/installedPackage'
 import type { Project, ProjectRepository } from './project'
 import type { SupportEnd } from './supportEnd'
 import { mergeRuntimes } from './supportEnd'
-import type { Severity, VulnerablePackage } from './vulnerability'
+import type { KnownPackage, Severity } from './vulnerability'
 import { advisoryKey, SEVERITIES } from './vulnerability'
 
 export type RepositorySecurity = {
   readonly isAudited: boolean
-  readonly vulnerablePackages: readonly VulnerablePackage[]
-  readonly pendingFixes: readonly VulnerablePackage[]
+  readonly vulnerablePackages: readonly KnownPackage[]
+  readonly pendingFixes: readonly KnownPackage[]
   readonly supportEnds: readonly SupportEnd[]
 }
 
-export type PackageAlert = VulnerablePackage & {
+export type PackageAlert = KnownPackage & {
   readonly fixedVersion: string | null
   readonly isPartlyFixed: boolean
   readonly severity: Severity
@@ -58,7 +58,7 @@ export function findWorstSeverity(severities: Iterable<Severity | null>): Severi
   return SEVERITIES.find((severity) => found.has(severity)) ?? null
 }
 
-function describePackage(vulnerable: VulnerablePackage): PackageAlert {
+function describePackage(vulnerable: KnownPackage): PackageAlert {
   const { advisories } = vulnerable
   const sortedAdvisories = advisories.toSorted((first, second) =>
     compareSeverities(first.severity, second.severity),
@@ -89,7 +89,7 @@ function describeSupport(supportEnd: SupportEnd, now: Date): SupportAlert[] {
   ]
 }
 
-function describePackages(packages: readonly VulnerablePackage[]): PackageAlert[] {
+function describePackages(packages: readonly KnownPackage[]): PackageAlert[] {
   return mergePackages(packages)
     .map(describePackage)
     .toSorted(

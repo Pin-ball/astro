@@ -8,6 +8,7 @@ import { TextTooltip } from '@src/components/ui/TextTooltip'
 import { Tile } from '@src/components/ui/Tile'
 import type { RequiredAction } from '@src/domain/attention'
 import { projectsOf } from '@src/domain/attention'
+import { canBeHandled } from '@src/domain/handledAction'
 import type { Project } from '@src/domain/project'
 import type { KnownService } from '@src/domain/service'
 import type { SetAside } from '@src/domain/setAside'
@@ -17,6 +18,7 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { ActionContent } from './ActionContent'
 import { DependencyFacts } from './DependencyFacts'
+import { HandledButton } from './HandledButton'
 import { PauseButton } from './PauseButton'
 import { RestoreButton } from './RestoreButton'
 import { SetAsideMenu } from './SetAsideMenu'
@@ -26,12 +28,20 @@ import { useSetAsideDescription } from './useSetAsideDescription'
 type ActionDetailProps = {
   readonly action: RequiredAction
   readonly setAside: SetAside | undefined
+  readonly isFoundAgain: boolean
   readonly project: Project | undefined
   readonly services: readonly KnownService[]
 }
 
-export function ActionDetail({ action, setAside, project, services }: ActionDetailProps) {
+export function ActionDetail({
+  action,
+  setAside,
+  isFoundAgain,
+  project,
+  services,
+}: ActionDetailProps) {
   const t = useTranslations('ToDo')
+  const tSetAside = useTranslations('SetAside')
   const level = useTranslations('Severities')(action.level)
   const { icon, title, detail, link } = useActionDescription()(action)
   const describeSetAside = useSetAsideDescription()
@@ -44,14 +54,27 @@ export function ActionDetail({ action, setAside, project, services }: ActionDeta
       footer={
         <>
           {link && (
-            <Button href={link.url} variant="primary" target="_blank" rel="noreferrer">
+            <Button
+              href={link.url}
+              variant="primary"
+              target="_blank"
+              rel="noreferrer"
+              data-shortcut="o"
+            >
               <ExternalLink />
               {link.label}
             </Button>
           )}
           {action.kind === 'inactivity' && <PauseButton projectId={action.project.id} />}
-          <span className="ml-auto">
-            {setAside ? <RestoreButton setAside={setAside} /> : <SetAsideMenu action={action} />}
+          <span className="ml-auto flex flex-wrap justify-end gap-2">
+            {setAside ? (
+              <RestoreButton setAside={setAside} />
+            ) : (
+              <>
+                {canBeHandled(action) && <HandledButton action={action} />}
+                <SetAsideMenu action={action} />
+              </>
+            )}
           </span>
         </>
       }
@@ -91,6 +114,7 @@ export function ActionDetail({ action, setAside, project, services }: ActionDeta
               </span>
             )}
             {projects.length > 0 && detail}
+            {isFoundAgain && <span className="text-foreground">{tSetAside('foundAgain')}</span>}
             {setAside && <span className="text-foreground">{describeSetAside(setAside)}</span>}
           </>
         }

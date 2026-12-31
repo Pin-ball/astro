@@ -1,7 +1,7 @@
 import { describeSecurity, groupByDependency } from '@src/domain/security'
 import type { SupportEnd } from '@src/domain/supportEnd'
 import { expect, it } from 'vitest'
-import { createAdvisory, createRepository, createVulnerablePackage } from './securityFixtures'
+import { createKnownAdvisory, createRepository, createVulnerablePackage } from './securityFixtures'
 
 const NOW = new Date('2026-12-30T00:00:00Z')
 
@@ -18,9 +18,9 @@ it.each([true, false])('keeps the severity of the advisory, production %s', (isP
 it('advises the highest known fix, with the worst advisory first', () => {
   const vulnerable = createVulnerablePackage({
     advisories: [
-      createAdvisory({ id: 'low', severity: 'low', fixedVersion: '1.10.0' }),
-      createAdvisory({ id: 'unfixed', severity: 'moderate', fixedVersion: null }),
-      createAdvisory({ id: 'high', severity: 'high', fixedVersion: '1.9.0' }),
+      createKnownAdvisory({ id: 'low', severity: 'low', fixedVersion: '1.10.0' }),
+      createKnownAdvisory({ id: 'unfixed', severity: 'moderate', fixedVersion: null }),
+      createKnownAdvisory({ id: 'high', severity: 'high', fixedVersion: '1.9.0' }),
     ],
   })
 
@@ -88,7 +88,7 @@ it('shows once what two repositories share, in production first', () => {
 })
 
 it('groups packages by the dependency that installs them, the worst then the largest first', () => {
-  const high = [createAdvisory({ severity: 'high' })]
+  const high = [createKnownAdvisory({ severity: 'high' })]
   const vulnerablePackages = [
     createVulnerablePackage({ name: 'qs', path: ['express', 'qs'], advisories: high }),
     createVulnerablePackage({ name: 'send', path: ['express', 'send'], advisories: high }),
@@ -110,8 +110,8 @@ it('groups packages by the dependency that installs them, the worst then the lar
 })
 
 it('counts once an advisory shared by two versions of a package', () => {
-  const low = createAdvisory({ id: 'low', severity: 'low' })
-  const high = createAdvisory({ id: 'high', severity: 'high' })
+  const low = createKnownAdvisory({ id: 'low', severity: 'low' })
+  const high = createKnownAdvisory({ id: 'high', severity: 'high' })
   const vulnerablePackages = [
     createVulnerablePackage({ path: ['app', 'ws'], advisories: [low, high] }),
     createVulnerablePackage({ version: '2.0.0', path: ['app', 'ws'], advisories: [high] }),

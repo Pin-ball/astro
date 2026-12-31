@@ -10,11 +10,12 @@ function scanWith(states: readonly ScanStep['state'][], values: Partial<Scan> = 
     isPartial: false,
     newLinks: 0,
     missingLinks: 0,
+    resolvedActions: 0,
     hasNewCode: false,
     hasNewVersion: false,
   }))
 
-  return { id: '1', isFirst: false, finishedAt: null, steps, ...values }
+  return { id: '1', isFirst: false, finishedAt: null, steps, news: null, ...values }
 }
 
 describe('mostAdvancedScan', () => {

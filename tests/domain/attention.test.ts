@@ -5,7 +5,7 @@ import type { Project, ProjectRepository } from '@src/domain/project'
 import type { ProjectState } from '@src/domain/projectState'
 import { describe, expect, it } from 'vitest'
 import { createLink, createProject } from './graph/graphFixtures'
-import { createAdvisory, createRepository, createVulnerablePackage } from './securityFixtures'
+import { createKnownAdvisory, createRepository, createVulnerablePackage } from './securityFixtures'
 
 const NOW = new Date('2026-12-30T12:00:00Z')
 
@@ -72,7 +72,7 @@ it.each<[ProjectState, string]>([
   ['active', 'moderate failedWorkflow'],
   ['paused', 'low failedWorkflow'],
 ])('rates a failed workflow of a project %s: %s', (state, expected) => {
-  const failedWorkflows = [{ path: 'ci.yml', name: 'CI', url: '', failedAt: NOW }]
+  const failedWorkflows = [{ path: 'ci.yml', name: 'CI', url: '', failedAt: NOW, detectedAt: NOW }]
 
   expect(actionsOf(projectWith({ failedWorkflows }, state))).toEqual([expected])
 })
@@ -96,7 +96,7 @@ describe('inactivity', () => {
 
 describe('repositories', () => {
   it('keeps a committed .env critical in a paused project', () => {
-    const flaggedFiles = [{ kind: 'committedEnv', path: '.env', url: '' }] as const
+    const flaggedFiles = [{ kind: 'committedEnv', path: '.env', url: '', detectedAt: NOW }] as const
 
     expect(actionsOf(projectWith({ flaggedFiles }, 'paused'))).toEqual(['critical committedEnv'])
   })
@@ -104,7 +104,7 @@ describe('repositories', () => {
   it('groups competing lockfiles by folder', () => {
     const paths = ['package-lock.json', 'pnpm-lock.yaml', 'web/bun.lock', 'web/yarn.lock']
     const flaggedFiles = paths.map(
-      (path) => ({ kind: 'competingLockfile', path, url: '' }) as const,
+      (path) => ({ kind: 'competingLockfile', path, url: '', detectedAt: NOW }) as const,
     )
 
     expect(actionsOf(projectWith({ flaggedFiles }))).toEqual([
@@ -144,7 +144,7 @@ describe('flaws', () => {
               createVulnerablePackage({
                 name: '@scope/ws',
                 path: ['@scope/ws'],
-                advisories: [createAdvisory({ severity })],
+                advisories: [createKnownAdvisory({ severity })],
               }),
             ],
           }),
@@ -192,7 +192,10 @@ describe('flaws', () => {
   })
 
   it('takes the worst severity of the fixes waiting to go online', () => {
-    const advisories = [createAdvisory({ severity: 'low' }), createAdvisory({ severity: 'high' })]
+    const advisories = [
+      createKnownAdvisory({ severity: 'low' }),
+      createKnownAdvisory({ severity: 'high' }),
+    ]
     const pendingFixes = [createVulnerablePackage({ advisories })]
     const project = createProject({
       name: 'app',

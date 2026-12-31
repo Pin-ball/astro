@@ -4,6 +4,8 @@ import { readTrackedRepositories } from '@src/db/repositories'
 import { readScan } from '@src/db/scans'
 import { readSetAsides, saveSetAside } from '@src/db/setAsides'
 import { readTokenExpiries } from '@src/db/tokens'
+import { listActions, tokenActionId } from '@src/domain/attention'
+import { canBeHandled } from '@src/domain/handledAction'
 import { expect, it } from 'vitest'
 import { inRolledBackTransaction } from '../db/inRolledBackTransaction'
 import { createAdvisory } from '../domain/securityFixtures'
@@ -135,6 +137,7 @@ it(
       knownAdvisories: ['GHSA-a'],
       until: null,
       reason: 'acceptedRisk',
+      handledAt: null,
     })
 
     repository.commit = 'unrelated'
@@ -145,6 +148,135 @@ it(
     repository.files = { 'package-lock.json': lockfile('1.0.1') }
     await scanAgain()
     expect(await readSetAsides(transaction)).toEqual([])
+  }),
+)
+
+it(
+  'keeps a handled action aside until a scan checks it, then returns or forgets it',
+  inRolledBackTransaction(async (transaction) => {
+    const repository = fakeRepository({ files: { 'package-lock.json': lockfile('1.0.0') } })
+    const security = vulnerableUntilFixed()
+    const scanAgain = await trackAndScan(transaction, [repository], security)
+    const markAsHandled = () =>
+      saveSetAside(transaction, {
+        actionId: 'dependencyUpdate~ws',
+        level: 'critical',
+        knownAdvisories: ['GHSA-a'],
+        until: null,
+        reason: null,
+        handledAt: new Date(Date.now() - 1000),
+      })
+
+    await markAsHandled()
+    security.isDown = true
+    await scanAgain()
+    expect(await readSetAsides(transaction)).toMatchObject([{ isFoundAgain: false }])
+
+    security.isDown = false
+    await scanAgain()
+    expect(await readSetAsides(transaction)).toMatchObject([{ isFoundAgain: true }])
+
+    await markAsHandled()
+    expect(await readSetAsides(transaction)).toMatchObject([{ isFoundAgain: false }])
+
+    repository.files = { 'package-lock.json': lockfile('1.0.1') }
+    const scan = await readScan(transaction, await scanAgain())
+    expect(await readSetAsides(transaction)).toEqual([])
+    expect(scan?.steps).toMatchObject([{ resolvedActions: 1 }])
+  }),
+)
+
+it(
+  'leaves alone what was marked as handled while the scan was running',
+  inRolledBackTransaction(async (transaction) => {
+    const repository = fakeRepository({ files: { 'package-lock.json': lockfile('1.0.0') } })
+    const scanAgain = await trackAndScan(transaction, [repository], vulnerableUntilFixed())
+    await saveSetAside(transaction, {
+      actionId: 'dependencyUpdate~ws',
+      level: 'critical',
+      knownAdvisories: ['GHSA-a'],
+      until: null,
+      reason: null,
+      handledAt: new Date(Date.now() + 60_000),
+    })
+    await scanAgain()
+
+    expect(await readSetAsides(transaction)).toMatchObject([{ isFoundAgain: false }])
+  }),
+)
+
+it(
+  'neither counts as resolved nor forgets what it can no longer read',
+  inRolledBackTransaction(async (transaction) => {
+    const failedWorkflow = { path: 'ci.yml', name: 'CI', url: '', failedAt: new Date() }
+    const repository = fakeRepository({
+      files: { 'package-lock.json': lockfile('1.0.0') },
+      failedWorkflows: [failedWorkflow],
+    })
+    const scanAgain = await trackAndScan(transaction, [repository], vulnerableUntilFixed())
+    const project = await onlyProject(transaction)
+    const actions = listActions([project], [], new Date()).filter(canBeHandled)
+    for (const { id: actionId, level } of actions) {
+      await saveSetAside(transaction, {
+        actionId,
+        level,
+        knownAdvisories: [],
+        until: null,
+        reason: null,
+        handledAt: new Date(Date.now() - 1000),
+      })
+    }
+
+    repository.files = { 'package-lock.json': 'not json' }
+    repository.failedWorkflows = null
+    const scan = await readScan(transaction, await scanAgain())
+
+    expect(scan?.steps).toMatchObject([{ resolvedActions: 0 }])
+    expect(await readSetAsides(transaction)).toMatchObject([
+      { isFoundAgain: false },
+      { isFoundAgain: false },
+    ])
+  }),
+)
+
+it.each([
+  ['returns the renewal of a token that still expires soon', 5, [{ isFoundAgain: true }]],
+  ['forgets the renewal of a token once done', 300, []],
+])('%s', async (_case, daysLeft, expected) => {
+  await inRolledBackTransaction(async (transaction) => {
+    await saveSetAside(transaction, {
+      actionId: tokenActionId('gitlab'),
+      level: 'high',
+      knownAdvisories: [],
+      until: null,
+      reason: null,
+      handledAt: new Date(Date.now() - 1000),
+    })
+    const expiresAt = new Date(Date.now() + daysLeft * 24 * 60 * 60 * 1000)
+    await trackAndScan(transaction, [fakeRepository()], SAFE, expiresAt)
+
+    expect(await readSetAsides(transaction)).toMatchObject(expected)
+  })()
+})
+
+it(
+  'keeps the detection date of files and failed workflows found again',
+  inRolledBackTransaction(async (transaction) => {
+    const failedWorkflow = { path: 'ci.yml', name: 'CI', url: '', failedAt: new Date(0) }
+    const repository = fakeRepository({ files: { '.env': '' }, failedWorkflows: [failedWorkflow] })
+    const scanAgain = await trackAndScan(transaction, [repository], SAFE)
+    const [before] = (await onlyProject(transaction)).repositories
+
+    const failedAt = new Date()
+    repository.commit = 'next'
+    repository.failedWorkflows = [{ ...failedWorkflow, failedAt }]
+    await scanAgain()
+    const [after] = (await onlyProject(transaction)).repositories
+
+    expect(after?.flaggedFiles).toMatchObject([
+      { path: '.env', detectedAt: before?.flaggedFiles[0]?.detectedAt },
+    ])
+    expect(after?.failedWorkflows).toEqual([{ ...before?.failedWorkflows?.[0], failedAt }])
   }),
 )
 

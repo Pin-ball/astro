@@ -7,9 +7,13 @@ export function useScanSummary(): (scan: Scan) => string {
   const format = useFormatter()
 
   return (scan) => {
-    const { read, newLinks, missingLinks, newCode, newVersions, partial, failed } =
+    const { read, resolvedActions, newLinks, missingLinks, newCode, newVersions, partial, failed } =
       summarizeScan(scan)
+    const { newActions, newFlaws } = scan.news ?? { newActions: 0, newFlaws: 0 }
     const changes = [
+      newActions > 0 && t('newActions', { count: newActions }),
+      newFlaws > 0 && t('newFlaws', { count: newFlaws }),
+      resolvedActions > 0 && t('resolvedActions', { count: resolvedActions }),
       newLinks > 0 && t('newLinks', { count: newLinks }),
       missingLinks > 0 && t('missingLinks', { count: missingLinks }),
       newCode > 0 && t('newCode', { count: newCode }),

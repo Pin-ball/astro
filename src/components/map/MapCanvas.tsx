@@ -1,13 +1,13 @@
 import '@xyflow/react/base.css'
 import { ProjectIcon } from '@src/components/icons/ProjectIcon'
 import { ServiceIcon } from '@src/components/icons/ServiceIcon'
+import { toneOfLevel } from '@src/components/security/toneOfLevel'
 import type { TagTone } from '@src/components/ui/Tag'
 import { useProductionLabel } from '@src/components/versions/useProductionLabel'
 import { arrangeGraph } from '@src/domain/graph/arrangeGraph'
-import type { Graph, GraphProject } from '@src/domain/graph/buildGraph'
+import type { Graph, GraphProject, GraphService } from '@src/domain/graph/buildGraph'
 import type { Highlight } from '@src/domain/graph/emphasis'
 import { focusOn, highlightGraph } from '@src/domain/graph/emphasis'
-import type { Severity } from '@src/domain/vulnerability'
 import { cn } from '@src/lib/cn'
 import { PATHS } from '@src/paths'
 import type { Edge } from '@xyflow/react'
@@ -33,6 +33,8 @@ const EDGE_CLASSES: Record<TagTone, string> = {
   moderate: '[--xy-edge-stroke:var(--moderate)]',
   low: '[--xy-edge-stroke:var(--low)]',
 }
+
+type Rating = Pick<GraphService, 'severity' | 'level'>
 
 type CardSubtitle = Pick<MapCardNode['data'], 'subtitle' | 'subtitleTone'>
 
@@ -66,9 +68,10 @@ export function MapCanvas({
   const highlighted = highlight === null ? null : highlightGraph(graph, highlight)
   const emphasis = focusedId === undefined ? highlighted : focusOn(graph, focusedId)
 
-  function toneOf(isHighlighted: boolean, severity: Severity | null): TagTone {
+  function toneOf(isHighlighted: boolean, { severity, level }: Rating): TagTone {
     if (!isHighlighted) return 'neutral'
     if (highlight === 'toCheck') return 'warning'
+    if (highlight === 'toDo' && level) return toneOfLevel(level)
 
     return highlight === 'vulnerable' && severity ? severity : 'neutral'
   }
@@ -77,7 +80,15 @@ export function MapCanvas({
     production,
     severity,
     vulnerableDependencyCount,
+    toDo,
   }: GraphProject): CardSubtitle {
+    if (highlight === 'toDo' && toDo) {
+      return {
+        subtitle: t('ToDo.summary', { level: t(`Severities.${toDo.level}`), count: toDo.count }),
+        subtitleTone: toneOfLevel(toDo.level),
+      }
+    }
+
     if (highlight === 'vulnerable' && severity) {
       return {
         subtitle: t('Map.vulnerability', {
@@ -146,7 +157,9 @@ export function MapCanvas({
         isDimmed: emphasis !== null && !emphasis.ids.has(id),
         tone: toneOf(
           highlighted?.ids.has(id) ?? false,
-          isProject ? placed.project.severity : placed.service.severity,
+          isProject
+            ? { severity: placed.project.severity, level: placed.project.toDo?.level ?? null }
+            : placed.service,
         ),
         onPoint: () => onPoint(id),
         onLeave: () => onLeave(id),
@@ -170,7 +183,7 @@ export function MapCanvas({
       domAttributes: { 'aria-hidden': true },
       className: cn(
         'transition-opacity',
-        isEmphasized && EDGE_CLASSES[toneOf(focusedId === undefined, link.severity)],
+        isEmphasized && EDGE_CLASSES[toneOf(focusedId === undefined, link)],
         emphasis !== null && !isEmphasized && 'opacity-15',
       ),
     }

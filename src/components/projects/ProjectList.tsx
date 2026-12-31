@@ -1,11 +1,14 @@
 'use client'
 
+import { ToDoCount } from '@src/components/attention/ToDoCount'
 import { ProjectIcon } from '@src/components/icons/ProjectIcon'
 import { AddItemLink } from '@src/components/list/AddItemLink'
 import type { ListItem } from '@src/components/list/ItemList'
 import { ItemList } from '@src/components/list/ItemList'
-import { SeverityCount } from '@src/components/security/SeverityCount'
 import { Tag } from '@src/components/ui/Tag'
+import type { ActionSummary } from '@src/domain/actionSummary'
+import { compareToDo } from '@src/domain/actionSummary'
+import { LEVELS } from '@src/domain/attention'
 import { compareNames } from '@src/domain/compareNames'
 import type { ProjectSummary } from '@src/domain/project'
 import { compareProjects } from '@src/domain/project'
@@ -17,18 +20,19 @@ import { useTranslations } from 'next-intl'
 type ProjectItem = ListItem & {
   readonly state: ProjectState
   readonly serviceNames: readonly string[]
+  readonly toDo: ActionSummary | null
 }
 
 export function ProjectList({ projects }: { projects: readonly ProjectSummary[] }) {
   const t = useTranslations()
 
   const items = projects.map(
-    ({ description, look, severity, vulnerableDependencyCount, ...project }): ProjectItem => ({
+    ({ description, look, ...project }): ProjectItem => ({
       ...project,
       subtitle: description,
       searchText: `${project.name} ${description}`,
       tile: <ProjectIcon look={look} />,
-      mark: severity && <SeverityCount severity={severity} count={vulnerableDependencyCount} />,
+      mark: project.toDo && <ToDoCount {...project.toDo} />,
     }),
   )
 
@@ -42,6 +46,12 @@ export function ProjectList({ projects }: { projects: readonly ProjectSummary[] 
       action={<AddItemLink href={PATHS.projects.new} label={t('Projects.add')} />}
       items={items}
       filters={[
+        {
+          key: 'level',
+          label: t('ToDo.level'),
+          options: LEVELS.map((level) => ({ value: level, label: t(`Severities.${level}`) })),
+          matches: ({ toDo }, value) => toDo?.level === value,
+        },
         {
           key: 'state',
           label: t('Projects.state'),
@@ -63,6 +73,12 @@ export function ProjectList({ projects }: { projects: readonly ProjectSummary[] 
           key: 'name',
           label: t('List.sortByName'),
           compare: compareNames,
+        },
+        {
+          key: 'level',
+          label: t('ToDo.level'),
+          compare: compareToDo,
+          groupOf: ({ toDo }) => t(toDo ? `Severities.${toDo.level}` : 'ToDo.none'),
         },
         {
           key: 'state',

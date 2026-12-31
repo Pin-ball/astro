@@ -1,13 +1,16 @@
+import { judgeActions } from '@src/domain/handledAction'
 import type { RepositoryReading } from '@src/domain/repositoryReading'
 import type { DatabaseSession } from './client'
 import { saveDeployments, saveUnreleased } from './deployments'
 import { saveDetectedLinks } from './detectedLinks'
 import { saveHealth } from './health'
 import { lockProjects, lockServices } from './lockTable'
+import { readProjects } from './projects'
 import { saveDescription } from './repositories'
 import type { RunningStep } from './scans'
 import { finishStep, isStillClaimed } from './scans'
 import { saveSecurity } from './security'
+import { forgetHandledActions, returnHandledActions } from './setAsides'
 
 export async function saveReading(
   database: DatabaseSession,
@@ -24,6 +27,7 @@ export async function saveReading(
     const repositories = transaction.orm.public.Repository.where({ id: repositoryId })
     const { analyzedCommit } = await repositories.firstOrThrow()
     const isKnown = analyzedCommit !== null
+    const previousProjects = await readProjects(transaction)
 
     await saveDescription(transaction, repositoryId, reading)
     const hasOtherVersion = await saveDeployments(transaction, repositoryId, reading.environments)
@@ -48,6 +52,16 @@ export async function saveReading(
 
     await repositories.updateFirst({ analyzedCommit: reading.commit })
 
+    const { resolvedIds, remainingIds } = judgeActions({
+      repositoryId,
+      reading,
+      before: previousProjects,
+      after: await readProjects(transaction),
+      now: new Date(),
+    })
+    await forgetHandledActions(transaction, resolvedIds)
+    await returnHandledActions(transaction, remainingIds, step.startedAt)
+
     await finishStep(transaction, step, {
       state: 'done',
       isPartial:
@@ -58,6 +72,7 @@ export async function saveReading(
         reading.environments.some(({ isTruncated }) => isTruncated),
       newLinks,
       missingLinks,
+      resolvedActions: resolvedIds.length,
       hasNewCode: isKnown && analyzedCommit !== reading.commit,
       hasNewVersion: isKnown && hasOtherVersion,
     })

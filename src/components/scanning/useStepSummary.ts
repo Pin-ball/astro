@@ -10,6 +10,7 @@ export function useStepSummary(): (step: ScanStep) => string {
     if (step.state === 'failed') return t(`failures.${step.failure ?? 'unexpected'}`)
 
     const changes = [
+      step.resolvedActions > 0 && t('step.resolvedActions', { count: step.resolvedActions }),
       step.newLinks > 0 && t('step.newLinks', { count: step.newLinks }),
       step.missingLinks > 0 && t('step.missingLinks', { count: step.missingLinks }),
       step.hasNewCode && t('step.newCode'),

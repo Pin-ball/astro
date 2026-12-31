@@ -1,3 +1,7 @@
+import type { ActionSummary } from '@src/domain/actionSummary'
+import { summarizeByProject } from '@src/domain/actionSummary'
+import type { Level, RequiredAction } from '@src/domain/attention'
+import { LEVELS } from '@src/domain/attention'
 import type { ProductionState } from '@src/domain/deployment'
 import { describeProduction } from '@src/domain/deployment'
 import type { LinkEnvironment } from '@src/domain/link'
@@ -21,6 +25,7 @@ export type GraphProject = Pick<Project, 'id' | 'name' | 'state'> & {
   readonly isHosted: boolean
   readonly production: ProductionState | null
   readonly openQuestionCount: number
+  readonly toDo: ActionSummary | null
   readonly severity: Severity | null
   readonly vulnerableDependencyCount: number
 }
@@ -28,6 +33,7 @@ export type GraphProject = Pick<Project, 'id' | 'name' | 'state'> & {
 export type GraphService = ServiceSummary & {
   readonly projectCount: number
   readonly severity: Severity | null
+  readonly level: Level | null
 }
 
 export type GraphLink = {
@@ -37,6 +43,7 @@ export type GraphLink = {
   readonly environments: readonly LinkEnvironment[]
   readonly isToCheck: boolean
   readonly severity: Severity | null
+  readonly level: Level | null
 }
 
 export type Graph = {
@@ -56,18 +63,52 @@ function mergeUsages(usages: Iterable<Usage | null>): Usage[] {
   return USAGES.filter((usage) => found.has(usage))
 }
 
-function linkServices(project: SourceProject): GraphLink[] {
+function findPackageNames(serviceLinks: SourceProject['links']): Set<string> {
+  return new Set(
+    serviceLinks
+      .flatMap(({ evidence }) => evidence)
+      .filter(({ kind }) => kind === 'package')
+      .map(({ signal }) => signal),
+  )
+}
+
+function findWorstLevel(levels: readonly (Level | null)[]): Level | null {
+  return LEVELS.find((level) => levels.includes(level)) ?? null
+}
+
+function findLinkLevel(
+  projectId: string,
+  serviceLinks: SourceProject['links'],
+  actions: readonly RequiredAction[],
+): Level | null {
+  const packageNames = findPackageNames(serviceLinks)
+
+  return findWorstLevel(
+    actions.flatMap((action): Level[] => {
+      switch (action.kind) {
+        case 'missingLink':
+        case 'unknownUsage':
+          return serviceLinks.some(({ id }) => id === action.link.id) ? [action.level] : []
+        case 'dependencyUpdate':
+          return action.occurrences
+            .filter(({ project }) => project.id === projectId)
+            .flatMap(({ dependency }) => dependency.packages)
+            .filter(({ name }) => packageNames.has(name))
+            .map(({ severity }) => severity)
+        default:
+          return []
+      }
+    }),
+  )
+}
+
+function linkServices(project: SourceProject, actions: readonly RequiredAction[]): GraphLink[] {
   const { id, links } = project
   const alerts = listProductionAlerts(project)
   const linksByService = Map.groupBy(activeLinks(links), ({ service }) => service.id)
 
   function findSeverity(serviceLinks: SourceProject['links']): Severity | null {
-    const packageNames = new Set(
-      serviceLinks
-        .flatMap(({ evidence }) => evidence)
-        .filter(({ kind }) => kind === 'package')
-        .map(({ signal }) => signal),
-    )
+    const packageNames = findPackageNames(serviceLinks)
 
     return findWorstSeverity(
       alerts.filter(({ name }) => packageNames.has(name)).map(({ severity }) => severity),
@@ -83,13 +124,20 @@ function linkServices(project: SourceProject): GraphLink[] {
       ({ usage, missingSince }) => usage.value === null || missingSince !== null,
     ),
     severity: findSeverity(serviceLinks),
+    level: findLinkLevel(id, serviceLinks, actions),
   }))
 }
 
-function findServiceSeverity(links: readonly GraphLink[], id: string): Severity | null {
-  return findWorstSeverity(
-    links.filter(({ serviceId }) => serviceId === id).map(({ severity }) => severity),
-  )
+function rateService(
+  links: readonly GraphLink[],
+  id: string,
+): Pick<GraphService, 'severity' | 'level'> {
+  const serviceLinks = links.filter(({ serviceId }) => serviceId === id)
+
+  return {
+    severity: findWorstSeverity(serviceLinks.map(({ severity }) => severity)),
+    level: findWorstLevel(serviceLinks.map(({ level }) => level)),
+  }
 }
 
 function listServices(projects: readonly SourceProject[], links: readonly GraphLink[]) {
@@ -110,12 +158,12 @@ function listServices(projects: readonly SourceProject[], links: readonly GraphL
       name,
       usages: knownUsages.length > 0 ? knownUsages : usages,
       projectCount: affectedProjectIds({ links }, id).length,
-      severity: findServiceSeverity(links, id),
+      ...rateService(links, id),
     }
   })
 }
 
-function describeProject(project: SourceProject): GraphProject {
+function describeProject(project: SourceProject, toDo: ActionSummary | null): GraphProject {
   return {
     id: project.id,
     name: project.name,
@@ -125,16 +173,23 @@ function describeProject(project: SourceProject): GraphProject {
     production:
       describeProduction(project.repositories) ?? (isHosted(project) ? { kind: 'unknown' } : null),
     openQuestionCount: countOpenQuestions([project]),
+    toDo,
     ...summarizeVulnerabilities(project),
   }
 }
 
-export function buildGraph(allProjects: readonly SourceProject[]): Graph {
+export function buildGraph(
+  allProjects: readonly SourceProject[],
+  actions: readonly RequiredAction[] = [],
+): Graph {
   const projects = allProjects.filter(({ state }) => state !== 'archived')
-  const links = projects.flatMap(linkServices)
+  const links = projects.flatMap((project) => linkServices(project, actions))
+  const summaries = summarizeByProject(actions)
 
   return {
-    projects: projects.map(describeProject),
+    projects: projects.map((project) =>
+      describeProject(project, summaries.get(project.id) ?? null),
+    ),
     services: listServices(projects, links),
     links,
   }
@@ -155,7 +210,7 @@ export function filterGraph(graph: Graph, chosenUsages: readonly string[]): Grap
     projects: graph.projects.filter(({ id }) => linkedIds.has(id)),
     services: graph.services
       .filter(({ id }) => linkedIds.has(id))
-      .map((service) => ({ ...service, severity: findServiceSeverity(links, service.id) })),
+      .map((service) => ({ ...service, ...rateService(links, service.id) })),
     links,
   }
 }

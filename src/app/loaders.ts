@@ -3,19 +3,36 @@ import { requireOwner } from '@src/access/requireOwner'
 import { readProjects } from '@src/db/projects'
 import { readDatabaseStatus } from '@src/db/readDatabaseStatus'
 import { readTrackedRepositories } from '@src/db/repositories'
-import { readScan } from '@src/db/scans'
+import { readScan, readScanWindow } from '@src/db/scans'
 import { database } from '@src/db/server'
 import { readServices } from '@src/db/services'
 import { readSetAsides } from '@src/db/setAsides'
 import { readTokenExpiries } from '@src/db/tokens'
+import { summarizeByProject } from '@src/domain/actionSummary'
 import { listActions } from '@src/domain/attention'
+import type { ActionNews } from '@src/domain/news'
+import { listNews, summarizeNews } from '@src/domain/news'
+import type { ProjectSummary } from '@src/domain/project'
+import { summarizeProject } from '@src/domain/project'
 import type { RepositoryOffer } from '@src/domain/repositoryOffer'
 import { listPlatformFailures, listRepositoryRows } from '@src/domain/repositoryOffer'
+import type { Scan } from '@src/domain/scan'
+import type { ServiceSummary } from '@src/domain/service'
+import { listUsedServices, summarizeService } from '@src/domain/service'
 import type { SortedActions } from '@src/domain/setAside'
 import { sortOutActions } from '@src/domain/setAside'
 import { listOffers } from '@src/scan/listOffers'
 import { connectors } from '@src/scan/server'
 import { cache } from 'react'
+
+type LoadedActions = SortedActions & {
+  readonly news: ReadonlyMap<string, ActionNews>
+}
+
+type SearchContent = {
+  readonly projects: readonly ProjectSummary[]
+  readonly services: readonly ServiceSummary[]
+}
 
 export const loadDatabaseStatus = cache(async () => {
   await requireOwner()
@@ -37,24 +54,52 @@ export const loadTrackedRepositories = cache(async () => {
   return database && state === 'ready' ? readTrackedRepositories(database) : []
 })
 
-export const loadLatestScan = cache(async () => {
+export const loadLatestScan = cache(async (): Promise<Scan | undefined> => {
   const { state } = await loadDatabaseStatus()
-  return database && state === 'ready' ? readScan(database) : undefined
+  if (!database || state !== 'ready') return undefined
+
+  const [scan, { news }] = await Promise.all([readScan(database), loadActions()])
+
+  return scan && { ...scan, news: summarizeNews(news) }
 })
 
-export const loadActions = cache(async (): Promise<SortedActions> => {
+export const loadActions = cache(async (): Promise<LoadedActions> => {
   const { state } = await loadDatabaseStatus()
-  if (!database || state !== 'ready') return { pending: [], setAside: [] }
+  if (!database || state !== 'ready') {
+    return { pending: [], setAside: [], foundAgainIds: [], news: new Map() }
+  }
 
-  const [projects, tokens, setAsides] = await Promise.all([
+  const [projects, tokens, setAsides, scan] = await Promise.all([
     loadProjects(),
     readTokenExpiries(database, connectors),
     readSetAsides(database),
+    readScanWindow(database),
   ])
   const now = new Date()
 
-  return sortOutActions(listActions(projects, tokens, now), setAsides, now)
+  const actions = sortOutActions(listActions(projects, tokens, now), setAsides, now)
+
+  return { ...actions, news: listNews(actions.pending, scan) }
 })
+
+export async function loadProjectSummaries(): Promise<ProjectSummary[]> {
+  const [projects, { pending }] = await Promise.all([loadProjects(), loadActions()])
+  const summaries = summarizeByProject(pending)
+
+  return projects.map((project) => summarizeProject(project, summaries.get(project.id) ?? null))
+}
+
+export async function loadSearchContent(): Promise<SearchContent> {
+  const { state } = await loadDatabaseStatus()
+  if (state !== 'ready') return { projects: [], services: [] }
+
+  const [projects, services] = await Promise.all([loadProjectSummaries(), loadServices()])
+
+  return {
+    projects,
+    services: listUsedServices(services).map(summarizeService),
+  }
+}
 
 export async function loadSetAsideIds(): Promise<string[]> {
   const { setAside } = await loadActions()

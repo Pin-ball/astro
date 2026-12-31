@@ -11,10 +11,11 @@ import { SidebarItem } from './SidebarItem'
 
 type SidebarProps = {
   readonly criticalCount: number
+  readonly searchButton: ReactNode
   readonly scanButton: ReactNode
 }
 
-export function Sidebar({ criticalCount, scanButton }: SidebarProps) {
+export function Sidebar({ criticalCount, searchButton, scanButton }: SidebarProps) {
   const t = useTranslations('Sidebar')
 
   return (
@@ -26,9 +27,10 @@ export function Sidebar({ criticalCount, scanButton }: SidebarProps) {
         <Logo />
         <span>Astro</span>
       </Link>
+      <div className="max-tablet:mt-0 mt-3.5">{searchButton}</div>
       <nav
         aria-label={t('label')}
-        className="max-tablet:mt-0 max-tablet:flex-row mt-3.5 flex flex-col gap-0.5"
+        className="max-tablet:mt-0 max-tablet:flex-row mt-0.5 flex flex-col gap-0.5"
       >
         <SidebarItem
           href={PATHS.toDo.list}

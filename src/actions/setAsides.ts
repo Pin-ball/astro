@@ -16,6 +16,7 @@ const SET_ASIDE = z.object({
   knownAdvisories: z.array(z.string()).readonly(),
   until: z.date().nullable(),
   reason: z.enum(IGNORE_REASONS).nullable(),
+  handledAt: z.date().nullable(),
 })
 
 export async function setAsideAction(input: z.input<typeof SET_ASIDE>): Promise<ActionResult> {

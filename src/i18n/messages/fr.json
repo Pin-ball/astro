@@ -204,7 +204,11 @@
     "committedEnvFix": "Ajoute ensuite le fichier à .gitignore et renouvelle ses secrets : ils restent lisibles dans l’historique Git.",
     "competingLockfilesFix": "Garde celui de ton gestionnaire de paquets et supprime les autres.",
     "unfixed": "Aucun correctif publié pour le moment.",
-    "developmentTag": "Dev"
+    "developmentTag": "Dev",
+    "summary": "{level} · {count, plural, one {# action} other {# actions}}",
+    "none": "Rien à faire",
+    "newAction": "Nouveau",
+    "newFlaws": "{count, plural, one {# nouvelle faille} other {# nouvelles failles}}"
   },
   "SetAside": {
     "title": "Mises de côté",
@@ -225,7 +229,13 @@
     "restored": "Action remise dans la liste",
     "restore": "Remettre dans la liste",
     "until": "De côté jusqu’au {date}",
-    "ignoredBecause": "Ignorée : {reason}"
+    "ignoredBecause": "Ignorée : {reason}",
+    "handle": "Marquer comme traité",
+    "handled": "Action traitée, à vérifier au prochain scan",
+    "handledTitle": "Traitées, à vérifier",
+    "toCheck": "Traité, à vérifier au prochain scan",
+    "foundAgain": "Marqué comme traité, toujours présent au dernier scan",
+    "stillThere": "Toujours présent"
   },
   "Calendar": {
     "previousMonth": "Mois précédent",
@@ -248,7 +258,6 @@
     "copy": "Copier la commande",
     "copied": "Commande copiée",
     "copyFailed": "Copie impossible",
-    "inProduction": "{severity} · {count, plural, one {# dépendance en faille} other {# dépendances en faille}}",
     "fixedIn": "corrigée en {version}",
     "withoutFix": "sans correctif",
     "supportEnds": "Fin du support le {date}",
@@ -280,6 +289,7 @@
     "highlight": "Mettre en avant",
     "noHighlight": "Aucun",
     "highlights": {
+      "toDo": "À faire",
       "toCheck": "À vérifier",
       "vulnerable": "Failles en production",
       "shared": "Services partagés",
@@ -287,6 +297,7 @@
       "preview": "Préproduction"
     },
     "highlightHints": {
+      "toDo": "Projets qui ont une action à faire, colorés par criticité.",
       "toCheck": "Services non retrouvés, usages inconnus et variables sans service.",
       "vulnerable": "Projets dont un paquet de production a une faille connue.",
       "shared": "Services utilisés par plusieurs projets, hors dépôt et hébergement.",
@@ -322,10 +333,28 @@
     "sessionEndDetail": "{end}, ou après 30 jours sans visite",
     "signOut": "Se déconnecter"
   },
+  "Search": {
+    "title": "Rechercher",
+    "placeholder": "Rechercher une action, un projet, un service",
+    "empty": "Aucun résultat.",
+    "scan": "Scanner les dépôts",
+    "groups": {
+      "commands": "Commandes",
+      "toDo": "À faire",
+      "projects": "Projets",
+      "services": "Services",
+      "pages": "Pages"
+    }
+  },
   "Shortcuts": {
     "title": "Raccourcis clavier",
+    "palette": "Rechercher partout",
     "move": "Élément suivant ou précédent",
     "search": "Rechercher dans la liste",
+    "copy": "Copier la commande de l’action",
+    "openPlatform": "Ouvrir le lien de l’action",
+    "handle": "Marquer l’action comme traitée",
+    "setAside": "Mettre l’action de côté",
     "close": "Fermer le menu ou effacer la recherche",
     "help": "Afficher cette aide",
     "dismiss": "Fermer"
@@ -449,6 +478,9 @@
       "first": "{read} : {changes}",
       "unchanged": "Scan terminé, rien de nouveau",
       "changed": "Scan terminé : {changes}",
+      "newActions": "{count, plural, one {# nouvelle action} other {# nouvelles actions}}",
+      "newFlaws": "{count, plural, one {# nouvelle faille sur une action connue} other {# nouvelles failles sur des actions connues}}",
+      "resolvedActions": "{count, plural, one {# action résolue} other {# actions résolues}}",
       "newLinks": "{count, plural, one {# usage de service ajouté} other {# usages de services ajoutés}}",
       "missingLinks": "{count, plural, one {# usage non retrouvé} other {# usages non retrouvés}}",
       "newCode": "{count, plural, one {# dépôt modifié} other {# dépôts modifiés}}",
@@ -463,6 +495,7 @@
     "step": {
       "unchanged": "Rien de nouveau",
       "partial": "Lecture partielle",
+      "resolvedActions": "{count, plural, one {# action résolue} other {# actions résolues}}",
       "newLinks": "{count, plural, one {# usage trouvé} other {# usages trouvés}}",
       "missingLinks": "{count, plural, one {# usage non retrouvé} other {# usages non retrouvés}}",
       "newCode": "Code modifié",

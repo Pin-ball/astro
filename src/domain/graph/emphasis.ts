@@ -3,7 +3,14 @@ import type { Usage } from '@src/domain/usage'
 import type { Graph, GraphLink } from './buildGraph'
 import { affectedProjectIds } from './impact'
 
-export const HIGHLIGHTS = ['toCheck', 'vulnerable', 'shared', 'production', 'preview'] as const
+export const HIGHLIGHTS = [
+  'toDo',
+  'toCheck',
+  'vulnerable',
+  'shared',
+  'production',
+  'preview',
+] as const
 
 export type Highlight = (typeof HIGHLIGHTS)[number]
 
@@ -31,6 +38,18 @@ export function focusOn({ links }: Graph, id: string): Emphasis {
     links.filter(({ projectId, serviceId }) => projectId === id || serviceId === id),
     [id],
   )
+}
+
+function highlightToDo({ projects, links }: Graph): HighlightedGraph {
+  const projectIds = projects.filter(({ toDo }) => toDo !== null).map(({ id }) => id)
+
+  return {
+    ...emphasize(
+      links.filter(({ level }) => level !== null),
+      projectIds,
+    ),
+    count: projectIds.length,
+  }
 }
 
 function highlightToCheck({ projects, links }: Graph): HighlightedGraph {
@@ -90,6 +109,8 @@ function highlightEnvironment(
 
 export function highlightGraph(graph: Graph, highlight: Highlight): HighlightedGraph {
   switch (highlight) {
+    case 'toDo':
+      return highlightToDo(graph)
     case 'toCheck':
       return highlightToCheck(graph)
     case 'vulnerable':

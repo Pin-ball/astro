@@ -68,7 +68,10 @@ it(
           version: '1.0.0',
           isProduction: true,
           path: ['app', 'ws'],
-          advisories: ADVISORIES,
+          advisories: ADVISORIES.map((advisory) => ({
+            ...advisory,
+            detectedAt: expect.any(Date),
+          })),
         },
       ],
       pendingFixes: [],

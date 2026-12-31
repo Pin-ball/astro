@@ -13,6 +13,7 @@ type DependencyFixesProps = {
 export function DependencyFixes({ occurrences }: DependencyFixesProps) {
   const t = useTranslations()
 
+  const [firstCommand] = occurrences.flatMap(({ commands }) => commands)
   const isMixed = new Set(occurrences.map(({ isProduction }) => isProduction)).size > 1
 
   return occurrences.map(({ id, project, isProduction, commands, dependency: { packages } }) => (
@@ -23,7 +24,11 @@ export function DependencyFixes({ occurrences }: DependencyFixesProps) {
     >
       <div className="mb-3 grid gap-2 text-[13px]">
         {commands.map((command) => (
-          <UpdateCommandLine key={command.text} command={command} />
+          <UpdateCommandLine
+            key={command.text}
+            command={command}
+            hasShortcut={command === firstCommand}
+          />
         ))}
         {commands.length === 0 && <p className="text-muted-foreground">{t('ToDo.unfixed')}</p>}
       </div>

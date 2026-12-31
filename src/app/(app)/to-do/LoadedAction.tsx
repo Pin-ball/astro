@@ -8,9 +8,10 @@ import type { SetAside } from '@src/domain/setAside'
 type LoadedActionProps = {
   readonly action: RequiredAction
   readonly setAside?: SetAside
+  readonly isFoundAgain?: boolean
 }
 
-export async function LoadedAction({ action, setAside }: LoadedActionProps) {
+export async function LoadedAction({ action, setAside, isFoundAgain = false }: LoadedActionProps) {
   const [projects, services] = await Promise.all([loadProjects(), loadServices()])
   const [actionProject] = projectsOf(action)
 
@@ -19,6 +20,7 @@ export async function LoadedAction({ action, setAside }: LoadedActionProps) {
       key={action.id}
       action={action}
       setAside={setAside}
+      isFoundAgain={isFoundAgain}
       project={projects.find(({ id }) => id === actionProject?.id)}
       services={listKnownServices(services)}
     />

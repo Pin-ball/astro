@@ -1,6 +1,7 @@
+import type { ScanWindow } from '@src/domain/news'
 import { RefusalError } from '@src/domain/refusal'
 import type { RepositoryReference } from '@src/domain/repositoryReading'
-import type { Scan, StepFailure } from '@src/domain/scan'
+import type { SavedScan, StepFailure } from '@src/domain/scan'
 import type { DatabaseSession, Transaction } from './client'
 import { lockScans } from './lockTable'
 
@@ -20,6 +21,7 @@ export type StepOutcome = {
   readonly isPartial?: boolean
   readonly newLinks?: number
   readonly missingLinks?: number
+  readonly resolvedActions?: number
   readonly hasNewCode?: boolean
   readonly hasNewVersion?: boolean
 }
@@ -78,7 +80,7 @@ export async function startScan(database: DatabaseSession): Promise<string> {
 export async function readScan(
   database: DatabaseSession,
   scanId?: string,
-): Promise<Scan | undefined> {
+): Promise<SavedScan | undefined> {
   const scans = database.orm.public.Scan
   const [scan, firstScan] = await Promise.all([
     (scanId === undefined ? scans : scans.where({ id: scanId }))
@@ -103,10 +105,20 @@ export async function readScan(
       isPartial: step.isPartial,
       newLinks: step.newLinks,
       missingLinks: step.missingLinks,
+      resolvedActions: step.resolvedActions,
       hasNewCode: step.hasNewCode,
       hasNewVersion: step.hasNewVersion,
     })),
   }
+}
+
+export async function readScanWindow(database: DatabaseSession): Promise<ScanWindow | undefined> {
+  const [scan, previousScan] = await database.orm.public.Scan.orderBy((row) => row.id.desc())
+    .select('startedAt', 'finishedAt')
+    .limit(2)
+    .all()
+
+  return scan && previousScan ? { ...scan, previousStartedAt: previousScan.startedAt } : undefined
 }
 
 export async function claimStep(

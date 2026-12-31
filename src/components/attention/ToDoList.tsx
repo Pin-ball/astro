@@ -7,12 +7,14 @@ import type { ActionEnvironment, ActionProject, Level } from '@src/domain/attent
 import { ACTION_ENVIRONMENTS, compareLevels, LEVELS } from '@src/domain/attention'
 import { compareNames } from '@src/domain/compareNames'
 import { useTranslations } from 'next-intl'
+import { Fragment } from 'react'
 import { SetAsideList } from './SetAsideList'
 
 type ToDoItem = ListItem & {
   readonly level: Level
   readonly environment: ActionEnvironment
   readonly projects: readonly Pick<ActionProject, 'id' | 'name'>[]
+  readonly isHandled: boolean
 }
 
 type ToDoListProps = {
@@ -80,7 +82,18 @@ export function ToDoList({ items, setAsideItems }: ToDoListProps) {
       secondary={{
         items: setAsideItems,
         render: (visibleItems, isSearched) => (
-          <SetAsideList key={String(isSearched)} items={visibleItems} isSearched={isSearched} />
+          <Fragment key={String(isSearched)}>
+            <SetAsideList
+              title={t('SetAside.handledTitle')}
+              items={visibleItems.filter(({ isHandled }) => isHandled)}
+              isSearched={isSearched}
+            />
+            <SetAsideList
+              title={t('SetAside.title')}
+              items={visibleItems.filter(({ isHandled }) => !isHandled)}
+              isSearched={isSearched}
+            />
+          </Fragment>
         ),
       }}
     />

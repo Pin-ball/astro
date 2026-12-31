@@ -1,6 +1,6 @@
 import type { ProjectRepository } from '@src/domain/project'
 import type { RepositorySecurity } from '@src/domain/security'
-import type { Advisory, VulnerablePackage } from '@src/domain/vulnerability'
+import type { Advisory, KnownAdvisory, KnownPackage } from '@src/domain/vulnerability'
 
 export function createAdvisory(values: Partial<Advisory> = {}): Advisory {
   return {
@@ -14,9 +14,13 @@ export function createAdvisory(values: Partial<Advisory> = {}): Advisory {
   }
 }
 
-export function createVulnerablePackage(
-  values: Partial<VulnerablePackage> = {},
-): VulnerablePackage {
+const DETECTED_AT = new Date('2026-12-01T00:00:00Z')
+
+export function createKnownAdvisory(values: Partial<KnownAdvisory> = {}): KnownAdvisory {
+  return { ...createAdvisory(values), detectedAt: DETECTED_AT, ...values }
+}
+
+export function createVulnerablePackage(values: Partial<KnownPackage> = {}): KnownPackage {
   const { name = 'ws' } = values
 
   return {
@@ -25,7 +29,7 @@ export function createVulnerablePackage(
     version: '1.0.0',
     isProduction: true,
     path: [name],
-    advisories: [createAdvisory()],
+    advisories: [createKnownAdvisory()],
     ...values,
   }
 }

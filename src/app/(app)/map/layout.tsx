@@ -1,6 +1,6 @@
 import { requireOwner } from '@src/access/requireOwner'
 import { DatabaseUnavailable } from '@src/app/DatabaseUnavailable'
-import { loadDatabaseStatus, loadProjects } from '@src/app/loaders'
+import { loadActions, loadDatabaseStatus, loadProjects } from '@src/app/loaders'
 import { TITLE_TEMPLATE } from '@src/app/titleTemplate'
 import { MapSkeleton } from '@src/components/map/MapSkeleton'
 import { MapView } from '@src/components/map/MapView'
@@ -20,8 +20,12 @@ async function LoadedMap({ children }: { children: ReactNode }) {
   const status = await loadDatabaseStatus()
   if (status.state !== 'ready') return <DatabaseUnavailable status={status} />
 
-  const [t, projects] = await Promise.all([getTranslations('Map'), loadProjects()])
-  const graph = buildGraph(projects)
+  const [t, projects, { pending }] = await Promise.all([
+    getTranslations('Map'),
+    loadProjects(),
+    loadActions(),
+  ])
+  const graph = buildGraph(projects, pending)
   if (graph.projects.length === 0) {
     return <EmptyState title={t('empty')} description={t('emptyDescription')} />
   }

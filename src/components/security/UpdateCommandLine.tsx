@@ -5,7 +5,12 @@ import { Copy } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useId } from 'react'
 
-export function UpdateCommandLine({ command }: { command: UpdateCommand }) {
+type UpdateCommandLineProps = {
+  readonly command: UpdateCommand
+  readonly hasShortcut?: boolean
+}
+
+export function UpdateCommandLine({ command, hasShortcut = false }: UpdateCommandLineProps) {
   const t = useTranslations('Security')
   const notify = useNotify()
   const textId = useId()
@@ -26,7 +31,13 @@ export function UpdateCommandLine({ command }: { command: UpdateCommand }) {
         <code id={textId} className="min-w-0 flex-1 py-1.25 text-[12.5px] leading-5 wrap-anywhere">
           {text}
         </code>
-        <IconButton label={t('copy')} aria-describedby={textId} onClick={copy}>
+        <IconButton
+          label={t('copy')}
+          detail={hasShortcut ? 'c' : undefined}
+          aria-describedby={textId}
+          data-shortcut={hasShortcut ? 'c' : undefined}
+          onClick={copy}
+        >
           <Copy />
         </IconButton>
       </div>

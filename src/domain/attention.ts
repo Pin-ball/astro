@@ -8,7 +8,7 @@ import { activeLinks } from './link'
 import type { Project, ProjectLink, ProjectRepository, VariableQuestion } from './project'
 import { projectLook } from './project'
 import type { ProjectLook } from './projectLook'
-import type { FailedWorkflow, FlaggedFile } from './repositoryHealth'
+import type { KnownFile, KnownWorkflow } from './repositoryHealth'
 import type { DependencyAlert, PackageAlert, SupportAlert } from './security'
 import {
   describeSecurity,
@@ -38,7 +38,7 @@ type Cause =
   | {
       readonly kind: 'committedEnv'
       readonly repository: RepositoryName
-      readonly file: FlaggedFile
+      readonly file: KnownFile
     }
   | {
       readonly kind: 'failedDeployment'
@@ -60,13 +60,13 @@ type Cause =
   | {
       readonly kind: 'failedWorkflow'
       readonly repository: RepositoryName
-      readonly workflow: FailedWorkflow
+      readonly workflow: KnownWorkflow
     }
   | {
       readonly kind: 'competingLockfiles'
       readonly repository: RepositoryName
       readonly folder: string
-      readonly files: readonly FlaggedFile[]
+      readonly files: readonly KnownFile[]
     }
   | { readonly kind: 'missingLink'; readonly link: ProjectLink }
   | { readonly kind: 'unknownUsage'; readonly link: ProjectLink }
@@ -299,6 +299,13 @@ export function packagesOf(action: RequiredAction): readonly PackageAlert[] {
   }
 }
 
+export function listKeywords(action: RequiredAction): string[] {
+  return packagesOf(action).flatMap(({ name, advisories }) => [
+    name,
+    ...advisories.flatMap(({ id, cve }) => (cve ? [id, cve] : [id])),
+  ])
+}
+
 export function listAdvisoryIds(action: RequiredAction): string[] {
   const advisories = packagesOf(action).flatMap((alert) => alert.advisories)
 
@@ -393,6 +400,10 @@ export function isStandalone(action: ProjectAction): action is StandaloneAction 
   return !KINDS_WITH_OWN_BLOCK.some((kind) => kind === action.kind)
 }
 
+export function tokenActionId(platform: string): string {
+  return createId('tokenExpiry', platform)
+}
+
 function listTokenActions(tokens: readonly TokenExpiry[], now: Date): RequiredAction[] {
   return tokens.flatMap(({ platform, expiresAt }) => {
     const level = deadlineLevel(expiresAt, now)
@@ -401,7 +412,7 @@ function listTokenActions(tokens: readonly TokenExpiry[], now: Date): RequiredAc
       ? [
           {
             kind: 'tokenExpiry',
-            id: createId('tokenExpiry', platform),
+            id: tokenActionId(platform),
             level,
             platform,
             expiresAt,

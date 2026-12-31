@@ -8,8 +8,12 @@ import { LoadedAction } from './LoadedAction'
 export default async function ToDoPage() {
   const {
     pending: [firstAction],
+    foundAgainIds,
   } = await loadActions()
-  if (firstAction) return <LoadedAction action={firstAction} />
+  if (firstAction) {
+    const isFoundAgain = foundAgainIds.includes(firstAction.id)
+    return <LoadedAction action={firstAction} isFoundAgain={isFoundAgain} />
+  }
 
   if (await needsWelcome()) redirect(PATHS.welcome)
 

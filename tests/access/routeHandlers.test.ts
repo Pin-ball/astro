@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 const runStep = vi.hoisted(() => vi.fn())
 
+vi.mock('server-only', () => ({}))
 vi.mock('@src/access/requireOwner', () => ({ isOwner: async () => false }))
 vi.mock('@src/db/server', () => ({ database: {} }))
 vi.mock('@src/scan/runStep', () => ({ runStep }))

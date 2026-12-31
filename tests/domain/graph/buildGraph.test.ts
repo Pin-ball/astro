@@ -18,6 +18,7 @@ it('merges the links of a project to the same service', () => {
       environments: [],
       isToCheck: false,
       severity: null,
+      level: null,
     },
   ])
   expect(services).toMatchObject([{ id: 'supabase', usages: ['database', 'auth'] }])

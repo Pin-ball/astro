@@ -13,8 +13,12 @@ export type FailedWorkflow = {
   readonly failedAt: Date
 }
 
+export type KnownFile = FlaggedFile & { readonly detectedAt: Date }
+
+export type KnownWorkflow = FailedWorkflow & { readonly detectedAt: Date }
+
 export type RepositoryHealth = {
   readonly pushedAt: Date | null
-  readonly flaggedFiles: readonly FlaggedFile[]
-  readonly failedWorkflows: readonly FailedWorkflow[] | null
+  readonly flaggedFiles: readonly KnownFile[]
+  readonly failedWorkflows: readonly KnownWorkflow[] | null
 }

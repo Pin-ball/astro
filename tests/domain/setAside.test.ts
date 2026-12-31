@@ -4,7 +4,7 @@ import type { SetAside } from '@src/domain/setAside'
 import { sortOutActions } from '@src/domain/setAside'
 import { expect, it } from 'vitest'
 import { createProject } from './graph/graphFixtures'
-import { createAdvisory, createRepository, createVulnerablePackage } from './securityFixtures'
+import { createKnownAdvisory, createRepository, createVulnerablePackage } from './securityFixtures'
 
 const NOW = new Date('2026-12-30T12:00:00Z')
 const HIGH_ACTIONS = listActions(
@@ -12,19 +12,23 @@ const HIGH_ACTIONS = listActions(
   [{ platform: 'github', expiresAt: new Date('2027-01-10T00:00:00Z') }],
   NOW,
 )
-const POSTPONED = { until: new Date('2026-12-31T00:00:00Z'), reason: null }
-const OVERDUE = { until: NOW, reason: null }
-const IGNORED = { until: null, reason: 'acceptedRisk' } as const
+const POSTPONED = { until: new Date('2026-12-31T00:00:00Z'), reason: null, handledAt: null }
+const OVERDUE = { until: NOW, reason: null, handledAt: null }
+const IGNORED = { until: null, reason: 'acceptedRisk', handledAt: null } as const
+const HANDLED = { until: null, reason: null, handledAt: NOW }
 
-it.each<[string, Pick<SetAside, 'until' | 'reason'>, Level, boolean]>([
+it.each<[string, Pick<SetAside, 'until' | 'reason' | 'handledAt'>, Level, boolean]>([
   ['postponed', POSTPONED, 'high', true],
   ['postponed until now', OVERDUE, 'high', false],
   ['postponed, now worse', POSTPONED, 'moderate', false],
   ['ignored', IGNORED, 'high', true],
   ['ignored, now milder', IGNORED, 'critical', true],
   ['ignored, now worse', IGNORED, 'moderate', false],
+  ['handled', HANDLED, 'high', true],
 ])('%s', (_case, outcome, level, isSetAside) => {
-  const setAsides = [{ actionId: 'tokenExpiry~github', level, knownAdvisories: [], ...outcome }]
+  const setAsides = [
+    { actionId: 'tokenExpiry~github', level, knownAdvisories: [], isFoundAgain: false, ...outcome },
+  ]
   const { pending, setAside } = sortOutActions(HIGH_ACTIONS, setAsides, NOW)
 
   expect([pending.length, setAside.length]).toEqual(isSetAside ? [0, 1] : [1, 0])
@@ -36,7 +40,7 @@ it.each([
   ['ignored, a new flaw at the same level', ['GHSA-a'], IGNORED, false],
   ['postponed, a new flaw at the same level', ['GHSA-a'], POSTPONED, true],
 ])('%s', (_case, knownAdvisories, outcome, isSetAside) => {
-  const advisories = ['GHSA-a', 'GHSA-b'].map((id) => createAdvisory({ id }))
+  const advisories = ['GHSA-a', 'GHSA-b'].map((id) => createKnownAdvisory({ id }))
   const vulnerablePackages = [createVulnerablePackage({ path: ['ws'], advisories })]
   const project = createProject({
     name: 'app',
@@ -44,8 +48,30 @@ it.each([
   })
   const actions = listActions([project], [], NOW)
   const setAsides = [
-    { actionId: 'dependencyUpdate~ws', level: 'critical', knownAdvisories, ...outcome } as const,
+    {
+      actionId: 'dependencyUpdate~ws',
+      level: 'critical',
+      knownAdvisories,
+      isFoundAgain: false,
+      ...outcome,
+    } as const,
   ]
 
   expect(sortOutActions(actions, setAsides, NOW).setAside).toHaveLength(isSetAside ? 1 : 0)
+})
+
+it('brings back a handled action that a scan found again, and says so', () => {
+  const setAside = {
+    actionId: 'tokenExpiry~github',
+    level: 'high',
+    knownAdvisories: [],
+    isFoundAgain: true,
+    ...HANDLED,
+  } as const
+
+  expect(sortOutActions(HIGH_ACTIONS, [setAside], NOW)).toMatchObject({
+    pending: [{ id: 'tokenExpiry~github' }],
+    setAside: [],
+    foundAgainIds: ['tokenExpiry~github'],
+  })
 })
