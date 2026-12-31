@@ -1,7 +1,7 @@
+import { CollapsibleRow } from '@src/components/detail/CollapsibleRow'
 import type { DependencyAlert } from '@src/domain/security'
 import { Ellipsis } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { AlertRow } from './AlertRow'
 import { DependencyRow } from './DependencyRow'
 import { PackageCount } from './PackageCount'
 
@@ -12,7 +12,7 @@ export function OtherDependencies({ alerts }: { alerts: readonly DependencyAlert
   const packageCount = alerts.flatMap(({ packages }) => packages).length
 
   return (
-    <AlertRow
+    <CollapsibleRow
       summary={
         <>
           <span className="text-muted-foreground grid w-8 shrink-0 place-items-center [&_svg]:size-4">
@@ -30,6 +30,6 @@ export function OtherDependencies({ alerts }: { alerts: readonly DependencyAlert
           <DependencyRow key={alert.name} alert={alert} />
         ))}
       </ul>
-    </AlertRow>
+    </CollapsibleRow>
   )
 }

@@ -79,6 +79,11 @@ export async function requestText(url: URL, access: RequestAccess): Promise<stri
   return readText(await send(url, access))
 }
 
+export async function requestNothing(url: URL, access: RequestAccess): Promise<void> {
+  const response = await send(url, access)
+  await response.body?.cancel()
+}
+
 export async function requestHeader(
   url: URL,
   access: RequestAccess,

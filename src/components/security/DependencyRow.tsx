@@ -1,10 +1,10 @@
+import { CollapsibleRow } from '@src/components/detail/CollapsibleRow'
 import { Tile } from '@src/components/ui/Tile'
 import { listUpdateCommands } from '@src/domain/dependencies/updateCommands'
 import type { DependencyAlert } from '@src/domain/security'
 import { ShieldAlert } from 'lucide-react'
 import { AdvisoryCount } from './AdvisoryCount'
 import { AdvisoryList } from './AdvisoryList'
-import { AlertRow } from './AlertRow'
 import { PackageCount } from './PackageCount'
 import { PackageRow } from './PackageRow'
 import { SeverityTag } from './SeverityTag'
@@ -27,7 +27,7 @@ export function DependencyRow({ alert }: { alert: DependencyAlert }) {
   }
 
   return (
-    <AlertRow
+    <CollapsibleRow
       summary={
         <>
           <Tile>
@@ -62,6 +62,6 @@ export function DependencyRow({ alert }: { alert: DependencyAlert }) {
           ))}
         </ul>
       )}
-    </AlertRow>
+    </CollapsibleRow>
   )
 }

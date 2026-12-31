@@ -1,5 +1,5 @@
 import { requireOwner } from '@src/access/requireOwner'
-import { loadTrackedRepositories } from '@src/app/loaders'
+import { loadConfiguredPlatforms, loadTrackedRepositories } from '@src/app/loaders'
 import { SplitView } from '@src/components/layout/SplitView'
 import { SettingsList } from '@src/components/settings/SettingsList'
 import { readPreferences } from '@src/preferences/readPreferences'
@@ -14,10 +14,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SettingsLayout({ children }: LayoutProps<'/settings'>) {
   const { name } = await requireOwner()
 
-  const [t, { theme }, trackedRepositories] = await Promise.all([
+  const [t, { theme }, trackedRepositories, platforms] = await Promise.all([
     getTranslations('Settings'),
     readPreferences(),
     loadTrackedRepositories(),
+    loadConfiguredPlatforms(),
   ])
 
   return (
@@ -27,6 +28,7 @@ export default async function SettingsLayout({ children }: LayoutProps<'/setting
         <SettingsList
           theme={theme}
           repositoryCount={trackedRepositories.length}
+          connectorCount={platforms.length}
           accountName={name}
         />
       }

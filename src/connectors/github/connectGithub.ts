@@ -3,6 +3,7 @@ import type { Connector, RemoteRepository } from '@src/connectors/contract'
 import { encodePath, listFilePaths } from '@src/connectors/repositoryPaths'
 import type { RequestAccess } from '@src/connectors/request'
 import { requestHeader, requestJson, requestPages, requestText } from '@src/connectors/request'
+import { testAccess } from '@src/connectors/testAccess'
 import type { RepositoryReference } from '@src/domain/repositoryReading'
 import { readEnvironments } from './readEnvironments'
 import { readFailedWorkflows } from './readFailedWorkflows'
@@ -50,6 +51,7 @@ export function connectGithub(token: string): Connector {
 
   return {
     catalogKey: 'github',
+    testAccess: async () => [await testAccess(`${API_URL}/user/repos?per_page=1`, access)],
     code: {
       listRepositories: async () => {
         const url = new URL(`${API_URL}/user/repos?per_page=100&sort=pushed`)

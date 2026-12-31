@@ -71,6 +71,7 @@ export function createFakePlatform(
 
   return {
     catalogKey: 'gitlab',
+    testAccess: async () => [{ name: null, failure: null }],
     code: {
       listRepositories: async () => [...repositories],
       refreshRepository: async (repository) => find(repository),

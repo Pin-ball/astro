@@ -4,19 +4,19 @@ import { ChevronDown } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 
-type AlertRowProps = {
+type CollapsibleRowProps = {
   readonly summary: ReactNode
   readonly isNested?: boolean
   readonly isOpenByDefault?: boolean
   readonly children: ReactNode
 }
 
-export function AlertRow({
+export function CollapsibleRow({
   summary,
   isNested = false,
   isOpenByDefault = false,
   children,
-}: AlertRowProps) {
+}: CollapsibleRowProps) {
   const [isOpen, setIsOpen] = useState(isOpenByDefault)
 
   return (

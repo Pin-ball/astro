@@ -1,3 +1,4 @@
+import type { AccessTest } from '@src/domain/connection'
 import type { InstalledPackage } from '@src/domain/dependencies/installedPackage'
 import type { DeployedEnvironment, UnreleasedCommit } from '@src/domain/deployment'
 import type { FailedWorkflow } from '@src/domain/repositoryHealth'
@@ -54,6 +55,7 @@ export type CodeReader = {
 
 export type Connector = {
   readonly catalogKey: string
+  readonly testAccess: () => Promise<AccessTest[]>
   readonly code?: CodeReader
   readonly findTokenExpiry?: () => Promise<Date | null>
 }

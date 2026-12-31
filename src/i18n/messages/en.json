@@ -324,6 +324,8 @@
     },
     "repositories": "Tracked repositories",
     "repositoryCount": "{count, plural, =0 {No repositories} one {# repository} other {# repositories}}",
+    "connectors": "Connectors",
+    "connectorCount": "{count, plural, =0 {No token} other {# configured}}",
     "account": "Account",
     "accountScope": "The GitHub account that opens Astro.",
     "accountName": "Name",
@@ -460,12 +462,76 @@
     "changes": "{added, plural, =0 {} one {# repository added} other {# repositories added}}{added, plural, =0 {} other {{removed, plural, =0 {} other {, }}}}{removed, plural, =0 {} one {# repository removed} other {# repositories removed}}",
     "tokenMissing": "No read token. One is enough, GitHub or GitLab.",
     "unread": "{platform} repositories not read. {reason}",
-    "tokenHelp": {
-      "github": "Create a read-only fine-grained token (Actions, Contents, Deployments and Metadata), set it as GITHUB_TOKEN, then restart Astro.",
-      "gitlab": "Create a fine-grained token with only the Read permission on Project, Commit, Repository, Environment and Deployment, then on Project in the User tab. Set it as GITLAB_TOKEN, then restart Astro."
-    },
-    "createToken": "Create a {platform} token",
     "empty": "No repository can be reached with what is connected."
+  },
+  "Connectors": {
+    "scope": "Tokens stay in .env: Astro never displays or stores them.",
+    "states": {
+      "missing": "No token",
+      "configured": "Configured",
+      "accepted": "Token accepted",
+      "failed": "Test failed"
+    },
+    "reads": "Read",
+    "neverReads": "Never read",
+    "projects": "Projects",
+    "noProject": "None for now",
+    "notReadYet": "Reading data comes later. For now, only the connection can be tested.",
+    "test": "Test the connection",
+    "testing": "Testing",
+    "accepted": "Token accepted.",
+    "replaceToken": "Replace the token",
+    "openTokenPage": "Open {platform}",
+    "permissions": "Give these permissions, read-only:",
+    "fill": "In <code>.env</code>, fill in <code>{variable}=</code>, then restart Astro.",
+    "fillNamed": "In <code>.env</code>, fill in <code>{variable}=</code> with <code>name:key</code> for each application, separated by commas, then restart Astro.",
+    "upcoming": "Coming later",
+    "others": "Without a connector",
+    "failures": {
+      "unauthorized": "Token expired or refused.",
+      "forbidden": "Token recognized, but it lacks a permission.",
+      "not-found": "Address not found with this token.",
+      "rate-limited": "Too many requests. Try again later.",
+      "unavailable": "The platform is not responding. Try again later.",
+      "unexpected-response": "Unexpected response. Check the type of token created."
+    },
+    "guides": {
+      "github": {
+        "role": "Code, deployments and CI",
+        "reads": "Packages, variable names, deployments, commits, CI result",
+        "neverReads": "Variable values, secrets",
+        "create": "Create a fine-grained token for all repositories. The link already fills in the name, duration and permissions.",
+        "duration": "Keep the suggested duration, 366 days. Astro warns before it ends."
+      },
+      "gitlab": {
+        "role": "Code and deployments",
+        "reads": "Packages, variable names, deployments, commits",
+        "neverReads": "Variable values, secrets",
+        "create": "Create a fine-grained token.",
+        "duration": "Choose a long duration and note the end date: Astro cannot read it."
+      },
+      "neon": {
+        "role": "Databases",
+        "reads": "Region, version, size, usage this month",
+        "neverReads": "Database content, passwords",
+        "create": "In the organization, open Settings, then API keys, and create an organization key. Neon has no read-only option: this key has every permission, Astro only uses it to read.",
+        "duration": "No duration to choose: the key stays valid until it is deleted."
+      },
+      "supabase": {
+        "role": "Databases, authentication and storage",
+        "reads": "State, region, version, size, usage this month",
+        "neverReads": "Database content, keys, secrets",
+        "create": "Create a token limited to the organization and projects to follow.",
+        "duration": "Choose a long duration and note the end date: Astro cannot read it."
+      },
+      "clerk": {
+        "role": "Authentication",
+        "reads": "Instance type, domains, number of users and its limit",
+        "neverReads": "User identities, sessions",
+        "create": "For each application, add a secret key named “astro”. Clerk has no read-only option: this key has every permission, Astro only uses it to read.",
+        "duration": "Keep this key for Astro alone: deleting it cuts its access without touching the application."
+      }
+    }
   },
   "Scans": {
     "start": "Scan",

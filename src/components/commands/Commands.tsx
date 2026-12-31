@@ -7,7 +7,7 @@ import { listKeywords, projectsOf } from '@src/domain/attention'
 import type { ProjectSummary } from '@src/domain/project'
 import type { ServiceSummary } from '@src/domain/service'
 import { PATHS } from '@src/paths'
-import { CircleUser, Folder, GitBranch, Inbox, Layers, Network, SunMoon } from 'lucide-react'
+import { CircleUser, Folder, GitBranch, Inbox, Layers, Network, Plug, SunMoon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { CommandProvider } from './CommandProvider'
@@ -41,6 +41,7 @@ export function Commands({
       title: t('Settings.repositories'),
       icon: <GitBranch />,
     },
+    { href: PATHS.settings.connectors, title: t('Settings.connectors'), icon: <Plug /> },
     { href: PATHS.settings.appearance, title: t('Settings.appearance'), icon: <SunMoon /> },
     { href: PATHS.settings.account, title: t('Settings.account'), icon: <CircleUser /> },
   ]

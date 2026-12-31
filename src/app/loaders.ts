@@ -12,6 +12,8 @@ import type { SortedActions } from '@src/domain/actionDecision'
 import { sortOutActions } from '@src/domain/actionDecision'
 import { summarizeByProject } from '@src/domain/actionSummary'
 import { listActions } from '@src/domain/attention'
+import type { Connection } from '@src/domain/connection'
+import { listConnections } from '@src/domain/connection'
 import type { ActionNews } from '@src/domain/news'
 import { listNews, summarizeNews } from '@src/domain/news'
 import type { ProjectSummary } from '@src/domain/project'
@@ -118,6 +120,21 @@ export async function loadRepositoryOffer(): Promise<RepositoryOffer> {
     failures: listPlatformFailures(offers, trackedRepositories),
     hasToken: offers.length > 0,
   }
+}
+
+export async function loadConfiguredPlatforms(): Promise<string[]> {
+  await requireOwner()
+  return connectors.map(({ catalogKey }) => catalogKey)
+}
+
+export async function loadConnections(): Promise<Connection[]> {
+  const { state } = await loadDatabaseStatus()
+  const [services, platforms] = await Promise.all([
+    state === 'ready' ? loadServices() : [],
+    loadConfiguredPlatforms(),
+  ])
+
+  return listConnections(services, new Set(platforms))
 }
 
 export async function needsWelcome(): Promise<boolean> {

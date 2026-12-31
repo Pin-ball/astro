@@ -324,6 +324,8 @@
     },
     "repositories": "Dépôts suivis",
     "repositoryCount": "{count, plural, =0 {Aucun dépôt} one {# dépôt} other {# dépôts}}",
+    "connectors": "Connecteurs",
+    "connectorCount": "{count, plural, =0 {Aucun jeton} one {# configuré} other {# configurés}}",
     "account": "Compte",
     "accountScope": "Le compte GitHub qui ouvre Astro.",
     "accountName": "Nom",
@@ -460,12 +462,76 @@
     "changes": "{added, plural, =0 {} one {# dépôt en plus} other {# dépôts en plus}}{added, plural, =0 {} other {{removed, plural, =0 {} other {, }}}}{removed, plural, =0 {} one {# dépôt en moins} other {# dépôts en moins}}",
     "tokenMissing": "Aucun jeton de lecture. Un seul suffit, GitHub ou GitLab.",
     "unread": "Dépôts {platform} non lus. {reason}",
-    "tokenHelp": {
-      "github": "Crée un jeton « fine-grained » en lecture seule (Actions, Contents, Deployments et Metadata), mets-le dans GITHUB_TOKEN, puis redémarre Astro.",
-      "gitlab": "Crée un jeton « fine-grained » avec le seul droit Read sur Project, Commit, Repository, Environment et Deployment, puis sur Project dans l’onglet User. Mets-le dans GITLAB_TOKEN, puis redémarre Astro."
-    },
-    "createToken": "Créer un jeton {platform}",
     "empty": "Aucun dépôt accessible avec ce qui est connecté."
+  },
+  "Connectors": {
+    "scope": "Les jetons restent dans .env : Astro ne les affiche et ne les enregistre jamais.",
+    "states": {
+      "missing": "Jeton absent",
+      "configured": "Configuré",
+      "accepted": "Jeton accepté",
+      "failed": "Échec du test"
+    },
+    "reads": "Lu",
+    "neverReads": "Jamais lu",
+    "projects": "Projets",
+    "noProject": "Aucun pour le moment",
+    "notReadYet": "Lecture des données à venir. Pour le moment, seule la connexion se teste.",
+    "test": "Tester la connexion",
+    "testing": "Test en cours",
+    "accepted": "Jeton accepté.",
+    "replaceToken": "Remplacer le jeton",
+    "openTokenPage": "Ouvrir {platform}",
+    "permissions": "Donner ces droits, en lecture seule :",
+    "fill": "Dans <code>.env</code>, remplir <code>{variable}=</code>, puis redémarrer Astro.",
+    "fillNamed": "Dans <code>.env</code>, remplir <code>{variable}=</code> avec <code>nom:clé</code> pour chaque application, séparés par des virgules, puis redémarrer Astro.",
+    "upcoming": "À venir",
+    "others": "Sans connecteur",
+    "failures": {
+      "unauthorized": "Jeton expiré ou refusé.",
+      "forbidden": "Jeton reconnu, mais il lui manque un droit.",
+      "not-found": "Adresse introuvable avec ce jeton.",
+      "rate-limited": "Trop de requêtes. Réessayer plus tard.",
+      "unavailable": "La plateforme ne répond pas. Réessayer plus tard.",
+      "unexpected-response": "Réponse inattendue. Vérifier le type de jeton créé."
+    },
+    "guides": {
+      "github": {
+        "role": "Code, déploiements et CI",
+        "reads": "Paquets, noms des variables, déploiements, commits, résultat de la CI",
+        "neverReads": "Valeurs des variables, secrets",
+        "create": "Créer un jeton « fine-grained » pour tous les dépôts (All repositories). Le lien remplit déjà le nom, la durée et les droits.",
+        "duration": "Garder la durée proposée, 366 jours. Astro prévient avant la fin."
+      },
+      "gitlab": {
+        "role": "Code et déploiements",
+        "reads": "Paquets, noms des variables, déploiements, commits",
+        "neverReads": "Valeurs des variables, secrets",
+        "create": "Créer un jeton « fine-grained ».",
+        "duration": "Choisir une durée longue et noter la date de fin : Astro ne peut pas la lire."
+      },
+      "neon": {
+        "role": "Bases de données",
+        "reads": "Région, version, taille, consommation du mois",
+        "neverReads": "Contenu des bases, mots de passe",
+        "create": "Dans l’organisation, ouvrir Settings, puis API keys, et créer une clé d’organisation. Neon ne propose pas de lecture seule : cette clé a tous les droits, Astro ne s’en sert que pour lire.",
+        "duration": "Aucune durée à choisir : la clé reste valable jusqu’à sa suppression."
+      },
+      "supabase": {
+        "role": "Bases de données, authentification et stockage",
+        "reads": "État, région, version, taille, consommation du mois",
+        "neverReads": "Contenu des bases, clés, secrets",
+        "create": "Créer un jeton limité à l’organisation et aux projets à suivre.",
+        "duration": "Choisir une durée longue et noter la date de fin : Astro ne peut pas la lire."
+      },
+      "clerk": {
+        "role": "Authentification",
+        "reads": "Type d’instance, domaines, nombre d’utilisateurs et sa limite",
+        "neverReads": "Identité des utilisateurs, sessions",
+        "create": "Pour chaque application, ajouter une clé secrète nommée « astro ». Clerk ne propose pas de lecture seule : cette clé a tous les droits, Astro ne s’en sert que pour lire.",
+        "duration": "Garder cette clé pour Astro seul : la supprimer coupe son accès sans toucher à l’application."
+      }
+    }
   },
   "Scans": {
     "start": "Scanner",

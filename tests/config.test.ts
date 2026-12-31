@@ -32,6 +32,22 @@ describe('readConfig', () => {
     expect(tokens).toEqual({ github: 'github', gitlab: 'gitlab' })
   })
 
+  it('reads one named key per Clerk application', () => {
+    const { tokens } = readConfig({ CLERK_SECRET_KEYS: 'pick:first, shop : second ,third,' })
+
+    expect(tokens.clerk).toEqual([
+      { name: 'pick', secretKey: 'first' },
+      { name: 'shop', secretKey: 'second' },
+      { name: null, secretKey: 'third' },
+    ])
+  })
+
+  it('never takes a secret key for the name of an application', () => {
+    const { tokens } = readConfig({ CLERK_SECRET_KEYS: 'sk_live_first:pick' })
+
+    expect(tokens.clerk).toEqual([{ name: null, secretKey: 'pick' }])
+  })
+
   it('needs the three OVH keys together', () => {
     const partial = { OVH_APPLICATION_KEY: 'key', OVH_APPLICATION_SECRET: 'secret' }
 

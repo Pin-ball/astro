@@ -1,8 +1,8 @@
+import { ConnectionSteps } from '@src/components/connectors/ConnectionSteps'
+import { CODE_PLATFORMS } from '@src/components/connectors/connectionGuides'
 import { ServiceIcon } from '@src/components/icons/ServiceIcon'
 import { describePlatform } from '@src/domain/service'
 import { useTranslations } from 'next-intl'
-import { CODE_PLATFORMS } from './codePlatforms'
-import { TokenHelp } from './TokenHelp'
 
 export function MissingToken() {
   const t = useTranslations('Repositories')
@@ -22,7 +22,7 @@ export function MissingToken() {
                 <ServiceIcon service={service} size="small" />
                 {service.name}
               </h2>
-              <TokenHelp platform={platform} />
+              <ConnectionSteps platform={platform} />
             </li>
           )
         })}

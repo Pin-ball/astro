@@ -1,11 +1,11 @@
+import { ConnectionSteps } from '@src/components/connectors/ConnectionSteps'
+import { isGuidedPlatform } from '@src/components/connectors/connectionGuides'
 import { Block } from '@src/components/detail/Block'
 import { Card } from '@src/components/detail/Card'
 import { CardRow } from '@src/components/detail/CardRow'
 import { ProjectIcon } from '@src/components/icons/ProjectIcon'
 import { OpenQuestion } from '@src/components/links/OpenQuestion'
 import { ServiceLinkRow } from '@src/components/links/ServiceLinkRow'
-import { isCodePlatform } from '@src/components/repositories/codePlatforms'
-import { TokenHelp } from '@src/components/repositories/TokenHelp'
 import { PackageRow } from '@src/components/security/PackageRow'
 import { UpdateCommandLine } from '@src/components/security/UpdateCommandLine'
 import { DeliveryPath } from '@src/components/versions/DeliveryPath'
@@ -121,9 +121,9 @@ export function ActionContent({ action, project, services }: ActionContentProps)
       )
     case 'tokenExpiry':
       return (
-        isCodePlatform(action.platform) && (
+        isGuidedPlatform(action.platform) && (
           <Block title={t('fix')}>
-            <TokenHelp platform={action.platform} />
+            <ConnectionSteps platform={action.platform} />
           </Block>
         )
       )

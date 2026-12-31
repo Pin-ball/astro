@@ -4,6 +4,7 @@ import { encodePath, listFilePaths } from '@src/connectors/repositoryPaths'
 import type { RequestAccess } from '@src/connectors/request'
 import { requestJson, requestPages, requestText } from '@src/connectors/request'
 import { TREE_ENTRIES } from '@src/connectors/schemas'
+import { testAccess } from '@src/connectors/testAccess'
 import type { RepositoryReference } from '@src/domain/repositoryReading'
 import { readEnvironments } from './readEnvironments'
 import type { GitlabProject } from './schemas'
@@ -37,6 +38,9 @@ export function connectGitlab(token: string): Connector {
 
   return {
     catalogKey: 'gitlab',
+    testAccess: async () => [
+      await testAccess(`${API_URL}/projects?membership=true&per_page=1`, access),
+    ],
     code: {
       listRepositories: async () => {
         const url = new URL(

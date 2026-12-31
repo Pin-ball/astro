@@ -1,9 +1,9 @@
+import { ConnectionSteps } from '@src/components/connectors/ConnectionSteps'
+import { isGuidedPlatform } from '@src/components/connectors/connectionGuides'
 import { RefreshButton } from '@src/components/layout/RefreshButton'
 import type { ConnectorFailure } from '@src/domain/scan'
 import { describePlatform } from '@src/domain/service'
 import { useTranslations } from 'next-intl'
-import { isCodePlatform } from './codePlatforms'
-import { TokenHelp } from './TokenHelp'
 
 type PlatformNoticeProps = {
   readonly platform: string
@@ -21,8 +21,8 @@ export function PlatformNotice({ platform, failure }: PlatformNoticeProps) {
       <p className="font-medium">
         {t('Repositories.unread', { platform: name, reason: t(`Scans.failures.${failure}`) })}
       </p>
-      {needsToken && isCodePlatform(platform) ? (
-        <TokenHelp platform={platform}>{retryButton}</TokenHelp>
+      {needsToken && isGuidedPlatform(platform) ? (
+        <ConnectionSteps platform={platform}>{retryButton}</ConnectionSteps>
       ) : (
         retryButton
       )}

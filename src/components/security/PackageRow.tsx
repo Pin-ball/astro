@@ -1,9 +1,9 @@
+import { CollapsibleRow } from '@src/components/detail/CollapsibleRow'
 import type { PackageAlert } from '@src/domain/security'
 import { shortenTitle } from '@src/domain/vulnerability'
 import { cn } from '@src/lib/cn'
 import { AdvisoryCount } from './AdvisoryCount'
 import { AdvisoryList } from './AdvisoryList'
-import { AlertRow } from './AlertRow'
 import { SeverityDot } from './SeverityDot'
 import { useVersionLabel } from './useVersionLabel'
 
@@ -19,7 +19,7 @@ export function PackageRow({ alert, isNested = false, isOpenByDefault = false }:
   const [worstAdvisory] = advisories
 
   return (
-    <AlertRow
+    <CollapsibleRow
       isNested={isNested}
       isOpenByDefault={isOpenByDefault}
       summary={
@@ -43,6 +43,6 @@ export function PackageRow({ alert, isNested = false, isOpenByDefault = false }:
       <div className={cn(!isNested && 'pr-4 pb-3.5 pl-9.5')}>
         <AdvisoryList alert={alert} />
       </div>
-    </AlertRow>
+    </CollapsibleRow>
   )
 }
