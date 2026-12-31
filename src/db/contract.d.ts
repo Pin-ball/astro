@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'a713f75c0b6ec01363d2986f34fd85c0685931c2b197af1de34fc8b2c76ff9f5'>;
+  StorageHashBase<'fc2d6331ee2f5588ebbb36e366836293304624e55593481423d9e8cf6e8cef12'>;
 export type ExecutionHash =
-  ExecutionHashBase<'28fb8f7a258fd108e122c0a15126700cf27fb77555bf88f69c454ee88476c69e'>;
+  ExecutionHashBase<'0df8ef89e2e438ad5188473d59115ed5d967131fd10bdfaf3266cea8186cec0e'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -321,6 +321,12 @@ type FieldTypeOverrides = {
           readonly input: 'committedEnv' | 'competingLockfile';
         };
       };
+      readonly Measure: {
+        readonly metric: {
+          readonly output: 'computeTime' | 'egress' | 'databaseSize' | 'storageSize' | 'users';
+          readonly input: 'computeTime' | 'egress' | 'databaseSize' | 'storageSize' | 'users';
+        };
+      };
       readonly Project: {
         readonly color: {
           readonly output: 'yellow' | 'green' | 'teal' | 'sky' | 'blue' | 'violet' | 'pink' | 'red';
@@ -399,6 +405,16 @@ type FieldTypeOverrides = {
             | 'errorTracking'
             | 'analytics'
             | 'other';
+        };
+      };
+      readonly Resource: {
+        readonly stage: {
+          readonly output: 'development' | 'production';
+          readonly input: 'development' | 'production';
+        };
+        readonly state: {
+          readonly output: 'active' | 'paused' | 'blocked' | 'unhealthy' | 'unknown';
+          readonly input: 'active' | 'paused' | 'blocked' | 'unhealthy' | 'unknown';
         };
       };
       readonly ScanStep: {
@@ -515,6 +531,12 @@ type ColumnTypeOverrides = {
         readonly input: 'committedEnv' | 'competingLockfile';
       };
     };
+    readonly measures: {
+      readonly metric: {
+        readonly output: 'computeTime' | 'egress' | 'databaseSize' | 'storageSize' | 'users';
+        readonly input: 'computeTime' | 'egress' | 'databaseSize' | 'storageSize' | 'users';
+      };
+    };
     readonly project_services: {
       readonly detected_environment: {
         readonly output: 'all' | 'production' | 'preview';
@@ -593,6 +615,16 @@ type ColumnTypeOverrides = {
       readonly state: {
         readonly output: 'active' | 'paused' | 'archived';
         readonly input: 'active' | 'paused' | 'archived';
+      };
+    };
+    readonly resources: {
+      readonly stage: {
+        readonly output: 'development' | 'production';
+        readonly input: 'development' | 'production';
+      };
+      readonly state: {
+        readonly output: 'active' | 'paused' | 'blocked' | 'unhealthy' | 'unknown';
+        readonly input: 'active' | 'paused' | 'blocked' | 'unhealthy' | 'unknown';
       };
     };
     readonly scan_steps: {
@@ -689,6 +721,12 @@ export namespace Models {
     until: FieldOutputTypes['public']['ActionDecision']['until'];
     readonly [RelationKeys]?: never;
   };
+  export type public_Connector = {
+    isDisabled: FieldOutputTypes['public']['Connector']['isDisabled'];
+    platform: FieldOutputTypes['public']['Connector']['platform'];
+    tokenExpiresAt: FieldOutputTypes['public']['Connector']['tokenExpiresAt'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Deployment = {
     commit: FieldOutputTypes['public']['Deployment']['commit'];
     commitUrl: FieldOutputTypes['public']['Deployment']['commitUrl'];
@@ -737,10 +775,15 @@ export namespace Models {
     repository: public_Repository;
     readonly [RelationKeys]?: 'repository';
   };
-  export type public_PlatformToken = {
-    expiresAt: FieldOutputTypes['public']['PlatformToken']['expiresAt'];
-    platform: FieldOutputTypes['public']['PlatformToken']['platform'];
-    readonly [RelationKeys]?: never;
+  export type public_Measure = {
+    limit: FieldOutputTypes['public']['Measure']['limit'];
+    metric: FieldOutputTypes['public']['Measure']['metric'];
+    readAt: FieldOutputTypes['public']['Measure']['readAt'];
+    resetsAt: FieldOutputTypes['public']['Measure']['resetsAt'];
+    resourceId: FieldOutputTypes['public']['Measure']['resourceId'];
+    value: FieldOutputTypes['public']['Measure']['value'];
+    resource: public_Resource;
+    readonly [RelationKeys]?: 'resource';
   };
   export type public_Project = {
     color: FieldOutputTypes['public']['Project']['color'];
@@ -771,7 +814,6 @@ export namespace Models {
   export type public_ProjectService = {
     createdAt: FieldOutputTypes['public']['ProjectService']['createdAt'];
     detectedEnvironment: FieldOutputTypes['public']['ProjectService']['detectedEnvironment'];
-    detectedResource: FieldOutputTypes['public']['ProjectService']['detectedResource'];
     detectedUsage: FieldOutputTypes['public']['ProjectService']['detectedUsage'];
     detectionKey: FieldOutputTypes['public']['ProjectService']['detectionKey'];
     id: FieldOutputTypes['public']['ProjectService']['id'];
@@ -781,13 +823,15 @@ export namespace Models {
     missingSince: FieldOutputTypes['public']['ProjectService']['missingSince'];
     projectId: FieldOutputTypes['public']['ProjectService']['projectId'];
     rejectedAt: FieldOutputTypes['public']['ProjectService']['rejectedAt'];
+    resourceId: FieldOutputTypes['public']['ProjectService']['resourceId'];
     serviceId: FieldOutputTypes['public']['ProjectService']['serviceId'];
     updatedAt: FieldOutputTypes['public']['ProjectService']['updatedAt'];
     evidence: public_Evidence[];
     project: public_Project;
     questions: public_VariableQuestion[];
+    resource: public_Resource | null;
     service: public_Service;
-    readonly [RelationKeys]?: 'evidence' | 'project' | 'questions' | 'service';
+    readonly [RelationKeys]?: 'evidence' | 'project' | 'questions' | 'resource' | 'service';
   };
   export type public_Repository = {
     analyzedCommit: FieldOutputTypes['public']['Repository']['analyzedCommit'];
@@ -826,6 +870,26 @@ export namespace Models {
       | 'unreleasedCommits'
       | 'vulnerabilities';
   };
+  export type public_Resource = {
+    createdAt: FieldOutputTypes['public']['Resource']['createdAt'];
+    externalId: FieldOutputTypes['public']['Resource']['externalId'];
+    id: FieldOutputTypes['public']['Resource']['id'];
+    lastActiveAt: FieldOutputTypes['public']['Resource']['lastActiveAt'];
+    missingSince: FieldOutputTypes['public']['Resource']['missingSince'];
+    name: FieldOutputTypes['public']['Resource']['name'];
+    platform: FieldOutputTypes['public']['Resource']['platform'];
+    readAt: FieldOutputTypes['public']['Resource']['readAt'];
+    region: FieldOutputTypes['public']['Resource']['region'];
+    stage: FieldOutputTypes['public']['Resource']['stage'];
+    state: FieldOutputTypes['public']['Resource']['state'];
+    supportEndsAt: FieldOutputTypes['public']['Resource']['supportEndsAt'];
+    updatedAt: FieldOutputTypes['public']['Resource']['updatedAt'];
+    url: FieldOutputTypes['public']['Resource']['url'];
+    version: FieldOutputTypes['public']['Resource']['version'];
+    measures: public_Measure[];
+    projects: public_ProjectService[];
+    readonly [RelationKeys]?: 'measures' | 'projects';
+  };
   export type public_Scan = {
     finishedAt: FieldOutputTypes['public']['Scan']['finishedAt'];
     id: FieldOutputTypes['public']['Scan']['id'];
@@ -842,12 +906,13 @@ export namespace Models {
     isPartial: FieldOutputTypes['public']['ScanStep']['isPartial'];
     missingServices: FieldOutputTypes['public']['ScanStep']['missingServices'];
     newServices: FieldOutputTypes['public']['ScanStep']['newServices'];
+    platform: FieldOutputTypes['public']['ScanStep']['platform'];
     repositoryId: FieldOutputTypes['public']['ScanStep']['repositoryId'];
     resolvedActions: FieldOutputTypes['public']['ScanStep']['resolvedActions'];
     scanId: FieldOutputTypes['public']['ScanStep']['scanId'];
     startedAt: FieldOutputTypes['public']['ScanStep']['startedAt'];
     state: FieldOutputTypes['public']['ScanStep']['state'];
-    repository: public_Repository;
+    repository: public_Repository | null;
     scan: public_Scan;
     readonly [RelationKeys]?: 'repository' | 'scan';
   };
@@ -923,15 +988,17 @@ export namespace Models {
 export declare const models: {
   public: {
     ActionDecision: Models.public_ActionDecision;
+    Connector: Models.public_Connector;
     Deployment: Models.public_Deployment;
     Evidence: Models.public_Evidence;
     FailedWorkflow: Models.public_FailedWorkflow;
     FlaggedFile: Models.public_FlaggedFile;
-    PlatformToken: Models.public_PlatformToken;
+    Measure: Models.public_Measure;
     Project: Models.public_Project;
     ProjectRepository: Models.public_ProjectRepository;
     ProjectService: Models.public_ProjectService;
     Repository: Models.public_Repository;
+    Resource: Models.public_Resource;
     Scan: Models.public_Scan;
     ScanStep: Models.public_ScanStep;
     Service: Models.public_Service;
@@ -1019,6 +1086,37 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['action_id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly connectors: {
+              columns: {
+                readonly is_disabled: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly platform: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly token_expires_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['platform'] };
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [];
@@ -1347,26 +1445,64 @@ type ContractBase = Omit<
                 },
               ];
             };
-            readonly platform_tokens: {
+            readonly measures: {
               columns: {
-                readonly expires_at: {
+                readonly limit: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly metric: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly read_at: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
-                readonly platform: {
+                readonly resets_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly resource_id: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly value: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
               };
-              primaryKey: { readonly columns: readonly ['platform'] };
+              primaryKey: { readonly columns: readonly ['resource_id', 'metric'] };
               uniques: readonly [];
               indexes: readonly [];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'measures';
+                    readonly columns: readonly ['resource_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'resources';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly project_repositories: {
               columns: {
@@ -1445,12 +1581,6 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
-                readonly detected_resource: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
                 readonly detected_usage: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1507,6 +1637,12 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly resource_id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly service_id: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1525,6 +1661,12 @@ type ContractBase = Omit<
               uniques: readonly [{ readonly columns: readonly ['project_id', 'detection_key'] }];
               indexes: readonly [
                 {
+                  readonly name: 'project_services_resource_id_idx_627572c9';
+                  readonly prefix: 'project_services_resource_id_idx';
+                  readonly columns: readonly ['resource_id'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'project_services_service_id_idx_cd05e196';
                   readonly prefix: 'project_services_service_id_idx';
                   readonly columns: readonly ['service_id'];
@@ -1532,6 +1674,18 @@ type ContractBase = Omit<
                 },
               ];
               foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'project_services';
+                    readonly columns: readonly ['resource_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'resources';
+                    readonly columns: readonly ['id'];
+                  };
+                },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -1758,6 +1912,110 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly resources: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly external_id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly last_active_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly missing_since: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly platform: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly read_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly region: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly stage: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly state: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly support_ends_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly url: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['platform', 'external_id'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly scan_steps: {
               columns: {
                 readonly failure: {
@@ -1829,10 +2087,16 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly platform: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly repository_id: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly resolved_actions: {
@@ -1870,7 +2134,10 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['scan_id', 'repository_id'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['scan_id', 'platform'] },
+                { readonly columns: readonly ['scan_id', 'repository_id'] },
+              ];
               indexes: readonly [
                 {
                   readonly name: 'scan_steps_repository_id_idx_a3747849';
@@ -2414,6 +2681,16 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['acceptedRisk', 'falseAlarm', 'notConcerned'];
             };
+            readonly Metric: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'computeTime',
+                'egress',
+                'databaseSize',
+                'storageSize',
+                'users',
+              ];
+            };
             readonly PackageManager: {
               readonly kind: 'valueSet';
               readonly values: readonly ['npm', 'pnpm'];
@@ -2446,6 +2723,14 @@ type ContractBase = Omit<
             readonly ProjectState: {
               readonly kind: 'valueSet';
               readonly values: readonly ['active', 'paused', 'archived'];
+            };
+            readonly ResourceStage: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['development', 'production'];
+            };
+            readonly ResourceState: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['active', 'paused', 'blocked', 'unhealthy', 'unknown'];
             };
             readonly RuntimeProduct: {
               readonly kind: 'valueSet';
@@ -2506,6 +2791,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ActionDecision';
     };
+    readonly connectors: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Connector';
+    };
     readonly deployments: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Deployment';
@@ -2519,10 +2808,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'FlaggedFile';
     };
-    readonly platform_tokens: {
-      readonly namespace: 'public' & NamespaceId;
-      readonly model: 'PlatformToken';
-    };
+    readonly measures: { readonly namespace: 'public' & NamespaceId; readonly model: 'Measure' };
     readonly project_repositories: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ProjectRepository';
@@ -2536,6 +2822,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Repository';
     };
+    readonly resources: { readonly namespace: 'public' & NamespaceId; readonly model: 'Resource' };
     readonly scan_steps: { readonly namespace: 'public' & NamespaceId; readonly model: 'ScanStep' };
     readonly scans: { readonly namespace: 'public' & NamespaceId; readonly model: 'Scan' };
     readonly services: { readonly namespace: 'public' & NamespaceId; readonly model: 'Service' };
@@ -2621,6 +2908,36 @@ type ContractBase = Omit<
                 readonly level: { readonly column: 'level' };
                 readonly reason: { readonly column: 'reason' };
                 readonly until: { readonly column: 'until' };
+              };
+            };
+          };
+          readonly Connector: {
+            readonly fields: {
+              readonly isDisabled: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly platform: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tokenExpiresAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'connectors';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly isDisabled: { readonly column: 'is_disabled' };
+                readonly platform: { readonly column: 'platform' };
+                readonly tokenExpiresAt: { readonly column: 'token_expires_at' };
               };
             };
           };
@@ -2903,9 +3220,17 @@ type ContractBase = Omit<
               };
             };
           };
-          readonly PlatformToken: {
+          readonly Measure: {
             readonly fields: {
-              readonly expiresAt: {
+              readonly limit: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly metric: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly readAt: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
@@ -2913,18 +3238,47 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
-              readonly platform: {
+              readonly resetsAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly resourceId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly value: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly resource: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Resource';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['resourceId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
             readonly storage: {
-              readonly table: 'platform_tokens';
+              readonly table: 'measures';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly expiresAt: { readonly column: 'expires_at' };
-                readonly platform: { readonly column: 'platform' };
+                readonly limit: { readonly column: 'limit' };
+                readonly metric: { readonly column: 'metric' };
+                readonly readAt: { readonly column: 'read_at' };
+                readonly resetsAt: { readonly column: 'resets_at' };
+                readonly resourceId: { readonly column: 'resource_id' };
+                readonly value: { readonly column: 'value' };
               };
             };
           };
@@ -3106,10 +3460,6 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly detectedResource: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly detectedUsage: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -3153,6 +3503,10 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly typeParams: { readonly precision: 3 };
                 };
+              };
+              readonly resourceId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly serviceId: {
                 readonly nullable: false;
@@ -3202,6 +3556,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['projectServiceId'];
                 };
               };
+              readonly resource: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Resource';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['resourceId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly service: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -3221,7 +3587,6 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly detectedEnvironment: { readonly column: 'detected_environment' };
-                readonly detectedResource: { readonly column: 'detected_resource' };
                 readonly detectedUsage: { readonly column: 'detected_usage' };
                 readonly detectionKey: { readonly column: 'detection_key' };
                 readonly id: { readonly column: 'id' };
@@ -3231,6 +3596,7 @@ type ContractBase = Omit<
                 readonly missingSince: { readonly column: 'missing_since' };
                 readonly projectId: { readonly column: 'project_id' };
                 readonly rejectedAt: { readonly column: 'rejected_at' };
+                readonly resourceId: { readonly column: 'resource_id' };
                 readonly serviceId: { readonly column: 'service_id' };
                 readonly updatedAt: { readonly column: 'updated_at' };
               };
@@ -3440,6 +3806,139 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Resource: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly externalId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly lastActiveAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly missingSince: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly platform: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly readAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly region: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stage: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly state: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly supportEndsAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly url: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly version: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly measures: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Measure';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['resourceId'];
+                };
+              };
+              readonly projects: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProjectService';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['resourceId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'resources';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly externalId: { readonly column: 'external_id' };
+                readonly id: { readonly column: 'id' };
+                readonly lastActiveAt: { readonly column: 'last_active_at' };
+                readonly missingSince: { readonly column: 'missing_since' };
+                readonly name: { readonly column: 'name' };
+                readonly platform: { readonly column: 'platform' };
+                readonly readAt: { readonly column: 'read_at' };
+                readonly region: { readonly column: 'region' };
+                readonly stage: { readonly column: 'stage' };
+                readonly state: { readonly column: 'state' };
+                readonly supportEndsAt: { readonly column: 'support_ends_at' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+                readonly url: { readonly column: 'url' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
           readonly Scan: {
             readonly fields: {
               readonly finishedAt: {
@@ -3524,8 +4023,12 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly platform: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly repositoryId: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly resolvedActions: {
@@ -3556,7 +4059,7 @@ type ContractBase = Omit<
                   readonly model: 'Repository';
                 };
                 readonly cardinality: 'N:1';
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['repositoryId'];
                   readonly targetFields: readonly ['id'];
@@ -3584,6 +4087,7 @@ type ContractBase = Omit<
                 readonly isPartial: { readonly column: 'is_partial' };
                 readonly missingServices: { readonly column: 'missing_services' };
                 readonly newServices: { readonly column: 'new_services' };
+                readonly platform: { readonly column: 'platform' };
                 readonly repositoryId: { readonly column: 'repository_id' };
                 readonly resolvedActions: { readonly column: 'resolved_actions' };
                 readonly scanId: { readonly column: 'scan_id' };
@@ -4035,6 +4539,16 @@ type ContractBase = Omit<
               { readonly name: 'notConcerned'; readonly value: 'notConcerned' },
             ];
           };
+          readonly Metric: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'computeTime'; readonly value: 'computeTime' },
+              { readonly name: 'egress'; readonly value: 'egress' },
+              { readonly name: 'databaseSize'; readonly value: 'databaseSize' },
+              { readonly name: 'storageSize'; readonly value: 'storageSize' },
+              { readonly name: 'users'; readonly value: 'users' },
+            ];
+          };
           readonly PackageManager: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -4073,6 +4587,23 @@ type ContractBase = Omit<
               { readonly name: 'active'; readonly value: 'active' },
               { readonly name: 'paused'; readonly value: 'paused' },
               { readonly name: 'archived'; readonly value: 'archived' },
+            ];
+          };
+          readonly ResourceStage: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'development'; readonly value: 'development' },
+              { readonly name: 'production'; readonly value: 'production' },
+            ];
+          };
+          readonly ResourceState: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'active'; readonly value: 'active' },
+              { readonly name: 'paused'; readonly value: 'paused' },
+              { readonly name: 'blocked'; readonly value: 'blocked' },
+              { readonly name: 'unhealthy'; readonly value: 'unhealthy' },
+              { readonly name: 'unknown'; readonly value: 'unknown' },
             ];
           };
           readonly RuntimeProduct: {
@@ -4167,6 +4698,13 @@ type ContractBase = Omit<
             { readonly name: 'falseAlarm'; readonly value: 'falseAlarm' },
             { readonly name: 'notConcerned'; readonly value: 'notConcerned' },
           ];
+          readonly Metric: readonly [
+            { readonly name: 'computeTime'; readonly value: 'computeTime' },
+            { readonly name: 'egress'; readonly value: 'egress' },
+            { readonly name: 'databaseSize'; readonly value: 'databaseSize' },
+            { readonly name: 'storageSize'; readonly value: 'storageSize' },
+            { readonly name: 'users'; readonly value: 'users' },
+          ];
           readonly PackageManager: readonly [
             { readonly name: 'npm'; readonly value: 'npm' },
             { readonly name: 'pnpm'; readonly value: 'pnpm' },
@@ -4194,6 +4732,17 @@ type ContractBase = Omit<
             { readonly name: 'active'; readonly value: 'active' },
             { readonly name: 'paused'; readonly value: 'paused' },
             { readonly name: 'archived'; readonly value: 'archived' },
+          ];
+          readonly ResourceStage: readonly [
+            { readonly name: 'development'; readonly value: 'development' },
+            { readonly name: 'production'; readonly value: 'production' },
+          ];
+          readonly ResourceState: readonly [
+            { readonly name: 'active'; readonly value: 'active' },
+            { readonly name: 'paused'; readonly value: 'paused' },
+            { readonly name: 'blocked'; readonly value: 'blocked' },
+            { readonly name: 'unhealthy'; readonly value: 'unhealthy' },
+            { readonly name: 'unknown'; readonly value: 'unknown' },
           ];
           readonly RuntimeProduct: readonly [
             { readonly name: 'nodejs'; readonly value: 'nodejs' },
@@ -4447,6 +4996,43 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'repositories';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'resources';
+            readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'resources';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'resources';
             readonly field: 'updated_at';
             readonly namespace: 'public';
           };

@@ -4,6 +4,7 @@ import type { DeployedEnvironment, UnreleasedCommit } from '@src/domain/deployme
 import type { FailedWorkflow } from '@src/domain/repositoryHealth'
 import type { OfferedRepository } from '@src/domain/repositoryOffer'
 import type { RepositoryDescription, RepositoryReference } from '@src/domain/repositoryReading'
+import type { ResourceReading } from '@src/domain/resource'
 import type { Runtime, SupportEnd } from '@src/domain/supportEnd'
 import type { VulnerablePackage } from '@src/domain/vulnerability'
 
@@ -57,6 +58,7 @@ export type Connector = {
   readonly catalogKey: string
   readonly testAccess: () => Promise<AccessTest[]>
   readonly code?: CodeReader
+  readonly listResources?: () => Promise<ResourceReading[]>
   readonly findTokenExpiry?: () => Promise<Date | null>
 }
 

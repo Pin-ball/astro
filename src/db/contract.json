@@ -8,6 +8,10 @@
       "model": "ActionDecision",
       "namespace": "public"
     },
+    "connectors": {
+      "model": "Connector",
+      "namespace": "public"
+    },
     "deployments": {
       "model": "Deployment",
       "namespace": "public"
@@ -24,8 +28,8 @@
       "model": "FlaggedFile",
       "namespace": "public"
     },
-    "platform_tokens": {
-      "model": "PlatformToken",
+    "measures": {
+      "model": "Measure",
       "namespace": "public"
     },
     "project_repositories": {
@@ -42,6 +46,10 @@
     },
     "repositories": {
       "model": "Repository",
+      "namespace": "public"
+    },
+    "resources": {
+      "model": "Resource",
       "namespace": "public"
     },
     "scan_steps": {
@@ -178,6 +186,31 @@
               }
             ]
           },
+          "Metric": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "computeTime",
+                "value": "computeTime"
+              },
+              {
+                "name": "egress",
+                "value": "egress"
+              },
+              {
+                "name": "databaseSize",
+                "value": "databaseSize"
+              },
+              {
+                "name": "storageSize",
+                "value": "storageSize"
+              },
+              {
+                "name": "users",
+                "value": "users"
+              }
+            ]
+          },
           "PackageManager": {
             "codecId": "pg/text@1",
             "members": [
@@ -275,6 +308,44 @@
               {
                 "name": "archived",
                 "value": "archived"
+              }
+            ]
+          },
+          "ResourceStage": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "development",
+                "value": "development"
+              },
+              {
+                "name": "production",
+                "value": "production"
+              }
+            ]
+          },
+          "ResourceState": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "active",
+                "value": "active"
+              },
+              {
+                "name": "paused",
+                "value": "paused"
+              },
+              {
+                "name": "blocked",
+                "value": "blocked"
+              },
+              {
+                "name": "unhealthy",
+                "value": "unhealthy"
+              },
+              {
+                "name": "unknown",
+                "value": "unknown"
               }
             ]
           },
@@ -547,6 +618,50 @@
               },
               "namespaceId": "public",
               "table": "action_decisions"
+            }
+          },
+          "Connector": {
+            "fields": {
+              "isDisabled": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "platform": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tokenExpiresAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "isDisabled": {
+                  "column": "is_disabled"
+                },
+                "platform": {
+                  "column": "platform"
+                },
+                "tokenExpiresAt": {
+                  "column": "token_expires_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "connectors"
             }
           },
           "Deployment": {
@@ -1017,9 +1132,29 @@
               "table": "flagged_files"
             }
           },
-          "PlatformToken": {
+          "Measure": {
             "fields": {
-              "expiresAt": {
+              "limit": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "metric": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "Metric",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "readAt": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/timestamptz-date@1",
@@ -1029,26 +1164,72 @@
                   }
                 }
               },
-              "platform": {
+              "resetsAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "resourceId": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "value": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
               }
             },
-            "relations": {},
+            "relations": {
+              "resource": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "resourceId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Resource",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
-                "expiresAt": {
-                  "column": "expires_at"
+                "limit": {
+                  "column": "limit"
                 },
-                "platform": {
-                  "column": "platform"
+                "metric": {
+                  "column": "metric"
+                },
+                "readAt": {
+                  "column": "read_at"
+                },
+                "resetsAt": {
+                  "column": "resets_at"
+                },
+                "resourceId": {
+                  "column": "resource_id"
+                },
+                "value": {
+                  "column": "value"
                 }
               },
               "namespaceId": "public",
-              "table": "platform_tokens"
+              "table": "measures"
             }
           },
           "Project": {
@@ -1357,13 +1538,6 @@
                   "plane": "domain"
                 }
               },
-              "detectedResource": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "detectedUsage": {
                 "nullable": true,
                 "type": {
@@ -1451,6 +1625,13 @@
                   }
                 }
               },
+              "resourceId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "serviceId": {
                 "nullable": false,
                 "type": {
@@ -1516,6 +1697,22 @@
                   "namespace": "public"
                 }
               },
+              "resource": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "resourceId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Resource",
+                  "namespace": "public"
+                }
+              },
               "service": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -1540,9 +1737,6 @@
                 },
                 "detectedEnvironment": {
                   "column": "detected_environment"
-                },
-                "detectedResource": {
-                  "column": "detected_resource"
                 },
                 "detectedUsage": {
                   "column": "detected_usage"
@@ -1570,6 +1764,9 @@
                 },
                 "rejectedAt": {
                   "column": "rejected_at"
+                },
+                "resourceId": {
+                  "column": "resource_id"
                 },
                 "serviceId": {
                   "column": "service_id"
@@ -1893,6 +2090,228 @@
               "table": "repositories"
             }
           },
+          "Resource": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "externalId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastActiveAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "missingSince": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "platform": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "readAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "region": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "stage": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ResourceStage",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "state": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ResourceState",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "supportEndsAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "url": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "version": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "measures": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "resourceId"
+                  ]
+                },
+                "to": {
+                  "model": "Measure",
+                  "namespace": "public"
+                }
+              },
+              "projects": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "resourceId"
+                  ]
+                },
+                "to": {
+                  "model": "ProjectService",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "externalId": {
+                  "column": "external_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "lastActiveAt": {
+                  "column": "last_active_at"
+                },
+                "missingSince": {
+                  "column": "missing_since"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "platform": {
+                  "column": "platform"
+                },
+                "readAt": {
+                  "column": "read_at"
+                },
+                "region": {
+                  "column": "region"
+                },
+                "stage": {
+                  "column": "stage"
+                },
+                "state": {
+                  "column": "state"
+                },
+                "supportEndsAt": {
+                  "column": "support_ends_at"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                },
+                "url": {
+                  "column": "url"
+                },
+                "version": {
+                  "column": "version"
+                }
+              },
+              "namespaceId": "public",
+              "table": "resources"
+            }
+          },
           "Scan": {
             "fields": {
               "finishedAt": {
@@ -2023,8 +2442,15 @@
                   "kind": "scalar"
                 }
               },
+              "platform": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "repositoryId": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -2071,7 +2497,7 @@
             "relations": {
               "repository": {
                 "cardinality": "N:1",
-                "nullable": false,
+                "nullable": true,
                 "on": {
                   "localFields": [
                     "repositoryId"
@@ -2127,6 +2553,9 @@
                 },
                 "newServices": {
                   "column": "new_services"
+                },
+                "platform": {
+                  "column": "platform"
                 },
                 "repositoryId": {
                   "column": "repository_id"
@@ -2928,6 +3357,40 @@
               },
               "uniques": []
             },
+            "connectors": {
+              "columns": {
+                "is_disabled": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "platform": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "token_expires_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "platform"
+                ]
+              },
+              "uniques": []
+            },
             "deployments": {
               "checks": [
                 {
@@ -3344,9 +3807,32 @@
                 }
               ]
             },
-            "platform_tokens": {
+            "measures": {
+              "checks": [
+                {
+                  "expression": "\"metric\" IN ('computeTime', 'egress', 'databaseSize', 'storageSize', 'users')",
+                  "name": "measures_metric_check_f31fc67a",
+                  "prefix": "measures_metric_check"
+                }
+              ],
               "columns": {
-                "expires_at": {
+                "limit": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "metric": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "Metric",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "read_at": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
                   "nullable": false,
@@ -3354,17 +3840,49 @@
                     "precision": 3
                   }
                 },
-                "platform": {
+                "resets_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "resource_id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "value": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": false
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "resource_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "measures"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "resources"
+                  }
+                }
+              ],
               "indexes": [],
               "primaryKey": {
                 "columns": [
-                  "platform"
+                  "resource_id",
+                  "metric"
                 ]
               },
               "uniques": []
@@ -3497,11 +4015,6 @@
                     "plane": "storage"
                   }
                 },
-                "detected_resource": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
                 "detected_usage": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -3571,6 +4084,11 @@
                     "precision": 3
                   }
                 },
+                "resource_id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "service_id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -3586,6 +4104,26 @@
                 }
               },
               "foreignKeys": [
+                {
+                  "index": {
+                    "name": "project_services_resource_id_idx_627572c9"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "resource_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "project_services"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "resources"
+                  }
+                },
                 {
                   "index": {
                     "name": "project_services_service_id_idx_cd05e196"
@@ -3624,6 +4162,14 @@
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "resource_id"
+                  ],
+                  "name": "project_services_resource_id_idx_627572c9",
+                  "prefix": "project_services_resource_id_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "service_id"
@@ -3892,8 +4438,149 @@
                 }
               ]
             },
+            "resources": {
+              "checks": [
+                {
+                  "expression": "\"stage\" IN ('development', 'production')",
+                  "name": "resources_stage_check_11d0bf01",
+                  "prefix": "resources_stage_check"
+                },
+                {
+                  "expression": "\"state\" IN ('active', 'paused', 'blocked', 'unhealthy', 'unknown')",
+                  "name": "resources_state_check_0694ba24",
+                  "prefix": "resources_state_check"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "external_id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "last_active_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "missing_since": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "platform": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "read_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "region": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "stage": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ResourceStage",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "state": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ResourceState",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "support_ends_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "url": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "version": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "platform",
+                    "external_id"
+                  ]
+                }
+              ]
+            },
             "scan_steps": {
               "checks": [
+                {
+                  "expression": "num_nonnulls(\"repository_id\", platform) = 1",
+                  "name": "scan_step_target_414a5736",
+                  "prefix": "scan_step_target"
+                },
                 {
                   "expression": "\"failure\" IN ('unauthorized', 'forbidden', 'not-found', 'rate-limited', 'unavailable', 'unexpected-response', 'unexpected')",
                   "name": "scan_steps_failure_check_00a639c9",
@@ -3975,10 +4662,15 @@
                   },
                   "nullable": false
                 },
+                "platform": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "repository_id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "resolved_actions": {
                   "codecId": "pg/int4@1",
@@ -4073,6 +4765,12 @@
                 ]
               },
               "uniques": [
+                {
+                  "columns": [
+                    "scan_id",
+                    "platform"
+                  ]
+                },
                 {
                   "columns": [
                     "scan_id",
@@ -4751,6 +5449,16 @@
                 "notConcerned"
               ]
             },
+            "Metric": {
+              "kind": "valueSet",
+              "values": [
+                "computeTime",
+                "egress",
+                "databaseSize",
+                "storageSize",
+                "users"
+              ]
+            },
             "PackageManager": {
               "kind": "valueSet",
               "values": [
@@ -4789,6 +5497,23 @@
                 "active",
                 "paused",
                 "archived"
+              ]
+            },
+            "ResourceStage": {
+              "kind": "valueSet",
+              "values": [
+                "development",
+                "production"
+              ]
+            },
+            "ResourceState": {
+              "kind": "valueSet",
+              "values": [
+                "active",
+                "paused",
+                "blocked",
+                "unhealthy",
+                "unknown"
               ]
             },
             "RuntimeProduct": {
@@ -4858,10 +5583,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "a713f75c0b6ec01363d2986f34fd85c0685931c2b197af1de34fc8b2c76ff9f5"
+    "storageHash": "fc2d6331ee2f5588ebbb36e366836293304624e55593481423d9e8cf6e8cef12"
   },
   "execution": {
-    "executionHash": "28fb8f7a258fd108e122c0a15126700cf27fb77555bf88f69c454ee88476c69e",
+    "executionHash": "0df8ef89e2e438ad5188473d59115ed5d967131fd10bdfaf3266cea8186cec0e",
     "mutations": {
       "defaults": [
         {
@@ -5084,6 +5809,52 @@
           },
           "ref": {
             "entry": "repositories",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "resources",
+            "field": "created_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "resources",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "resources",
             "field": "updated_at",
             "namespace": "public"
           }

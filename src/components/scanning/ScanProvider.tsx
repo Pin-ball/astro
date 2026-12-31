@@ -97,11 +97,11 @@ export function ScanProvider({ latestScan, isSummaryHidden, children }: ScanProv
         start: () => send(launchScan, { onDone: follow }),
         rescan: (projects) =>
           send(() => launchRescan(projects.map(({ id }) => id)), {
-            onDone: ({ scanId, repositoryIds }) => {
+            onDone: ({ scanId, repositoryIds, platforms }) => {
               setProgress(undefined)
               setFollowed({
                 scanId,
-                rescan: { repositoryIds, names: projects.map(({ name }) => name) },
+                rescan: { repositoryIds, platforms, names: projects.map(({ name }) => name) },
               })
             },
           }),

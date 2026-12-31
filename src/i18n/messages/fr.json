@@ -470,7 +470,8 @@
       "missing": "Jeton absent",
       "configured": "Configuré",
       "accepted": "Jeton accepté",
-      "failed": "Échec du test"
+      "failed": "Échec du test",
+      "disabled": "Désactivé"
     },
     "reads": "Lu",
     "neverReads": "Jamais lu",
@@ -481,6 +482,9 @@
     "testing": "Test en cours",
     "accepted": "Jeton accepté.",
     "replaceToken": "Remplacer le jeton",
+    "disable": "Désactiver",
+    "enable": "Réactiver",
+    "disableHint": "Désactiver retire d’Astro ce que {platform} fournit, pas le service de mes projets.",
     "openTokenPage": "Ouvrir {platform}",
     "permissions": "Donner ces droits, en lecture seule :",
     "fill": "Dans <code>.env</code>, remplir <code>{variable}=</code>, puis redémarrer Astro.",
@@ -556,7 +560,8 @@
       "newCode": "{count, plural, one {# dépôt modifié} other {# dépôts modifiés}}",
       "newVersions": "{count, plural, one {# nouvelle version en ligne} other {# nouvelles versions en ligne}}",
       "partial": "{count, plural, one {# lecture partielle} other {# lectures partielles}}",
-      "failed": "{count, plural, one {# dépôt en erreur} other {# dépôts en erreur}}"
+      "failed": "{count, plural, one {# dépôt en erreur} other {# dépôts en erreur}}",
+      "failedPlatforms": "{count, plural, one {# connecteur en erreur} other {# connecteurs en erreur}}"
     },
     "states": {
       "pending": "En attente",

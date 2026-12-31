@@ -1,8 +1,8 @@
 import type { Connector } from '@src/connectors/contract'
 import { deleteActionDecision, readActionDecisions } from '@src/db/actionDecisions'
 import type { DatabaseSession } from '@src/db/client'
+import { readTokenExpiries } from '@src/db/connectors'
 import { readProjects } from '@src/db/projects'
-import { readTokenExpiries } from '@src/db/tokens'
 import { listActions } from '@src/domain/attention'
 
 export async function forgetSolvedActions(

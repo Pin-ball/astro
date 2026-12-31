@@ -1,13 +1,13 @@
 import 'server-only'
 import { requireOwner } from '@src/access/requireOwner'
 import { readActionDecisions } from '@src/db/actionDecisions'
+import { readDisabledPlatforms, readTokenExpiries } from '@src/db/connectors'
 import { readProjects } from '@src/db/projects'
 import { readDatabaseStatus } from '@src/db/readDatabaseStatus'
 import { readTrackedRepositories } from '@src/db/repositories'
 import { readScan, readScanWindow } from '@src/db/scans'
 import { database } from '@src/db/server'
 import { readServices } from '@src/db/services'
-import { readTokenExpiries } from '@src/db/tokens'
 import type { SortedActions } from '@src/domain/actionDecision'
 import { sortOutActions } from '@src/domain/actionDecision'
 import { summarizeByProject } from '@src/domain/actionSummary'
@@ -54,6 +54,11 @@ export const loadServices = cache(async () => {
 export const loadTrackedRepositories = cache(async () => {
   const { state } = await loadDatabaseStatus()
   return database && state === 'ready' ? readTrackedRepositories(database) : []
+})
+
+const loadDisabledPlatforms = cache(async (): Promise<ReadonlySet<string>> => {
+  const { state } = await loadDatabaseStatus()
+  return database && state === 'ready' ? readDisabledPlatforms(database) : new Set()
 })
 
 export const loadLatestScan = cache(async (): Promise<Scan | undefined> => {
@@ -122,19 +127,21 @@ export async function loadRepositoryOffer(): Promise<RepositoryOffer> {
   }
 }
 
-export async function loadConfiguredPlatforms(): Promise<string[]> {
-  await requireOwner()
-  return connectors.map(({ catalogKey }) => catalogKey)
+export async function countActiveConnectors(): Promise<number> {
+  const disabled = await loadDisabledPlatforms()
+
+  return connectors.filter(({ catalogKey }) => !disabled.has(catalogKey)).length
 }
 
 export async function loadConnections(): Promise<Connection[]> {
   const { state } = await loadDatabaseStatus()
-  const [services, platforms] = await Promise.all([
+  const [services, disabled] = await Promise.all([
     state === 'ready' ? loadServices() : [],
-    loadConfiguredPlatforms(),
+    loadDisabledPlatforms(),
   ])
+  const configured = new Set(connectors.map(({ catalogKey }) => catalogKey))
 
-  return listConnections(services, new Set(platforms))
+  return listConnections(services, { configured, disabled })
 }
 
 export async function needsWelcome(): Promise<boolean> {

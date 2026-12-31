@@ -1,10 +1,11 @@
 import type { Scan, ScanStep } from '@src/domain/scan'
-import { mostAdvancedScan } from '@src/domain/scan'
+import { mostAdvancedScan, summarizeScan } from '@src/domain/scan'
 import { describe, expect, it } from 'vitest'
 
 function scanWith(states: readonly ScanStep['state'][], values: Partial<Scan> = {}): Scan {
   const steps = states.map((state, index) => ({
     repositoryId: String(index),
+    platform: null,
     state,
     failure: null,
     isPartial: false,
@@ -41,4 +42,14 @@ describe('mostAdvancedScan', () => {
     expect(mostAdvancedScan(first, second)).toBe(expected)
     expect(mostAdvancedScan(second, first)).toBe(expected)
   })
+})
+
+it('counts repositories and connectors apart once a scan is over', () => {
+  const [repository] = scanWith(['failed']).steps
+  if (!repository) throw new Error('Expected a step')
+  const connector = { ...repository, repositoryId: null, platform: 'neon' }
+
+  expect(
+    summarizeScan({ steps: [repository, connector, { ...connector, state: 'done' }] }),
+  ).toMatchObject({ total: 3, finished: 3, read: 0, failed: 1, failedPlatforms: 1 })
 })

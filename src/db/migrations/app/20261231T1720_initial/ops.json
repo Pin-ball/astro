@@ -66,6 +66,55 @@
     ]
   },
   {
+    "id": "table.connectors",
+    "label": "Create table \"connectors\"",
+    "summary": "Creates table \"connectors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "connectors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"connectors\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"connectors\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"connectors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"connectors\"",
+        "sql": "CREATE TABLE \"public\".\"connectors\" (\n  \"is_disabled\" bool DEFAULT false NOT NULL,\n  \"platform\" text NOT NULL,\n  \"token_expires_at\" timestamptz(3),\n  PRIMARY KEY (\"platform\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"connectors\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"connectors\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"connectors\""
+        }
+      }
+    ]
+  },
+  {
     "id": "table.deployments",
     "label": "Create table \"deployments\"",
     "summary": "Creates table \"deployments\"",
@@ -262,50 +311,50 @@
     ]
   },
   {
-    "id": "table.platform_tokens",
-    "label": "Create table \"platform_tokens\"",
-    "summary": "Creates table \"platform_tokens\"",
+    "id": "table.measures",
+    "label": "Create table \"measures\"",
+    "summary": "Creates table \"measures\"",
     "operationClass": "additive",
     "target": {
       "id": "postgres",
       "details": {
         "schema": "public",
         "objectType": "table",
-        "name": "platform_tokens"
+        "name": "measures"
       }
     },
     "precheck": [
       {
-        "description": "ensure table \"platform_tokens\" does not exist",
+        "description": "ensure table \"measures\" does not exist",
         "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
         "params": [
-          "\"public\".\"platform_tokens\""
+          "\"public\".\"measures\""
         ],
         "expectation": {
           "expects": "absent",
-          "object": "table \"platform_tokens\""
+          "object": "table \"measures\""
         }
       }
     ],
     "execute": [
       {
-        "description": "create table \"platform_tokens\"",
-        "sql": "CREATE TABLE \"public\".\"platform_tokens\" (\n  \"expires_at\" timestamptz(3) NOT NULL,\n  \"platform\" text NOT NULL,\n  PRIMARY KEY (\"platform\")\n)",
+        "description": "create table \"measures\"",
+        "sql": "CREATE TABLE \"public\".\"measures\" (\n  \"limit\" float8,\n  \"metric\" text NOT NULL,\n  \"read_at\" timestamptz(3) NOT NULL,\n  \"resets_at\" timestamptz(3),\n  \"resource_id\" text NOT NULL,\n  \"value\" float8 NOT NULL,\n  PRIMARY KEY (\"resource_id\", \"metric\"),\n  CONSTRAINT \"measures_metric_check_f31fc67a\" CHECK (\"metric\" IN ('computeTime', 'egress', 'databaseSize', 'storageSize', 'users'))\n)",
         "params": []
       }
     ],
     "postcheck": [
       {
-        "description": "verify table \"platform_tokens\" exists",
+        "description": "verify table \"measures\" exists",
         "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
         "params": [
-          "\"public\".\"platform_tokens\"",
+          "\"public\".\"measures\"",
           "r",
           "p"
         ],
         "expectation": {
           "expects": "present",
-          "object": "table \"platform_tokens\""
+          "object": "table \"measures\""
         }
       }
     ]
@@ -388,7 +437,7 @@
     "execute": [
       {
         "description": "create table \"project_services\"",
-        "sql": "CREATE TABLE \"public\".\"project_services\" (\n  \"created_at\" timestamptz(3) NOT NULL,\n  \"detected_environment\" text,\n  \"detected_resource\" text,\n  \"detected_usage\" text,\n  \"detection_key\" text,\n  \"id\" text NOT NULL,\n  \"manual_environment\" text,\n  \"manual_resource\" text,\n  \"manual_usage\" text,\n  \"missing_since\" timestamptz(3),\n  \"project_id\" text NOT NULL,\n  \"rejected_at\" timestamptz(3),\n  \"service_id\" text NOT NULL,\n  \"updated_at\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"manual_service_usage_ab497172\" CHECK (\"detection_key\" IS NOT NULL OR \"manual_usage\" IS NOT NULL),\n  CONSTRAINT \"project_services_detected_environment_check_e9f98ad0\" CHECK (\"detected_environment\" IN ('all', 'production', 'preview')),\n  CONSTRAINT \"project_services_detected_usage_check_15bba9cc\" CHECK (\"detected_usage\" IN ('repository', 'hosting', 'database', 'auth', 'email', 'domain', 'storage', 'payment', 'errorTracking', 'analytics', 'other')),\n  CONSTRAINT \"project_services_manual_environment_check_41aa2af4\" CHECK (\"manual_environment\" IN ('all', 'production', 'preview')),\n  CONSTRAINT \"project_services_manual_usage_check_659c54d9\" CHECK (\"manual_usage\" IN ('repository', 'hosting', 'database', 'auth', 'email', 'domain', 'storage', 'payment', 'errorTracking', 'analytics', 'other'))\n)",
+        "sql": "CREATE TABLE \"public\".\"project_services\" (\n  \"created_at\" timestamptz(3) NOT NULL,\n  \"detected_environment\" text,\n  \"detected_usage\" text,\n  \"detection_key\" text,\n  \"id\" text NOT NULL,\n  \"manual_environment\" text,\n  \"manual_resource\" text,\n  \"manual_usage\" text,\n  \"missing_since\" timestamptz(3),\n  \"project_id\" text NOT NULL,\n  \"rejected_at\" timestamptz(3),\n  \"resource_id\" text,\n  \"service_id\" text NOT NULL,\n  \"updated_at\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"manual_service_usage_ab497172\" CHECK (\"detection_key\" IS NOT NULL OR \"manual_usage\" IS NOT NULL),\n  CONSTRAINT \"project_services_detected_environment_check_e9f98ad0\" CHECK (\"detected_environment\" IN ('all', 'production', 'preview')),\n  CONSTRAINT \"project_services_detected_usage_check_15bba9cc\" CHECK (\"detected_usage\" IN ('repository', 'hosting', 'database', 'auth', 'email', 'domain', 'storage', 'payment', 'errorTracking', 'analytics', 'other')),\n  CONSTRAINT \"project_services_manual_environment_check_41aa2af4\" CHECK (\"manual_environment\" IN ('all', 'production', 'preview')),\n  CONSTRAINT \"project_services_manual_usage_check_659c54d9\" CHECK (\"manual_usage\" IN ('repository', 'hosting', 'database', 'auth', 'email', 'domain', 'storage', 'payment', 'errorTracking', 'analytics', 'other'))\n)",
         "params": []
       }
     ],
@@ -507,6 +556,55 @@
     ]
   },
   {
+    "id": "table.resources",
+    "label": "Create table \"resources\"",
+    "summary": "Creates table \"resources\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "resources"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"resources\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"resources\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"resources\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"resources\"",
+        "sql": "CREATE TABLE \"public\".\"resources\" (\n  \"created_at\" timestamptz(3) NOT NULL,\n  \"external_id\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"last_active_at\" timestamptz(3),\n  \"missing_since\" timestamptz(3),\n  \"name\" text NOT NULL,\n  \"platform\" text NOT NULL,\n  \"read_at\" timestamptz(3),\n  \"region\" text,\n  \"stage\" text,\n  \"state\" text NOT NULL,\n  \"support_ends_at\" timestamptz(3),\n  \"updated_at\" timestamptz(3) NOT NULL,\n  \"url\" text NOT NULL,\n  \"version\" text,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"resources_stage_check_11d0bf01\" CHECK (\"stage\" IN ('development', 'production')),\n  CONSTRAINT \"resources_state_check_0694ba24\" CHECK (\"state\" IN ('active', 'paused', 'blocked', 'unhealthy', 'unknown'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"resources\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"resources\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"resources\""
+        }
+      }
+    ]
+  },
+  {
     "id": "table.scan_steps",
     "label": "Create table \"scan_steps\"",
     "summary": "Creates table \"scan_steps\"",
@@ -535,7 +633,7 @@
     "execute": [
       {
         "description": "create table \"scan_steps\"",
-        "sql": "CREATE TABLE \"public\".\"scan_steps\" (\n  \"failure\" text,\n  \"finished_at\" timestamptz(3),\n  \"has_new_code\" bool DEFAULT false NOT NULL,\n  \"has_new_version\" bool DEFAULT false NOT NULL,\n  \"id\" text NOT NULL,\n  \"is_partial\" bool DEFAULT false NOT NULL,\n  \"missing_services\" int4 DEFAULT 0 NOT NULL,\n  \"new_services\" int4 DEFAULT 0 NOT NULL,\n  \"repository_id\" text NOT NULL,\n  \"resolved_actions\" int4 DEFAULT 0 NOT NULL,\n  \"scan_id\" text NOT NULL,\n  \"started_at\" timestamptz(3),\n  \"state\" text DEFAULT 'pending' NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"scan_steps_failure_check_00a639c9\" CHECK (\"failure\" IN ('unauthorized', 'forbidden', 'not-found', 'rate-limited', 'unavailable', 'unexpected-response', 'unexpected')),\n  CONSTRAINT \"scan_steps_state_check_daf82d99\" CHECK (\"state\" IN ('pending', 'running', 'done', 'failed'))\n)",
+        "sql": "CREATE TABLE \"public\".\"scan_steps\" (\n  \"failure\" text,\n  \"finished_at\" timestamptz(3),\n  \"has_new_code\" bool DEFAULT false NOT NULL,\n  \"has_new_version\" bool DEFAULT false NOT NULL,\n  \"id\" text NOT NULL,\n  \"is_partial\" bool DEFAULT false NOT NULL,\n  \"missing_services\" int4 DEFAULT 0 NOT NULL,\n  \"new_services\" int4 DEFAULT 0 NOT NULL,\n  \"platform\" text,\n  \"repository_id\" text,\n  \"resolved_actions\" int4 DEFAULT 0 NOT NULL,\n  \"scan_id\" text NOT NULL,\n  \"started_at\" timestamptz(3),\n  \"state\" text DEFAULT 'pending' NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"scan_step_target_414a5736\" CHECK (num_nonnulls(\"repository_id\", platform) = 1),\n  CONSTRAINT \"scan_steps_failure_check_00a639c9\" CHECK (\"failure\" IN ('unauthorized', 'forbidden', 'not-found', 'rate-limited', 'unavailable', 'unexpected-response', 'unexpected')),\n  CONSTRAINT \"scan_steps_state_check_daf82d99\" CHECK (\"state\" IN ('pending', 'running', 'done', 'failed'))\n)",
         "params": []
       }
     ],
@@ -1090,6 +1188,102 @@
     ]
   },
   {
+    "id": "unique.resources.resources_platform_external_id_key",
+    "label": "Add unique constraint on \"resources\" (platform, external_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "resources_platform_external_id_key",
+        "table": "resources"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"resources_platform_external_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "resources_platform_external_id_key",
+          "public",
+          "\"public\".\"resources\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"resources_platform_external_id_key\" on \"resources\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"resources_platform_external_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"resources\" ADD CONSTRAINT \"resources_platform_external_id_key\" UNIQUE (\"platform\", \"external_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"resources_platform_external_id_key\" exists on (platform, external_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "resources_platform_external_id_key",
+          "public",
+          "\"public\".\"resources\"",
+          "u",
+          "[\"platform\",\"external_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.scan_steps.scan_steps_scan_id_platform_key",
+    "label": "Add unique constraint on \"scan_steps\" (scan_id, platform)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "scan_steps_scan_id_platform_key",
+        "table": "scan_steps"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"scan_steps_scan_id_platform_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "scan_steps_scan_id_platform_key",
+          "public",
+          "\"public\".\"scan_steps\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"scan_steps_scan_id_platform_key\" on \"scan_steps\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"scan_steps_scan_id_platform_key\"",
+        "sql": "ALTER TABLE \"public\".\"scan_steps\" ADD CONSTRAINT \"scan_steps_scan_id_platform_key\" UNIQUE (\"scan_id\", \"platform\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"scan_steps_scan_id_platform_key\" exists on (scan_id, platform)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "scan_steps_scan_id_platform_key",
+          "public",
+          "\"public\".\"scan_steps\"",
+          "u",
+          "[\"scan_id\",\"platform\"]"
+        ]
+      }
+    ]
+  },
+  {
     "id": "unique.scan_steps.scan_steps_scan_id_repository_id_key",
     "label": "Add unique constraint on \"scan_steps\" (scan_id, repository_id)",
     "operationClass": "additive",
@@ -1617,6 +1811,55 @@
           "\"public\".\"project_repositories\"",
           "btree",
           "[\"repository_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.project_services.project_services_resource_id_idx_627572c9",
+    "label": "Create index \"project_services_resource_id_idx_627572c9\" on \"project_services\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "project_services_resource_id_idx_627572c9",
+        "table": "project_services"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"project_services_resource_id_idx_627572c9\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"project_services_resource_id_idx_627572c9\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"project_services_resource_id_idx_627572c9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"project_services_resource_id_idx_627572c9\"",
+        "sql": "CREATE INDEX \"project_services_resource_id_idx_627572c9\" ON \"public\".\"project_services\" (\"resource_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"project_services_resource_id_idx_627572c9\" exists on \"project_services\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"project_services_resource_id_idx_627572c9\"",
+          "i",
+          "I",
+          "\"public\".\"project_services\"",
+          "btree",
+          "[\"resource_id\"]",
           "[0]"
         ]
       }
@@ -2367,6 +2610,58 @@
     ]
   },
   {
+    "id": "foreignKey.measures.measures_resource_id_fkey",
+    "label": "Add foreign key \"measures_resource_id_fkey\" on \"measures\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "measures_resource_id_fkey",
+        "table": "measures"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"measures_resource_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "measures_resource_id_fkey",
+          "public",
+          "\"public\".\"measures\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"measures_resource_id_fkey\" on \"measures\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"measures_resource_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"measures\"\nADD CONSTRAINT \"measures_resource_id_fkey\"\nFOREIGN KEY (\"resource_id\")\nREFERENCES \"public\".\"resources\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"measures_resource_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "measures_resource_id_fkey",
+          "public",
+          "\"public\".\"measures\"",
+          "f",
+          "[\"resource_id\"]",
+          "\"public\".\"resources\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
     "id": "foreignKey.project_repositories.project_repositories_repository_id_fkey",
     "label": "Add foreign key \"project_repositories_repository_id_fkey\" on \"project_repositories\"",
     "operationClass": "additive",
@@ -2465,6 +2760,58 @@
           "\"public\".\"projects\"",
           "[\"id\"]",
           "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.project_services.project_services_resource_id_fkey",
+    "label": "Add foreign key \"project_services_resource_id_fkey\" on \"project_services\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "project_services_resource_id_fkey",
+        "table": "project_services"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"project_services_resource_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "project_services_resource_id_fkey",
+          "public",
+          "\"public\".\"project_services\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"project_services_resource_id_fkey\" on \"project_services\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"project_services_resource_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"project_services\"\nADD CONSTRAINT \"project_services_resource_id_fkey\"\nFOREIGN KEY (\"resource_id\")\nREFERENCES \"public\".\"resources\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"project_services_resource_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "project_services_resource_id_fkey",
+          "public",
+          "\"public\".\"project_services\"",
+          "f",
+          "[\"resource_id\"]",
+          "\"public\".\"resources\"",
+          "[\"id\"]",
+          "n",
           "a"
         ]
       }

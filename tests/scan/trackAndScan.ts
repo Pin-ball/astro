@@ -10,7 +10,7 @@ import { createFakePlatform } from './createFakePlatform'
 import { SAFE } from './fakeSecurity'
 
 async function scanAll(database: DatabaseSession, sources: ScanSources): Promise<string> {
-  const scanId = await startScan(database)
+  const scanId = await startScan(database, [])
   while (await runStep(database, sources, scanId));
 
   return scanId

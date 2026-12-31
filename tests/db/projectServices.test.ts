@@ -19,12 +19,20 @@ async function onlyLink(transaction: Transaction) {
 async function createDetectedLink(transaction: Transaction) {
   const projectId = await createNamedProject(transaction, 'astro')
   const service = await transaction.orm.public.Service.create({ catalogKey: 'supabase' })
+  const resource = await transaction.orm.public.Resource.create({
+    platform: 'supabase',
+    externalId: 'project',
+    name: 'first-scan',
+    url: 'https://supabase.example',
+    state: 'active',
+    readAt: new Date(),
+  })
   const link = await transaction.orm.public.ProjectService.create({
     projectId,
     serviceId: service.id,
     detectionKey: 'supabase:database',
     detectedUsage: 'database',
-    detectedResource: 'first-scan',
+    resourceId: resource.id,
     detectedEnvironment: 'all',
   })
 
@@ -173,8 +181,8 @@ describe('updateLink', () => {
         resource: 'corrected',
         environment: 'production',
       })
-      await transaction.orm.public.ProjectService.where({ id }).updateFirst({
-        detectedResource: 'second-scan',
+      await transaction.orm.public.Resource.where({ platform: 'supabase' }).updateFirst({
+        name: 'second-scan',
       })
 
       const corrected = await onlyLink(transaction)

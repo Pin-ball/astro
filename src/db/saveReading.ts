@@ -8,13 +8,13 @@ import { saveHealth } from './health'
 import { lockProjects, lockServices } from './lockTable'
 import { readProjects } from './projects'
 import { saveDescription } from './repositories'
-import type { RunningStep } from './scans'
+import type { RepositoryStep } from './scans'
 import { finishStep, isStillClaimed } from './scans'
 import { saveSecurity } from './security'
 
 export async function saveReading(
   database: DatabaseSession,
-  step: RunningStep,
+  step: RepositoryStep,
   reading: RepositoryReading,
 ): Promise<void> {
   const repositoryId = step.repository.id

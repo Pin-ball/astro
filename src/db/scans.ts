@@ -3,16 +3,32 @@ import { RefusalError } from '@src/domain/refusal'
 import type { RepositoryReference } from '@src/domain/repositoryReading'
 import type { Rescan, SavedScan, StepFailure } from '@src/domain/scan'
 import type { DatabaseSession, Transaction } from './client'
+import { readDisabledPlatforms } from './connectors'
 import { lockScans } from './lockTable'
 
-export type RunningStep = {
+type ClaimedStep = {
   readonly id: string
   readonly scanId: string
   readonly startedAt: Date
+}
+
+export type RepositoryStep = ClaimedStep & {
   readonly repository: RepositoryReference & {
     readonly id: string
     readonly platform: string
   }
+}
+
+export type PlatformStep = ClaimedStep & {
+  readonly repository: null
+  readonly platform: string
+}
+
+export type RunningStep = RepositoryStep | PlatformStep
+
+type StepTargets = {
+  readonly repositoryIds: readonly string[]
+  readonly platforms: readonly string[]
 }
 
 export type StepOutcome = {
@@ -39,14 +55,28 @@ async function closeFinishedScan(transaction: Transaction, id: string): Promise<
   await transaction.orm.public.Scan.where({ id }).updateFirst({ finishedAt: new Date() })
 }
 
-async function findResumableScan(transaction: Transaction, trackedIds: ReadonlySet<string>) {
+async function withoutDisabled(
+  transaction: Transaction,
+  platforms: readonly string[],
+): Promise<string[]> {
+  const disabledPlatforms = await readDisabledPlatforms(transaction)
+
+  return platforms.filter((platform) => !disabledPlatforms.has(platform))
+}
+
+async function findResumableScan(
+  transaction: Transaction,
+  { repositoryIds, platforms }: StepTargets,
+) {
   const activeScans = transaction.orm.public.Scan.where({ finishedAt: null })
   const scan = await activeScans.first()
   if (!scan) return null
 
   const pendingSteps = transaction.orm.public.ScanStep.where({ scanId: scan.id, state: 'pending' })
-  for (const { id, repositoryId } of await pendingSteps.all()) {
-    if (!trackedIds.has(repositoryId)) await pendingSteps.where({ id }).deleteFirst()
+  const targets = new Set([...repositoryIds, ...platforms])
+  for (const { id, repositoryId, platform } of await pendingSteps.all()) {
+    const target = repositoryId ?? platform
+    if (target === null || !targets.has(target)) await pendingSteps.where({ id }).deleteFirst()
   }
   await closeFinishedScan(transaction, scan.id)
 
@@ -56,17 +86,22 @@ async function findResumableScan(transaction: Transaction, trackedIds: ReadonlyS
 async function addMissingSteps(
   transaction: Transaction,
   scanId: string,
-  repositoryIds: readonly string[],
+  { repositoryIds, platforms }: StepTargets,
 ): Promise<void> {
   const steps = await transaction.orm.public.ScanStep.where({ scanId }).all()
-  const plannedIds = new Set(steps.map(({ repositoryId }) => repositoryId))
-  const missingIds = repositoryIds.filter((id) => !plannedIds.has(id))
-  await transaction.orm.public.ScanStep.createAll(
-    missingIds.map((repositoryId) => ({ scanId, repositoryId })),
-  )
+  const planned = new Set(steps.map(({ repositoryId, platform }) => repositoryId ?? platform))
+  const missingIds = repositoryIds.filter((id) => !planned.has(id))
+  const missingPlatforms = platforms.filter((platform) => !planned.has(platform))
+  await transaction.orm.public.ScanStep.createAll([
+    ...missingIds.map((repositoryId) => ({ scanId, repositoryId })),
+    ...missingPlatforms.map((platform) => ({ scanId, platform })),
+  ])
 }
 
-export async function startScan(database: DatabaseSession): Promise<string> {
+export async function startScan(
+  database: DatabaseSession,
+  platforms: readonly string[],
+): Promise<string> {
   return database.transaction(async (transaction) => {
     await lockScans(transaction)
     const repositories = await transaction.orm.public.Repository.where({ isTracked: true })
@@ -74,12 +109,15 @@ export async function startScan(database: DatabaseSession): Promise<string> {
       .all()
     if (repositories.length === 0) throw new RefusalError('repository-missing')
 
-    const trackedIds = new Set(repositories.map(({ id }) => id))
+    const targets = {
+      repositoryIds: repositories.map(({ id }) => id),
+      platforms: await withoutDisabled(transaction, platforms),
+    }
     const { id: scanId } =
-      (await findResumableScan(transaction, trackedIds)) ??
+      (await findResumableScan(transaction, targets)) ??
       (await transaction.orm.public.Scan.create({}))
 
-    await addMissingSteps(transaction, scanId, [...trackedIds])
+    await addMissingSteps(transaction, scanId, targets)
 
     return scanId
   })
@@ -88,10 +126,11 @@ export async function startScan(database: DatabaseSession): Promise<string> {
 export async function rescanProjects(
   database: DatabaseSession,
   projectIds: readonly string[],
+  platforms: readonly string[],
 ): Promise<Rescan> {
   return database.transaction(async (transaction) => {
     await lockScans(transaction)
-    const { ProjectRepository, Repository, Scan, ScanStep } = transaction.orm.public
+    const { ProjectRepository, ProjectService, Repository, Scan, ScanStep } = transaction.orm.public
     const attachments = await ProjectRepository.where((row) => row.projectId.in(projectIds)).all()
     const repositories = await Repository.where({ isTracked: true })
       .where((row) => row.id.in(attachments.map(({ repositoryId }) => repositoryId)))
@@ -100,17 +139,29 @@ export async function rescanProjects(
 
     const latestScan = await Scan.orderBy((row) => row.id.desc()).first()
     const { id: scanId } = latestScan ?? (await Scan.create({}))
-    const repositoryIds = repositories.map(({ id }) => id)
+    const links = await ProjectService.where((row) => row.projectId.in(projectIds))
+      .where({ rejectedAt: null })
+      .include('service')
+      .all()
+    const usedPlatforms = new Set(links.map(({ service }) => service.catalogKey))
+    const targets = {
+      repositoryIds: repositories.map(({ id }) => id),
+      platforms: await withoutDisabled(
+        transaction,
+        platforms.filter((platform) => usedPlatforms.has(platform)),
+      ),
+    }
 
-    await ScanStep.where({ scanId })
-      .where((step) => step.repositoryId.in(repositoryIds))
-      .where((step) => step.state.in(['done', 'failed']))
-      .deleteAll()
-    await addMissingSteps(transaction, scanId, repositoryIds)
+    const finishedSteps = ScanStep.where({ scanId }).where((step) =>
+      step.state.in(['done', 'failed']),
+    )
+    await finishedSteps.where((step) => step.repositoryId.in(targets.repositoryIds)).deleteAll()
+    await finishedSteps.where((step) => step.platform.in(targets.platforms)).deleteAll()
+    await addMissingSteps(transaction, scanId, targets)
 
     await Scan.where({ id: scanId }).updateFirst({ finishedAt: null })
 
-    return { scanId, repositoryIds }
+    return { scanId, ...targets }
   })
 }
 
@@ -138,6 +189,7 @@ export async function readScan(
     finishedAt: scan.finishedAt?.toISOString() ?? null,
     steps: scan.steps.map((step) => ({
       repositoryId: step.repositoryId,
+      platform: step.platform,
       state: step.state,
       failure: step.failure,
       isPartial: step.isPartial,
@@ -177,8 +229,11 @@ export async function claimStep(
         .first())
     if (!claimedStep) return undefined
 
-    const { id, repositoryId } = claimedStep
+    const { id, repositoryId, platform } = claimedStep
     await transaction.orm.public.ScanStep.where({ id }).updateFirst({ state: 'running', startedAt })
+    if (platform !== null) return { id, scanId, startedAt, repository: null, platform }
+    if (repositoryId === null) throw new Error('Expected a step with a target')
+
     const repository = await transaction.orm.public.Repository.where({
       id: repositoryId,
     }).firstOrThrow()

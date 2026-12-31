@@ -23,7 +23,10 @@ export async function findOrCreateCatalogService(transaction: Transaction, catal
 
 export async function readServices(database: DatabaseSession): Promise<Service[]> {
   const services = await database.orm.public.Service.include('projects', (projects) =>
-    projects.orderBy([(link) => link.createdAt.asc(), (link) => link.id.asc()]).include('project'),
+    projects
+      .orderBy([(link) => link.createdAt.asc(), (link) => link.id.asc()])
+      .include('project')
+      .include('resource'),
   )
     .orderBy([(service) => service.createdAt.asc(), (service) => service.id.asc()])
     .all()

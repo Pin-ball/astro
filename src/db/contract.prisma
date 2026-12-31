@@ -134,6 +134,30 @@ enum FlaggedFileKind {
   competingLockfile = "competingLockfile"
 }
 
+enum ResourceState {
+  @@type("pg/text@1")
+  active = "active"
+  paused = "paused"
+  blocked = "blocked"
+  unhealthy = "unhealthy"
+  unknown = "unknown"
+}
+
+enum ResourceStage {
+  @@type("pg/text@1")
+  development = "development"
+  production = "production"
+}
+
+enum Metric {
+  @@type("pg/text@1")
+  computeTime = "computeTime"
+  egress = "egress"
+  databaseSize = "databaseSize"
+  storageSize = "storageSize"
+  users = "users"
+}
+
 model Project {
   id                  String              @id @onCreate(uuid(7))
   name                String
@@ -176,7 +200,7 @@ model ProjectService {
   detectionKey        String?             @map("detection_key")
   detectedUsage       Usage?              @map("detected_usage")
   manualUsage         Usage?              @map("manual_usage")
-  detectedResource    String?             @map("detected_resource")
+  resourceId          String?             @map("resource_id")
   manualResource      String?             @map("manual_resource")
   detectedEnvironment ServiceEnvironment? @map("detected_environment")
   manualEnvironment   ServiceEnvironment? @map("manual_environment")
@@ -186,6 +210,7 @@ model ProjectService {
   updatedAt           temporal.UpdatedAt  @map("updated_at")
   project             Project             @relation(fields: [projectId], references: [id], onDelete: Cascade, index: false)
   service             Service             @relation(fields: [serviceId], references: [id])
+  resource            Resource?           @relation(fields: [resourceId], references: [id], onDelete: SetNull)
   evidence            Evidence[]
   questions           VariableQuestion[]
 
@@ -363,11 +388,48 @@ model FailedWorkflow {
   @@map("failed_workflows")
 }
 
-model PlatformToken {
-  platform  String   @id
-  expiresAt DateTime @map("expires_at")
+model Connector {
+  platform       String    @id
+  tokenExpiresAt DateTime? @map("token_expires_at")
+  isDisabled     Boolean   @default(false) @map("is_disabled")
 
-  @@map("platform_tokens")
+  @@map("connectors")
+}
+
+model Resource {
+  id            String             @id @onCreate(uuid(7))
+  platform      String
+  externalId    String             @map("external_id")
+  name          String
+  url           String
+  state         ResourceState
+  region        String?
+  version       String?
+  supportEndsAt DateTime?          @map("support_ends_at")
+  stage         ResourceStage?
+  lastActiveAt  DateTime?          @map("last_active_at")
+  readAt        DateTime?          @map("read_at")
+  missingSince  DateTime?          @map("missing_since")
+  createdAt     temporal.CreatedAt @map("created_at")
+  updatedAt     temporal.UpdatedAt @map("updated_at")
+  measures      Measure[]
+  projects      ProjectService[]
+
+  @@unique([platform, externalId])
+  @@map("resources")
+}
+
+model Measure {
+  resourceId String    @map("resource_id")
+  metric     Metric
+  value      Float
+  limit      Float?
+  resetsAt   DateTime? @map("resets_at")
+  readAt     DateTime  @map("read_at")
+  resource   Resource  @relation(fields: [resourceId], references: [id], onDelete: Cascade, index: false)
+
+  @@id([resourceId, metric])
+  @@map("measures")
 }
 
 model ActionDecision {
@@ -397,7 +459,8 @@ model Scan {
 model ScanStep {
   id              String        @id @onCreate(uuid(7))
   scanId          String        @map("scan_id")
-  repositoryId    String        @map("repository_id")
+  repositoryId    String?       @map("repository_id")
+  platform        String?
   state           ScanStepState @default(pending)
   failure         StepFailure?
   isPartial       Boolean       @default(false) @map("is_partial")
@@ -409,8 +472,10 @@ model ScanStep {
   startedAt       DateTime?     @map("started_at")
   finishedAt      DateTime?     @map("finished_at")
   scan            Scan          @relation(fields: [scanId], references: [id], onDelete: Cascade, index: false)
-  repository      Repository    @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  repository      Repository?   @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 
+  @@check(expression: sql`num_nonnulls("repository_id", platform) = 1`, name: "scan_step_target")
   @@unique([scanId, repositoryId])
+  @@unique([scanId, platform])
   @@map("scan_steps")
 }

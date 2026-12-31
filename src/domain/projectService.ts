@@ -12,7 +12,7 @@ export type ProjectServiceRecord = {
   readonly detectionKey: string | null
   readonly detectedUsage: Usage | null
   readonly manualUsage: Usage | null
-  readonly detectedResource: string | null
+  readonly resource: { readonly name: string; readonly readAt: Date | null } | null
   readonly manualResource: string | null
   readonly detectedEnvironment: ServiceEnvironment | null
   readonly manualEnvironment: ServiceEnvironment | null
@@ -30,11 +30,15 @@ export type ProjectService = {
   readonly missingSince: Date | null
 }
 
+function visibleName({ resource }: Pick<ProjectServiceRecord, 'resource'>): string | null {
+  return resource?.readAt ? resource.name : null
+}
+
 export function resolveProjectService(record: ProjectServiceRecord): ProjectService {
   return {
     id: record.id,
     usage: resolveField(record.detectedUsage, record.manualUsage),
-    resource: resolveField(record.detectedResource, record.manualResource),
+    resource: resolveField(visibleName(record), record.manualResource),
     environment: resolveField(record.detectedEnvironment, record.manualEnvironment),
     isManual: record.detectionKey === null,
     isRejected: record.rejectedAt !== null,

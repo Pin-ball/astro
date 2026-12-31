@@ -3,7 +3,7 @@
 import { requireOwner } from '@src/access/requireOwner'
 import { rescanProjects, startScan } from '@src/db/scans'
 import type { Rescan } from '@src/domain/scan'
-import { connectors } from '@src/scan/server'
+import { connectors, resourcePlatforms } from '@src/scan/server'
 import { trackRepositories } from '@src/scan/trackRepositories'
 import { z } from 'zod'
 import { ID } from './fields'
@@ -18,14 +18,16 @@ const PROJECT_IDS = z.array(ID)
 
 export async function launchScan(): Promise<ActionResult<string>> {
   await requireOwner()
-  return runAction(z.void(), undefined, startScan)
+  return runAction(z.void(), undefined, (database) => startScan(database, resourcePlatforms))
 }
 
 export async function launchRescan(
   input: z.input<typeof PROJECT_IDS>,
 ): Promise<ActionResult<Rescan>> {
   await requireOwner()
-  return runAction(PROJECT_IDS, input, rescanProjects)
+  return runAction(PROJECT_IDS, input, (database, projectIds) =>
+    rescanProjects(database, projectIds, resourcePlatforms),
+  )
 }
 
 export async function chooseRepositories(
@@ -35,6 +37,6 @@ export async function chooseRepositories(
   return runAction(REPOSITORY_CHOICES, input, async (database, choices) => {
     await trackRepositories(database, connectors, choices)
 
-    return startScan(database)
+    return startScan(database, resourcePlatforms)
   })
 }

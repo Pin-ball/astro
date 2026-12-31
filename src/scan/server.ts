@@ -7,4 +7,8 @@ import { connectPlatforms } from '@src/connectors/registry'
 
 export const connectors = connectPlatforms(config.tokens)
 
+export const resourcePlatforms = connectors
+  .filter(({ listResources }) => listResources !== undefined)
+  .map(({ catalogKey }) => catalogKey)
+
 export const security: SecuritySources = { findAdvisories, findSupportEnds }

@@ -2,11 +2,12 @@ import { ConnectorError } from '@src/connectors/ConnectorError'
 import type { Connector, SecuritySources } from '@src/connectors/contract'
 import { forgetHandledActions, returnHandledActions } from '@src/db/actionDecisions'
 import type { DatabaseSession } from '@src/db/client'
+import { saveTokenExpiry } from '@src/db/connectors'
 import { errorCode } from '@src/db/errorCode'
+import { saveResources } from '@src/db/resources'
 import { saveReading } from '@src/db/saveReading'
-import type { RunningStep } from '@src/db/scans'
+import type { PlatformStep, RepositoryStep, RunningStep } from '@src/db/scans'
 import { claimStep, finishStep } from '@src/db/scans'
-import { saveTokenExpiry } from '@src/db/tokens'
 import { listActions, tokenActionId } from '@src/domain/attention'
 import type { StepFailure } from '@src/domain/scan'
 import { forgetSolvedActions } from './forgetSolvedActions'
@@ -38,10 +39,10 @@ async function updateTokenExpiry(
   }
 }
 
-async function readAndSave(
+async function readAndSaveRepository(
   database: DatabaseSession,
   { connectors, security }: ScanSources,
-  step: RunningStep,
+  step: RepositoryStep,
 ): Promise<void> {
   const connector = connectors.find(({ catalogKey }) => catalogKey === step.repository.platform)
   if (!connector?.code) throw new ConnectorError('unauthorized')
@@ -51,6 +52,27 @@ async function readAndSave(
     updateTokenExpiry(database, connector, step.startedAt),
   ])
   await saveReading(database, step, reading)
+}
+
+async function readAndSavePlatform(
+  database: DatabaseSession,
+  { connectors }: ScanSources,
+  step: PlatformStep,
+): Promise<void> {
+  const connector = connectors.find(({ catalogKey }) => catalogKey === step.platform)
+  if (!connector?.listResources) throw new ConnectorError('unauthorized')
+
+  await saveResources(database, step, await connector.listResources())
+}
+
+function readAndSave(
+  database: DatabaseSession,
+  sources: ScanSources,
+  step: RunningStep,
+): Promise<void> {
+  return step.repository === null
+    ? readAndSavePlatform(database, sources, step)
+    : readAndSaveRepository(database, sources, step)
 }
 
 function failureOf(error: unknown): StepFailure {

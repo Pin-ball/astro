@@ -1,4 +1,4 @@
-import { listConnections } from '@src/domain/connection'
+import { canBeDisabled, listConnections } from '@src/domain/connection'
 import type { ProjectState } from '@src/domain/projectState'
 import type { Service, ServiceLink } from '@src/domain/service'
 import { describePlatform } from '@src/domain/service'
@@ -24,18 +24,33 @@ it('names the projects of each service once, in order, archived ones aside', () 
       useSupabase('old', 'database', 'archived'),
     ],
   }
-  const connections = listConnections([supabase], new Set(['neon']))
+  const connections = listConnections([supabase], {
+    configured: new Set(['neon']),
+    disabled: new Set(['supabase']),
+  })
 
   expect(connections).toContainEqual({
     catalogKey: 'supabase',
     name: 'Supabase',
     isConfigured: false,
+    isDisabled: true,
     projectNames: ['pick', 'shop'],
   })
   expect(connections).toContainEqual({
     catalogKey: 'neon',
     name: 'Neon',
     isConfigured: true,
+    isDisabled: false,
     projectNames: [],
   })
+})
+
+it.each([
+  ['neon', true],
+  ['clerk', true],
+  ['github', false],
+  ['gitlab', false],
+  ['unknown', false],
+])('lets %s be disabled: %s', (platform, expected) => {
+  expect(canBeDisabled(platform)).toBe(expected)
 })

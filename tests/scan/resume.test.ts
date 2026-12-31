@@ -28,10 +28,10 @@ describe('startScan', () => {
     'resumes the interrupted scan with the current choice of repositories',
     inRolledBackTransaction(async (transaction) => {
       await track(transaction, ['1'])
-      const interruptedId = await startScan(transaction)
+      const interruptedId = await startScan(transaction, [])
       await track(transaction, ['1', '2'])
 
-      const resumedId = await startScan(transaction)
+      const resumedId = await startScan(transaction, [])
       const steps = await listSteps(transaction, resumedId)
 
       expect(resumedId).toBe(interruptedId)
@@ -46,11 +46,11 @@ describe('startScan', () => {
     'starts a new scan when the interrupted one only waited for untracked repositories',
     inRolledBackTransaction(async (transaction) => {
       await track(transaction, ['1', '2'])
-      const interruptedId = await startScan(transaction)
+      const interruptedId = await startScan(transaction, [])
       await runStep(transaction, { connectors: CONNECTORS, security: SAFE }, interruptedId)
       await track(transaction, ['1'])
 
-      const nextId = await startScan(transaction)
+      const nextId = await startScan(transaction, [])
       const steps = await listSteps(transaction, nextId)
       const interrupted = await transaction.orm.public.Scan.where({
         id: interruptedId,
@@ -65,7 +65,9 @@ describe('startScan', () => {
   it(
     'refuses to run without repository',
     inRolledBackTransaction(async (transaction) => {
-      await expect(startScan(transaction)).rejects.toMatchObject({ refusal: 'repository-missing' })
+      await expect(startScan(transaction, [])).rejects.toMatchObject({
+        refusal: 'repository-missing',
+      })
     }),
   )
 })
@@ -79,8 +81,8 @@ describe('rescanProjects', () => {
 
   async function scanTwoProjects(transaction: Transaction) {
     await track(transaction, ['1', '2'])
-    await runSteps(transaction, await startScan(transaction))
-    const scanId = await startScan(transaction)
+    await runSteps(transaction, await startScan(transaction, []))
+    const scanId = await startScan(transaction, [])
     await runSteps(transaction, scanId)
     const projects = await readProjects(transaction)
     const [project] = projects.filter(({ repositories }) =>
@@ -99,17 +101,21 @@ describe('rescanProjects', () => {
       const windowBefore = await readScanWindow(transaction)
       if (!windowBefore) throw new Error('Expected two scans')
 
-      const rescan = await rescanProjects(transaction, [project.id])
+      const rescan = await rescanProjects(transaction, [project.id], [])
       const reopened = await readScan(transaction)
       await runSteps(transaction, scanId)
       const after = await listSteps(transaction, scanId)
 
-      expect(rescan).toEqual({ scanId, repositoryIds: [project.repositories[0]?.id] })
+      expect(rescan).toEqual({
+        scanId,
+        repositoryIds: [project.repositories[0]?.id],
+        platforms: [],
+      })
       expect(reopened).toMatchObject({ id: scanId, finishedAt: null })
       expect(reopened?.steps.map(({ state }) => state).toSorted()).toEqual(['done', 'pending'])
       expect(after).toHaveLength(2)
       expect(after).toContainEqual(
-        before.find(({ repository }) => repository.fullName === 'owner/web'),
+        before.find(({ repository }) => repository?.fullName === 'owner/web'),
       )
       expect(after.map(({ state }) => state)).toEqual(['done', 'done'])
       expect(await readScanWindow(transaction)).toEqual({
@@ -124,12 +130,12 @@ describe('rescanProjects', () => {
     'joins an interrupted scan, and lets a running step finish',
     inRolledBackTransaction(async (transaction) => {
       const { project } = await scanTwoProjects(transaction)
-      const scanId = await startScan(transaction)
+      const scanId = await startScan(transaction, [])
       const running = await claimStep(transaction, scanId)
-      const rescan = await rescanProjects(transaction, [project.id])
+      const rescan = await rescanProjects(transaction, [project.id], [])
       const steps = await listSteps(transaction, scanId)
 
-      expect(running?.repository.fullName).toBe('owner/app')
+      expect(running?.repository?.fullName).toBe('owner/app')
       expect(rescan.scanId).toBe(scanId)
       expect(steps).toHaveLength(2)
       expect(steps).toContainEqual(expect.objectContaining({ id: running?.id, state: 'running' }))
@@ -142,7 +148,7 @@ describe('rescanProjects', () => {
       const { project } = await scanTwoProjects(transaction)
       await track(transaction, ['2'])
 
-      await expect(rescanProjects(transaction, [project.id])).rejects.toMatchObject({
+      await expect(rescanProjects(transaction, [project.id], [])).rejects.toMatchObject({
         refusal: 'repository-missing',
       })
     }),
@@ -154,10 +160,10 @@ describe('readScan', () => {
     'reads the latest scan, and knows the first one',
     inRolledBackTransaction(async (transaction) => {
       await track(transaction, ['1'])
-      const firstId = await startScan(transaction)
+      const firstId = await startScan(transaction, [])
       const running = await readScan(transaction)
       await runStep(transaction, { connectors: CONNECTORS, security: SAFE }, firstId)
-      const nextId = await startScan(transaction)
+      const nextId = await startScan(transaction, [])
 
       expect(running).toMatchObject({ id: firstId, isFirst: true, finishedAt: null })
       expect(await readScan(transaction)).toMatchObject({ id: nextId, isFirst: false })
@@ -175,9 +181,9 @@ describe('claimStep', () => {
     'gives an abandoned step again, and ignores its late result',
     inRolledBackTransaction(async (transaction) => {
       await track(transaction, ['1'])
-      const scanId = await startScan(transaction)
+      const scanId = await startScan(transaction, [])
       const claimed = await claimStep(transaction, scanId)
-      if (!claimed) throw new Error('Expected a step')
+      if (!claimed?.repository) throw new Error('Expected a step')
       const tooEarly = await claimStep(transaction, scanId)
 
       const startedAt = new Date(Date.now() - 10 * 60 * 1000)

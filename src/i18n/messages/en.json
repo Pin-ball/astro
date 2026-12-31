@@ -470,7 +470,8 @@
       "missing": "No token",
       "configured": "Configured",
       "accepted": "Token accepted",
-      "failed": "Test failed"
+      "failed": "Test failed",
+      "disabled": "Disabled"
     },
     "reads": "Read",
     "neverReads": "Never read",
@@ -481,6 +482,9 @@
     "testing": "Testing",
     "accepted": "Token accepted.",
     "replaceToken": "Replace the token",
+    "disable": "Disable",
+    "enable": "Enable",
+    "disableHint": "Disabling removes from Astro what {platform} provides, not the service from my projects.",
     "openTokenPage": "Open {platform}",
     "permissions": "Give these permissions, read-only:",
     "fill": "In <code>.env</code>, fill in <code>{variable}=</code>, then restart Astro.",
@@ -556,7 +560,8 @@
       "newCode": "{count, plural, one {# repository changed} other {# repositories changed}}",
       "newVersions": "{count, plural, one {# new version online} other {# new versions online}}",
       "partial": "{count, plural, one {# partial reading} other {# partial readings}}",
-      "failed": "{count, plural, one {# repository failed} other {# repositories failed}}"
+      "failed": "{count, plural, one {# repository failed} other {# repositories failed}}",
+      "failedPlatforms": "{count, plural, one {# connector failed} other {# connectors failed}}"
     },
     "states": {
       "pending": "Waiting",

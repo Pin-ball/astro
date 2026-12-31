@@ -67,6 +67,7 @@ function readActiveLinks(
   { projectId, serviceId }: Pick<LinkTarget, 'projectId' | 'serviceId'>,
 ) {
   return transaction.orm.public.ProjectService.where({ projectId, serviceId, rejectedAt: null })
+    .include('resource')
     .orderBy((link) => link.createdAt.asc())
     .all()
 }
@@ -135,6 +136,7 @@ async function findLinkInLockedProject(transaction: Transaction, id: string) {
 
   const link = await transaction.orm.public.ProjectService.where({ id })
     .include('service')
+    .include('resource')
     .include('evidence', (evidence) => evidence.select('kind'))
     .first()
   if (!link) throw new RefusalError('not-found')
@@ -188,13 +190,14 @@ export async function updateLink(
   await database.transaction(async (transaction) => {
     await lockServices(transaction)
     const link = await findLinkInLockedProject(transaction, id)
+    const current = resolveProjectService(link)
     const corrections = {
       manualUsage: manualValue(
         { detected: link.detectedUsage, manual: link.manualUsage },
         changes.usage,
       ),
       manualResource: manualText(
-        { detected: link.detectedResource, manual: link.manualResource },
+        { detected: current.resource.detected, manual: link.manualResource },
         changes.resource,
       ),
       manualEnvironment: manualValue(
@@ -202,7 +205,6 @@ export async function updateLink(
         changes.environment,
       ),
     }
-    const current = resolveProjectService(link)
     const next = resolveProjectService({ ...link, ...corrections })
 
     const isUsageChanged = next.usage.value !== current.usage.value

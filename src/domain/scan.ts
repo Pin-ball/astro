@@ -11,7 +11,8 @@ export type ConnectorFailure =
 export type StepFailure = ConnectorFailure | 'unexpected'
 
 export type ScanStep = {
-  readonly repositoryId: string
+  readonly repositoryId: string | null
+  readonly platform: string | null
   readonly state: 'pending' | 'running' | 'done' | 'failed'
   readonly failure: StepFailure | null
   readonly isPartial: boolean
@@ -35,6 +36,7 @@ export type Scan = SavedScan & { readonly news: NewsSummary | null }
 export type Rescan = {
   readonly scanId: string
   readonly repositoryIds: readonly string[]
+  readonly platforms: readonly string[]
 }
 
 export type StepResponse = {
@@ -47,6 +49,7 @@ export type ScanSummary = {
   readonly finished: number
   readonly read: number
   readonly failed: number
+  readonly failedPlatforms: number
   readonly partial: number
   readonly newServices: number
   readonly missingServices: number
@@ -63,8 +66,9 @@ export function summarizeScan({ steps }: Pick<Scan, 'steps'>): ScanSummary {
   return {
     total: steps.length,
     finished: count((step) => step.state === 'done' || step.state === 'failed'),
-    read: count((step) => step.state === 'done'),
-    failed: count((step) => step.state === 'failed'),
+    read: count((step) => step.repositoryId !== null && step.state === 'done'),
+    failed: count((step) => step.repositoryId !== null && step.state === 'failed'),
+    failedPlatforms: count((step) => step.platform !== null && step.state === 'failed'),
     partial: count((step) => step.isPartial),
     newServices: steps.reduce((sum, step) => sum + step.newServices, 0),
     missingServices: steps.reduce((sum, step) => sum + step.missingServices, 0),

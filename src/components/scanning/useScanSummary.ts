@@ -2,14 +2,24 @@ import type { Rescan, Scan } from '@src/domain/scan'
 import { summarizeScan } from '@src/domain/scan'
 import { useFormatter, useTranslations } from 'next-intl'
 
-export type RescanTarget = Pick<Rescan, 'repositoryIds'> & { readonly names: readonly string[] }
+export type RescanTarget = Pick<Rescan, 'repositoryIds' | 'platforms'> & {
+  readonly names: readonly string[]
+}
 
 function useScanChanges(): (scan: Pick<Scan, 'steps' | 'news'>) => string[] {
   const t = useTranslations('Scans.summary')
 
   return ({ steps, news }) => {
-    const { resolvedActions, newServices, missingServices, newCode, newVersions, partial, failed } =
-      summarizeScan({ steps })
+    const {
+      resolvedActions,
+      newServices,
+      missingServices,
+      newCode,
+      newVersions,
+      partial,
+      failed,
+      failedPlatforms,
+    } = summarizeScan({ steps })
     const { newActions, newFlaws } = news ?? { newActions: 0, newFlaws: 0 }
 
     return [
@@ -22,6 +32,7 @@ function useScanChanges(): (scan: Pick<Scan, 'steps' | 'news'>) => string[] {
       newVersions > 0 && t('newVersions', { count: newVersions }),
       partial > 0 && t('partial', { count: partial }),
       failed > 0 && t('failed', { count: failed }),
+      failedPlatforms > 0 && t('failedPlatforms', { count: failedPlatforms }),
     ].filter((change) => change !== false)
   }
 }
@@ -51,9 +62,12 @@ export function useRescanSummary(): (scan: Scan, target: RescanTarget) => string
   const format = useFormatter()
   const listChanges = useScanChanges()
 
-  return ({ steps }, { repositoryIds, names }) => {
+  return ({ steps }, { repositoryIds, platforms, names }) => {
     const changes = listChanges({
-      steps: steps.filter(({ repositoryId }) => repositoryIds.includes(repositoryId)),
+      steps: steps.filter(
+        ({ repositoryId, platform }) =>
+          repositoryIds.includes(repositoryId ?? '') || platforms.includes(platform ?? ''),
+      ),
       news: null,
     })
     const projects = format.list(names)

@@ -6,11 +6,14 @@ import { useRequest } from '@src/components/forms/useRequest'
 import { ServiceIcon } from '@src/components/icons/ServiceIcon'
 import { Button } from '@src/components/ui/Button'
 import type { AccessTest, Connection } from '@src/domain/connection'
+import { canBeDisabled } from '@src/domain/connection'
+import { cn } from '@src/lib/cn'
 import { PlugZap } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { ConnectionStatus } from './ConnectionStatus'
 import { ConnectionSteps } from './ConnectionSteps'
+import { ConnectorSwitch } from './ConnectorSwitch'
 import type { GuidedPlatform } from './connectionGuides'
 import { CONNECTION_GUIDES } from './connectionGuides'
 
@@ -25,7 +28,7 @@ export function ConnectorRow({ platform, connection }: ConnectorRowProps) {
   const [tests, setTests] = useState<readonly AccessTest[]>([])
   const [isGuideOpen, setIsGuideOpen] = useState(!connection.isConfigured)
 
-  const { name, isConfigured, projectNames } = connection
+  const { name, isConfigured, isDisabled, projectNames } = connection
   const { isRead } = CONNECTION_GUIDES[platform]
   const facts = [
     { label: t('reads'), value: t(`guides.${platform}.reads`) },
@@ -45,22 +48,29 @@ export function ConnectorRow({ platform, connection }: ConnectorRowProps) {
 
   return (
     <CollapsibleRow
-      isOpenByDefault={!isConfigured && projectNames.length > 0}
+      isOpenByDefault={!isConfigured && !isDisabled && projectNames.length > 0}
       summary={
         <>
           <ServiceIcon service={connection} />
           <span className="min-w-0 flex-1">
-            <span className="block font-medium">{name}</span>
+            <span className={cn('block font-medium', isDisabled && 'text-muted-foreground')}>
+              {name}
+            </span>
             <span className="text-muted-foreground block text-[13px]">
               {t(`guides.${platform}.role`)}
             </span>
           </span>
-          <ConnectionStatus isConfigured={isConfigured} projectNames={projectNames} tests={tests} />
+          <ConnectionStatus
+            isConfigured={isConfigured}
+            isDisabled={isDisabled}
+            projectNames={projectNames}
+            tests={tests}
+          />
         </>
       }
     >
       <div className="grid gap-5 px-4 pt-1 pb-5 sm:pl-15.5">
-        {!isRead && <p className="text-muted-foreground">{t('notReadYet')}</p>}
+        {!isRead && !isDisabled && <p className="text-muted-foreground">{t('notReadYet')}</p>}
         <dl className="grid gap-2">
           {facts.map(({ label, value }) => (
             <div key={label} className="flex gap-4 max-sm:flex-col max-sm:gap-0">
@@ -69,7 +79,7 @@ export function ConnectorRow({ platform, connection }: ConnectorRowProps) {
             </div>
           ))}
         </dl>
-        {isConfigured && (
+        {isConfigured && !isDisabled && (
           <div>
             <div className="flex flex-wrap gap-2">
               <Button disabled={isPending} onClick={test}>
@@ -98,7 +108,10 @@ export function ConnectorRow({ platform, connection }: ConnectorRowProps) {
             </div>
           </div>
         )}
-        {isGuideOpen && <ConnectionSteps platform={platform} />}
+        {isGuideOpen && !isDisabled && <ConnectionSteps platform={platform} />}
+        {canBeDisabled(platform) && (
+          <ConnectorSwitch platform={platform} name={name} isDisabled={isDisabled} />
+        )}
       </div>
     </CollapsibleRow>
   )

@@ -49,6 +49,7 @@ export async function readProjects(database: DatabaseSession): Promise<Project[]
     services
       .orderBy([(link) => link.createdAt.asc(), (link) => link.id.asc()])
       .include('service')
+      .include('resource')
       .include('evidence', (evidence) =>
         evidence
           .orderBy([(item) => item.file.asc(), (item) => item.line.asc(), (item) => item.id.asc()])

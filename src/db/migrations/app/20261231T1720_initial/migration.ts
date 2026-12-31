@@ -1,6 +1,6 @@
 #!/usr/bin/env -S node
-import type { Contract as End } from '../../snapshots/a713f75c0b6ec01363d2986f34fd85c0685931c2b197af1de34fc8b2c76ff9f5/contract';
-import endContract from '../../snapshots/a713f75c0b6ec01363d2986f34fd85c0685931c2b197af1de34fc8b2c76ff9f5/contract.json' with { type: 'json' };
+import type { Contract as End } from '../../snapshots/fc2d6331ee2f5588ebbb36e366836293304624e55593481423d9e8cf6e8cef12/contract';
+import endContract from '../../snapshots/fc2d6331ee2f5588ebbb36e366836293304624e55593481423d9e8cf6e8cef12/contract.json' with { type: 'json' };
 import {
   Migration,
   MigrationCLI,
@@ -63,6 +63,22 @@ export default class M extends Migration<never, End> {
             sql`"reason" IN ('acceptedRisk', 'falseAlarm', 'notConcerned')`,
           ),
         ],
+      }),
+      this.createTable({
+        schema: 'public',
+        table: 'connectors',
+        columns: [
+          col('is_disabled', 'bool', {
+            notNull: true,
+            default: lit(false),
+            codecRef: { codecId: 'pg/bool@1' },
+          }),
+          col('platform', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('token_expires_at', 'timestamptz(3)', {
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+        ],
+        constraints: [primaryKey(['platform'])],
       }),
       this.createTable({
         schema: 'public',
@@ -155,15 +171,27 @@ export default class M extends Migration<never, End> {
       }),
       this.createTable({
         schema: 'public',
-        table: 'platform_tokens',
+        table: 'measures',
         columns: [
-          col('expires_at', 'timestamptz(3)', {
+          col('limit', 'float8', { codecRef: { codecId: 'pg/float8@1' } }),
+          col('metric', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('read_at', 'timestamptz(3)', {
             notNull: true,
             codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
           }),
-          col('platform', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('resets_at', 'timestamptz(3)', {
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+          col('resource_id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('value', 'float8', { notNull: true, codecRef: { codecId: 'pg/float8@1' } }),
         ],
-        constraints: [primaryKey(['platform'])],
+        constraints: [
+          primaryKey(['resource_id', 'metric']),
+          checkExpression(
+            'measures_metric_check_f31fc67a',
+            sql`"metric" IN ('computeTime', 'egress', 'databaseSize', 'storageSize', 'users')`,
+          ),
+        ],
       }),
       this.createTable({
         schema: 'public',
@@ -188,7 +216,6 @@ export default class M extends Migration<never, End> {
             codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
           }),
           col('detected_environment', 'text', { codecRef: { codecId: 'pg/text@1' } }),
-          col('detected_resource', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('detected_usage', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('detection_key', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
@@ -202,6 +229,7 @@ export default class M extends Migration<never, End> {
           col('rejected_at', 'timestamptz(3)', {
             codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
           }),
+          col('resource_id', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('service_id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('updated_at', 'timestamptz(3)', {
             notNull: true,
@@ -322,6 +350,52 @@ export default class M extends Migration<never, End> {
       }),
       this.createTable({
         schema: 'public',
+        table: 'resources',
+        columns: [
+          col('created_at', 'timestamptz(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+          col('external_id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('last_active_at', 'timestamptz(3)', {
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+          col('missing_since', 'timestamptz(3)', {
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+          col('name', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('platform', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('read_at', 'timestamptz(3)', {
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+          col('region', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('stage', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('state', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('support_ends_at', 'timestamptz(3)', {
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+          col('updated_at', 'timestamptz(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 3 } },
+          }),
+          col('url', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('version', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+        ],
+        constraints: [
+          primaryKey(['id']),
+          checkExpression(
+            'resources_stage_check_11d0bf01',
+            sql`"stage" IN ('development', 'production')`,
+          ),
+          checkExpression(
+            'resources_state_check_0694ba24',
+            sql`"state" IN ('active', 'paused', 'blocked', 'unhealthy', 'unknown')`,
+          ),
+        ],
+      }),
+      this.createTable({
+        schema: 'public',
         table: 'scan_steps',
         columns: [
           col('failure', 'text', { codecRef: { codecId: 'pg/text@1' } }),
@@ -354,7 +428,8 @@ export default class M extends Migration<never, End> {
             default: lit(0),
             codecRef: { codecId: 'pg/int4@1' },
           }),
-          col('repository_id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('platform', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('repository_id', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('resolved_actions', 'int4', {
             notNull: true,
             default: lit(0),
@@ -372,6 +447,10 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(['id']),
+          checkExpression(
+            'scan_step_target_414a5736',
+            sql`num_nonnulls("repository_id", platform) = 1`,
+          ),
           checkExpression(
             'scan_steps_failure_check_00a639c9',
             sql`"failure" IN ('unauthorized', 'forbidden', 'not-found', 'rate-limited', 'unavailable', 'unexpected-response', 'unexpected')`,
@@ -566,6 +645,18 @@ export default class M extends Migration<never, End> {
       }),
       this.addUnique({
         schema: 'public',
+        table: 'resources',
+        constraint: 'resources_platform_external_id_key',
+        columns: ['platform', 'external_id'],
+      }),
+      this.addUnique({
+        schema: 'public',
+        table: 'scan_steps',
+        constraint: 'scan_steps_scan_id_platform_key',
+        columns: ['scan_id', 'platform'],
+      }),
+      this.addUnique({
+        schema: 'public',
         table: 'scan_steps',
         constraint: 'scan_steps_scan_id_repository_id_key',
         columns: ['scan_id', 'repository_id'],
@@ -629,6 +720,12 @@ export default class M extends Migration<never, End> {
         table: 'project_repositories',
         index: 'project_repositories_repository_id_idx_a3747849',
         columns: ['repository_id'],
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'project_services',
+        index: 'project_services_resource_id_idx_627572c9',
+        columns: ['resource_id'],
       }),
       this.createIndex({
         schema: 'public',
@@ -745,6 +842,16 @@ export default class M extends Migration<never, End> {
       }),
       this.addForeignKey({
         schema: 'public',
+        table: 'measures',
+        foreignKey: {
+          name: 'measures_resource_id_fkey',
+          columns: ['resource_id'],
+          references: { schema: 'public', table: 'resources', columns: ['id'] },
+          onDelete: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
         table: 'project_repositories',
         foreignKey: {
           name: 'project_repositories_repository_id_fkey',
@@ -761,6 +868,16 @@ export default class M extends Migration<never, End> {
           columns: ['project_id'],
           references: { schema: 'public', table: 'projects', columns: ['id'] },
           onDelete: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'project_services',
+        foreignKey: {
+          name: 'project_services_resource_id_fkey',
+          columns: ['resource_id'],
+          references: { schema: 'public', table: 'resources', columns: ['id'] },
+          onDelete: 'setNull',
         },
       }),
       this.addForeignKey({
