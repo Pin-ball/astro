@@ -1,6 +1,6 @@
-import type { LinkEnvironment } from '@src/domain/link'
 import type { Project, ProjectLink } from '@src/domain/project'
 import type { ProjectKind } from '@src/domain/projectLook'
+import type { ServiceEnvironment } from '@src/domain/projectService'
 import type { ProjectState } from '@src/domain/projectState'
 import { resolveField } from '@src/domain/resolveField'
 import { describePlatform } from '@src/domain/service'
@@ -9,7 +9,7 @@ import type { Usage } from '@src/domain/usage'
 export function createLink(
   catalogKey: string,
   usage: Usage | null,
-  environment: LinkEnvironment | null = null,
+  environment: ServiceEnvironment | null = null,
 ): ProjectLink {
   return {
     id: `${catalogKey}-${usage}`,

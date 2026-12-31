@@ -21,7 +21,7 @@ const ANSWER = z.object({
   environment: ENVIRONMENT,
 })
 
-const ATTACHMENT = z.object({ id: ID, linkId: ID })
+const ATTACHMENT = z.object({ id: ID, projectServiceId: ID })
 
 export async function linkVariable(input: z.input<typeof ANSWER>): Promise<ActionResult> {
   await requireOwner()
@@ -32,8 +32,8 @@ export async function linkVariable(input: z.input<typeof ANSWER>): Promise<Actio
 
 export async function attachVariable(input: z.input<typeof ATTACHMENT>): Promise<ActionResult> {
   await requireOwner()
-  return runAction(ATTACHMENT, input, (database, { id, linkId }) =>
-    attachQuestion(database, id, linkId),
+  return runAction(ATTACHMENT, input, (database, { id, projectServiceId }) =>
+    attachQuestion(database, id, projectServiceId),
   )
 }
 

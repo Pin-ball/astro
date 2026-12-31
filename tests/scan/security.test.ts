@@ -67,7 +67,7 @@ it(
           name: 'ws',
           version: '1.0.0',
           isProduction: true,
-          path: ['app', 'ws'],
+          dependencyPath: ['app', 'ws'],
           advisories: ADVISORIES.map((advisory) => ({
             ...advisory,
             detectedAt: expect.any(Date),

@@ -1,8 +1,9 @@
 import { judgeActions } from '@src/domain/handledAction'
 import type { RepositoryReading } from '@src/domain/repositoryReading'
+import { forgetHandledActions, returnHandledActions } from './actionDecisions'
 import type { DatabaseSession } from './client'
 import { saveDeployments, saveUnreleased } from './deployments'
-import { saveDetectedLinks } from './detectedLinks'
+import { saveDetectedServices } from './detectedServices'
 import { saveHealth } from './health'
 import { lockProjects, lockServices } from './lockTable'
 import { readProjects } from './projects'
@@ -10,7 +11,6 @@ import { saveDescription } from './repositories'
 import type { RunningStep } from './scans'
 import { finishStep, isStillClaimed } from './scans'
 import { saveSecurity } from './security'
-import { forgetHandledActions, returnHandledActions } from './setAsides'
 
 export async function saveReading(
   database: DatabaseSession,
@@ -41,13 +41,13 @@ export async function saveReading(
     await saveHealth(transaction, repositoryId, reading)
 
     const attachments = await transaction.orm.public.ProjectRepository.where({ repositoryId }).all()
-    let newLinks = 0
-    let missingLinks = 0
+    let newServices = 0
+    let missingServices = 0
 
     for (const { projectId } of attachments) {
-      const changes = await saveDetectedLinks(transaction, { projectId, repositoryId }, reading)
-      newLinks += changes.newLinks
-      missingLinks += changes.missingLinks
+      const changes = await saveDetectedServices(transaction, { projectId, repositoryId }, reading)
+      newServices += changes.newServices
+      missingServices += changes.missingServices
     }
 
     await repositories.updateFirst({ analyzedCommit: reading.commit })
@@ -70,8 +70,8 @@ export async function saveReading(
         reading.supportEnds === null ||
         reading.pendingFixes === null ||
         reading.environments.some(({ isTruncated }) => isTruncated),
-      newLinks,
-      missingLinks,
+      newServices,
+      missingServices,
       resolvedActions: resolvedIds.length,
       hasNewCode: isKnown && analyzedCommit !== reading.commit,
       hasNewVersion: isKnown && hasOtherVersion,

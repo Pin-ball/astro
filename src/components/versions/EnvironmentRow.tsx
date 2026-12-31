@@ -19,7 +19,7 @@ export function EnvironmentRow({ environment, isUpToDate, isOnlineHidden }: Envi
     <CardRow>
       <div className="grid min-w-0 flex-1 gap-0.5">
         <span className="font-medium wrap-anywhere">
-          {online?.address ? <ExternalLink href={online.address}>{name}</ExternalLink> : name}
+          {online?.url ? <ExternalLink href={online.url}>{name}</ExternalLink> : name}
         </span>
         {!isOnlineHidden && (
           <DeploymentLine

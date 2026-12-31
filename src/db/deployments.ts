@@ -104,13 +104,13 @@ export function describeDeployedRepository({
     lastCommit: analyzedCommit,
     environments: groupDeployments(
       deployments.map(
-        ({ environment, isProduction, commit, commitUrl, status, address, deployedAt }) => ({
+        ({ environment, isProduction, commit, commitUrl, status, url, deployedAt }) => ({
           environment,
           isProduction,
           commit,
           commitUrl,
           status,
-          address,
+          url,
           createdAt: deployedAt,
         }),
       ),

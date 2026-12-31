@@ -22,7 +22,7 @@ export function detectedAddress(text: string | null): string | null {
   }
 }
 
-export function deployedAddress(text: string | null): string | null {
+export function deployedUrl(text: string | null): string | null {
   if (text === null || !URL.canParse(text)) return null
 
   const { origin, pathname } = new URL(text)

@@ -6,7 +6,7 @@ import type {
 } from '@src/connectors/contract'
 import { readDependencies } from '@src/domain/dependencies/readDependencies'
 import type { DeployedEnvironment, Deployment, DeploymentWithUrl } from '@src/domain/deployment'
-import { deployedAddress, detectedText } from '@src/domain/detectedText'
+import { deployedUrl, detectedText } from '@src/domain/detectedText'
 import type { DetectedService, Signal } from '@src/domain/detection/detect'
 import { detect } from '@src/domain/detection/detect'
 import { listFilesToRead } from '@src/domain/detection/repositoryFiles'
@@ -39,7 +39,7 @@ type CodeReading = Pick<
   | 'isCodePartial'
 >
 
-type OnlineDeployment = Deployment & { readonly address: string }
+type OnlineDeployment = Deployment & { readonly url: string }
 
 const EMPTY_CODE: CodeReading = {
   kind: null,
@@ -60,7 +60,7 @@ async function readEnvironments(
   function withCommitUrl(deployment: Deployment): DeploymentWithUrl {
     return {
       ...deployment,
-      address: deployedAddress(deployment.address),
+      url: deployedUrl(deployment.url),
       commitUrl: code.commitUrl(repository, deployment.commit),
     }
   }
@@ -77,9 +77,9 @@ function listOnlineDeployments(
 ): Map<string, OnlineDeployment> {
   return new Map(
     environments.flatMap(({ online }) => {
-      const address = online?.address
+      const url = online?.url
 
-      return online && address ? [[new URL(address).hostname, { ...online, address }]] : []
+      return online && url ? [[new URL(url).hostname, { ...online, url }]] : []
     }),
   )
 }
@@ -127,7 +127,7 @@ async function readCode(
 
     const deployment = onlineDeployments.get(signal.signal)
 
-    return deployment ? [{ ...signal, commit: deployment.commit, url: deployment.address }] : []
+    return deployment ? [{ ...signal, commit: deployment.commit, url: deployment.url }] : []
   }
 
   function toReading({ catalogKey, usage, signals }: DetectedService): ServiceReading[] {

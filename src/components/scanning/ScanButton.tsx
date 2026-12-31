@@ -20,7 +20,7 @@ export function ScanButton({ hasRepositories }: { hasRepositories: boolean }) {
   return (
     <SidebarItem
       label={label}
-      hint={scan?.finishedAt ? ageOf(new Date(scan.finishedAt)) : undefined}
+      hint={scan?.finishedAt ? ageOf(new Date(scan.startedAt)) : undefined}
       icon={<ScanSearch />}
       onClick={start}
     />

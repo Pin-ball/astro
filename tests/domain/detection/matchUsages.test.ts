@@ -48,6 +48,6 @@ describe('matchUsages', () => {
       usages.map((usage) => ({ usage })),
     )
 
-    expect(matches.map(({ linkIds }) => linkIds)).toEqual(expected)
+    expect(matches.map(({ projectServiceIds }) => projectServiceIds)).toEqual(expected)
   })
 })

@@ -192,7 +192,7 @@ describe('GitLab connector', () => {
         online: {
           commit: 'online',
           status: 'succeeded',
-          address: 'https://app.example',
+          url: 'https://app.example',
           createdAt: new Date(CREATED_AT),
         },
         isTruncated: false,
@@ -200,7 +200,7 @@ describe('GitLab connector', () => {
       {
         name: 'review',
         isProduction: false,
-        latest: expect.objectContaining({ status: 'pending', address: null }),
+        latest: expect.objectContaining({ status: 'pending', url: null }),
         online: null,
         isTruncated: false,
       },

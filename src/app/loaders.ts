@@ -1,13 +1,15 @@
 import 'server-only'
 import { requireOwner } from '@src/access/requireOwner'
+import { readActionDecisions } from '@src/db/actionDecisions'
 import { readProjects } from '@src/db/projects'
 import { readDatabaseStatus } from '@src/db/readDatabaseStatus'
 import { readTrackedRepositories } from '@src/db/repositories'
 import { readScan, readScanWindow } from '@src/db/scans'
 import { database } from '@src/db/server'
 import { readServices } from '@src/db/services'
-import { readSetAsides } from '@src/db/setAsides'
 import { readTokenExpiries } from '@src/db/tokens'
+import type { SortedActions } from '@src/domain/actionDecision'
+import { sortOutActions } from '@src/domain/actionDecision'
 import { summarizeByProject } from '@src/domain/actionSummary'
 import { listActions } from '@src/domain/attention'
 import type { ActionNews } from '@src/domain/news'
@@ -19,8 +21,6 @@ import { listPlatformFailures, listRepositoryRows } from '@src/domain/repository
 import type { Scan } from '@src/domain/scan'
 import type { ServiceSummary } from '@src/domain/service'
 import { listUsedServices, summarizeService } from '@src/domain/service'
-import type { SortedActions } from '@src/domain/setAside'
-import { sortOutActions } from '@src/domain/setAside'
 import { listOffers } from '@src/scan/listOffers'
 import { connectors } from '@src/scan/server'
 import { cache } from 'react'
@@ -66,18 +66,18 @@ export const loadLatestScan = cache(async (): Promise<Scan | undefined> => {
 export const loadActions = cache(async (): Promise<LoadedActions> => {
   const { state } = await loadDatabaseStatus()
   if (!database || state !== 'ready') {
-    return { pending: [], setAside: [], foundAgainIds: [], news: new Map() }
+    return { pending: [], decided: [], foundAgainIds: [], news: new Map() }
   }
 
-  const [projects, tokens, setAsides, scan] = await Promise.all([
+  const [projects, tokens, decisions, scan] = await Promise.all([
     loadProjects(),
     readTokenExpiries(database, connectors),
-    readSetAsides(database),
+    readActionDecisions(database),
     readScanWindow(database),
   ])
   const now = new Date()
 
-  const actions = sortOutActions(listActions(projects, tokens, now), setAsides, now)
+  const actions = sortOutActions(listActions(projects, tokens, now), decisions, now)
 
   return { ...actions, news: listNews(actions.pending, scan) }
 })
@@ -101,9 +101,9 @@ export async function loadSearchContent(): Promise<SearchContent> {
   }
 }
 
-export async function loadSetAsideIds(): Promise<string[]> {
-  const { setAside } = await loadActions()
-  return setAside.map(({ action }) => action.id)
+export async function loadDecidedIds(): Promise<string[]> {
+  const { decided } = await loadActions()
+  return decided.map(({ action }) => action.id)
 }
 
 export async function loadRepositoryOffer(): Promise<RepositoryOffer> {

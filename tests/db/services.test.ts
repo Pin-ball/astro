@@ -1,5 +1,5 @@
 import type { Transaction } from '@src/db/client'
-import { linkService } from '@src/db/links'
+import { linkService } from '@src/db/projectServices'
 import type { ManualServiceValues } from '@src/db/services'
 import { readServices, updateService } from '@src/db/services'
 import type { Refusal } from '@src/domain/refusal'

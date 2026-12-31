@@ -1,5 +1,5 @@
 import type { Transaction } from '@src/db/client'
-import { linkService, recordRejection, updateLink } from '@src/db/links'
+import { linkService, recordRejection, updateLink } from '@src/db/projectServices'
 import { readProjects, updateProject } from '@src/db/projects'
 import type { Deployment } from '@src/domain/deployment'
 import type { ProjectLink } from '@src/domain/project'
@@ -24,7 +24,7 @@ async function findLink(transaction: Transaction, serviceName: string): Promise<
 
 async function isMissing(transaction: Transaction, serviceName: string): Promise<boolean> {
   const { id } = await findLink(transaction, serviceName)
-  const link = await transaction.orm.public.Link.where({ id }).firstOrThrow()
+  const link = await transaction.orm.public.ProjectService.where({ id }).firstOrThrow()
 
   return link.missingSince !== null
 }
@@ -184,11 +184,11 @@ describe('next scans', () => {
       repository.files = { '.env.example': 'BREVO_API_KEY=' }
       const comeback = await readStep(transaction, await rescan())
 
-      expect(disappearance).toMatchObject({ newLinks: 0, missingLinks: 1, hasNewCode: true })
+      expect(disappearance).toMatchObject({ newServices: 0, missingServices: 1, hasNewCode: true })
       expect(evidence).toMatchObject([{ signal: 'BREVO_API_KEY', commit: 'first' }])
       expect(wasMissing).toBe(true)
-      expect(quietScan).toMatchObject({ newLinks: 0, missingLinks: 0, hasNewCode: false })
-      expect(comeback).toMatchObject({ newLinks: 1, missingLinks: 0 })
+      expect(quietScan).toMatchObject({ newServices: 0, missingServices: 0, hasNewCode: false })
+      expect(comeback).toMatchObject({ newServices: 1, missingServices: 0 })
       expect(await isMissing(transaction, 'Brevo')).toBe(false)
     }),
   )
@@ -204,7 +204,7 @@ describe('next scans', () => {
       Object.assign(repository, change)
       const step = await readStep(transaction, await rescan())
 
-      expect(step).toMatchObject({ state: 'done', isPartial: true, missingLinks: 0 })
+      expect(step).toMatchObject({ state: 'done', isPartial: true, missingServices: 0 })
       expect(await isMissing(transaction, 'Brevo')).toBe(false)
     })(),
   )
@@ -314,7 +314,7 @@ describe('next scans', () => {
         { commit: 'broken', status: 'failed' },
         { commit: 'online', status: 'succeeded' },
       ])
-      expect(failure).toMatchObject({ isPartial: true, hasNewVersion: false, missingLinks: 0 })
+      expect(failure).toMatchObject({ isPartial: true, hasNewVersion: false, missingServices: 0 })
       expect(wasMissing).toBe(false)
       expect(recovery).toMatchObject({ isPartial: false, hasNewVersion: true })
     }),
@@ -486,8 +486,8 @@ describe('secrets', () => {
             [`${SECRET}/vercel.json`]: SECRET,
             'package.json': `{ "dependencies": { "stripe": "${SECRET}" } }`,
           },
-          environments: leaks.map((address, index) => {
-            const deployment = { ...DEPLOYMENT, address }
+          environments: leaks.map((url, index) => {
+            const deployment = { ...DEPLOYMENT, url }
             return { ...PRODUCTION, name: `${index}`, latest: deployment, online: deployment }
           }),
           comparison: {
@@ -503,7 +503,7 @@ describe('secrets', () => {
       const rows = await Promise.all([
         tables.Project.all(),
         tables.Service.all(),
-        tables.Link.all(),
+        tables.ProjectService.all(),
         tables.Repository.all(),
         tables.Evidence.all(),
         tables.Deployment.all(),

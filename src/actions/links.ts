@@ -1,7 +1,7 @@
 'use server'
 
 import { requireOwner } from '@src/access/requireOwner'
-import { clearRejection, linkService, recordRejection, updateLink } from '@src/db/links'
+import { clearRejection, linkService, recordRejection, updateLink } from '@src/db/projectServices'
 import { z } from 'zod'
 import { ENVIRONMENT, ID, TEXT, USAGE } from './fields'
 import type { ActionResult } from './result'

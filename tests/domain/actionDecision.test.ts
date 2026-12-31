@@ -1,7 +1,7 @@
+import type { ActionDecision } from '@src/domain/actionDecision'
+import { sortOutActions } from '@src/domain/actionDecision'
 import type { Level } from '@src/domain/attention'
 import { listActions } from '@src/domain/attention'
-import type { SetAside } from '@src/domain/setAside'
-import { sortOutActions } from '@src/domain/setAside'
 import { expect, it } from 'vitest'
 import { createProject } from './graph/graphFixtures'
 import { createKnownAdvisory, createRepository, createVulnerablePackage } from './securityFixtures'
@@ -17,7 +17,7 @@ const OVERDUE = { until: NOW, reason: null, handledAt: null }
 const IGNORED = { until: null, reason: 'acceptedRisk', handledAt: null } as const
 const HANDLED = { until: null, reason: null, handledAt: NOW }
 
-it.each<[string, Pick<SetAside, 'until' | 'reason' | 'handledAt'>, Level, boolean]>([
+it.each<[string, Pick<ActionDecision, 'until' | 'reason' | 'handledAt'>, Level, boolean]>([
   ['postponed', POSTPONED, 'high', true],
   ['postponed until now', OVERDUE, 'high', false],
   ['postponed, now worse', POSTPONED, 'moderate', false],
@@ -25,13 +25,13 @@ it.each<[string, Pick<SetAside, 'until' | 'reason' | 'handledAt'>, Level, boolea
   ['ignored, now milder', IGNORED, 'critical', true],
   ['ignored, now worse', IGNORED, 'moderate', false],
   ['handled', HANDLED, 'high', true],
-])('%s', (_case, outcome, level, isSetAside) => {
-  const setAsides = [
+])('%s', (_case, outcome, level, isDecided) => {
+  const decisions = [
     { actionId: 'tokenExpiry~github', level, knownAdvisories: [], isFoundAgain: false, ...outcome },
   ]
-  const { pending, setAside } = sortOutActions(HIGH_ACTIONS, setAsides, NOW)
+  const { pending, decided } = sortOutActions(HIGH_ACTIONS, decisions, NOW)
 
-  expect([pending.length, setAside.length]).toEqual(isSetAside ? [0, 1] : [1, 0])
+  expect([pending.length, decided.length]).toEqual(isDecided ? [0, 1] : [1, 0])
 })
 
 it.each([
@@ -39,15 +39,15 @@ it.each([
   ['ignored, one flaw fixed since', ['GHSA-a', 'GHSA-b', 'GHSA-c'], IGNORED, true],
   ['ignored, a new flaw at the same level', ['GHSA-a'], IGNORED, false],
   ['postponed, a new flaw at the same level', ['GHSA-a'], POSTPONED, true],
-])('%s', (_case, knownAdvisories, outcome, isSetAside) => {
+])('%s', (_case, knownAdvisories, outcome, isDecided) => {
   const advisories = ['GHSA-a', 'GHSA-b'].map((id) => createKnownAdvisory({ id }))
-  const vulnerablePackages = [createVulnerablePackage({ path: ['ws'], advisories })]
+  const vulnerablePackages = [createVulnerablePackage({ dependencyPath: ['ws'], advisories })]
   const project = createProject({
     name: 'app',
     repositories: [createRepository({ vulnerablePackages })],
   })
   const actions = listActions([project], [], NOW)
-  const setAsides = [
+  const decisions = [
     {
       actionId: 'dependencyUpdate~ws',
       level: 'critical',
@@ -57,11 +57,11 @@ it.each([
     } as const,
   ]
 
-  expect(sortOutActions(actions, setAsides, NOW).setAside).toHaveLength(isSetAside ? 1 : 0)
+  expect(sortOutActions(actions, decisions, NOW).decided).toHaveLength(isDecided ? 1 : 0)
 })
 
 it('brings back a handled action that a scan found again, and says so', () => {
-  const setAside = {
+  const decision = {
     actionId: 'tokenExpiry~github',
     level: 'high',
     knownAdvisories: [],
@@ -69,9 +69,9 @@ it('brings back a handled action that a scan found again, and says so', () => {
     ...HANDLED,
   } as const
 
-  expect(sortOutActions(HIGH_ACTIONS, [setAside], NOW)).toMatchObject({
+  expect(sortOutActions(HIGH_ACTIONS, [decision], NOW)).toMatchObject({
     pending: [{ id: 'tokenExpiry~github' }],
-    setAside: [],
+    decided: [],
     foundAgainIds: ['tokenExpiry~github'],
   })
 })

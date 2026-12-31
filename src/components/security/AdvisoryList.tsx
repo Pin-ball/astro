@@ -6,8 +6,8 @@ import { SeverityDot } from './SeverityDot'
 
 export function AdvisoryList({ alert }: { alert: PackageAlert }) {
   const t = useTranslations('Security')
-  const { name, path, advisories } = alert
-  const intermediates = path.slice(1, -1)
+  const { name, dependencyPath, advisories } = alert
+  const intermediates = dependencyPath.slice(1, -1)
 
   return (
     <div className="grid gap-2 text-[13px] leading-5">

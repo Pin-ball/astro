@@ -26,7 +26,7 @@ describe('readProjects', () => {
       const projectId = await createNamedProject(transaction, 'astro')
       const repositoryId = await attachRepository(transaction, projectId)
       const service = await transaction.orm.public.Service.create({ catalogKey: 'brevo' })
-      const link = await transaction.orm.public.Link.create({
+      const link = await transaction.orm.public.ProjectService.create({
         projectId,
         serviceId: service.id,
         detectionKey: 'brevo:email',
@@ -39,7 +39,7 @@ describe('readProjects', () => {
         signal: 'BREVO_API_KEY',
         url: 'https://gitlab.example/owner/astro/-/blob/c07be11/.env.example#L4',
       }
-      const row = { ...evidence, linkId: link.id, repositoryId }
+      const row = { ...evidence, projectServiceId: link.id, repositoryId }
       await transaction.orm.public.Evidence.create({ ...row, line: 9, signal: 'BREVO_SENDER' })
       await transaction.orm.public.Evidence.create(row)
 
@@ -197,7 +197,7 @@ describe('updateProject', () => {
         {
           name: 'astro',
           state: 'archived',
-          repositories: [{ fullName: 'owner/astro', path: '' }],
+          repositories: [{ fullName: 'owner/astro', folder: '' }],
         },
       ])
     }),

@@ -17,7 +17,7 @@ export type FakeRepository = RemoteRepository & {
 export const DEPLOYMENT: Deployment = {
   commit: 'online',
   status: 'succeeded',
-  address: 'https://app-1a2b.vercel.app',
+  url: 'https://app-1a2b.vercel.app',
   createdAt: new Date('2026-12-01T10:00:00Z'),
 }
 

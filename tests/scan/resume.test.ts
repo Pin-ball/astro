@@ -1,6 +1,7 @@
 import type { Transaction } from '@src/db/client'
+import { readProjects } from '@src/db/projects'
 import { saveReading } from '@src/db/saveReading'
-import { claimStep, readScan, startScan } from '@src/db/scans'
+import { claimStep, readScan, readScanWindow, rescanProjects, startScan } from '@src/db/scans'
 import { runStep } from '@src/scan/runStep'
 import { trackRepositories } from '@src/scan/trackRepositories'
 import { describe, expect, it } from 'vitest'
@@ -69,6 +70,85 @@ describe('startScan', () => {
   )
 })
 
+describe('rescanProjects', () => {
+  const SOURCES = { connectors: CONNECTORS, security: SAFE }
+
+  async function runSteps(transaction: Transaction, scanId: string): Promise<void> {
+    while (await runStep(transaction, SOURCES, scanId));
+  }
+
+  async function scanTwoProjects(transaction: Transaction) {
+    await track(transaction, ['1', '2'])
+    await runSteps(transaction, await startScan(transaction))
+    const scanId = await startScan(transaction)
+    await runSteps(transaction, scanId)
+    const projects = await readProjects(transaction)
+    const [project] = projects.filter(({ repositories }) =>
+      repositories.some(({ fullName }) => fullName === 'owner/app'),
+    )
+    if (!project) throw new Error('Expected a project')
+
+    return { scanId, project }
+  }
+
+  it(
+    'reads again the repositories of a project only, within the latest scan',
+    inRolledBackTransaction(async (transaction) => {
+      const { scanId, project } = await scanTwoProjects(transaction)
+      const before = await listSteps(transaction, scanId)
+      const windowBefore = await readScanWindow(transaction)
+      if (!windowBefore) throw new Error('Expected two scans')
+
+      const rescan = await rescanProjects(transaction, [project.id])
+      const reopened = await readScan(transaction)
+      await runSteps(transaction, scanId)
+      const after = await listSteps(transaction, scanId)
+
+      expect(rescan).toEqual({ scanId, repositoryIds: [project.repositories[0]?.id] })
+      expect(reopened).toMatchObject({ id: scanId, finishedAt: null })
+      expect(reopened?.steps.map(({ state }) => state).toSorted()).toEqual(['done', 'pending'])
+      expect(after).toHaveLength(2)
+      expect(after).toContainEqual(
+        before.find(({ repository }) => repository.fullName === 'owner/web'),
+      )
+      expect(after.map(({ state }) => state)).toEqual(['done', 'done'])
+      expect(await readScanWindow(transaction)).toEqual({
+        ...windowBefore,
+        finishedAt: expect.any(Date),
+      })
+      expect(await readScan(transaction)).toMatchObject({ finishedAt: expect.any(String) })
+    }),
+  )
+
+  it(
+    'joins an interrupted scan, and lets a running step finish',
+    inRolledBackTransaction(async (transaction) => {
+      const { project } = await scanTwoProjects(transaction)
+      const scanId = await startScan(transaction)
+      const running = await claimStep(transaction, scanId)
+      const rescan = await rescanProjects(transaction, [project.id])
+      const steps = await listSteps(transaction, scanId)
+
+      expect(running?.repository.fullName).toBe('owner/app')
+      expect(rescan.scanId).toBe(scanId)
+      expect(steps).toHaveLength(2)
+      expect(steps).toContainEqual(expect.objectContaining({ id: running?.id, state: 'running' }))
+    }),
+  )
+
+  it(
+    'refuses a project without tracked repository',
+    inRolledBackTransaction(async (transaction) => {
+      const { project } = await scanTwoProjects(transaction)
+      await track(transaction, ['2'])
+
+      await expect(rescanProjects(transaction, [project.id])).rejects.toMatchObject({
+        refusal: 'repository-missing',
+      })
+    }),
+  )
+})
+
 describe('readScan', () => {
   it(
     'reads the latest scan, and knows the first one',
@@ -84,7 +164,7 @@ describe('readScan', () => {
       expect(await readScan(transaction, firstId)).toMatchObject({
         id: firstId,
         finishedAt: expect.any(String),
-        steps: [{ state: 'done', newLinks: 1 }],
+        steps: [{ state: 'done', newServices: 1 }],
       })
     }),
   )

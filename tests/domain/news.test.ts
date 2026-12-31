@@ -18,7 +18,7 @@ function vulnerableProject(id: string, detections: Readonly<Record<string, Date>
   const advisories = Object.entries(detections).map(([advisory, detectedAt]) =>
     createKnownAdvisory({ id: advisory, detectedAt }),
   )
-  const vulnerablePackages = [createVulnerablePackage({ path: ['ws'], advisories })]
+  const vulnerablePackages = [createVulnerablePackage({ dependencyPath: ['ws'], advisories })]
 
   return {
     ...createProject({ name: id, repositories: [createRepository({ vulnerablePackages })] }),

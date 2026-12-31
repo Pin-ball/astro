@@ -5,13 +5,13 @@ import { PATHS } from '@src/paths'
 import { ChevronDown } from 'lucide-react'
 import { useSelectedLayoutSegment } from 'next/navigation'
 
-type SetAsideListProps = {
+type DecidedListProps = {
   readonly title: string
   readonly items: readonly ListItem[]
   readonly isSearched: boolean
 }
 
-export function SetAsideList({ title, items, isSearched }: SetAsideListProps) {
+export function DecidedList({ title, items, isSearched }: DecidedListProps) {
   const segment = useSelectedLayoutSegment()
   if (items.length === 0) return null
 

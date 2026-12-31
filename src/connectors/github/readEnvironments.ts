@@ -1,4 +1,4 @@
-import { collectProductionFirst, httpsAddress, MAX_ENVIRONMENTS } from '@src/connectors/deployments'
+import { collectProductionFirst, httpsUrl, MAX_ENVIRONMENTS } from '@src/connectors/deployments'
 import type { RequestAccess } from '@src/connectors/request'
 import { requestJson, requestPages } from '@src/connectors/request'
 import type { DeployedEnvironment, Deployment, DeploymentStatus } from '@src/domain/deployment'
@@ -46,7 +46,7 @@ async function readDeployment(
   return {
     commit: sha,
     status: status ? STATUSES[status.state] : 'pending',
-    address: httpsAddress(status?.environment_url),
+    url: httpsUrl(status?.environment_url),
     createdAt: created_at,
   }
 }

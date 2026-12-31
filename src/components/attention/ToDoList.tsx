@@ -8,7 +8,7 @@ import { ACTION_ENVIRONMENTS, compareLevels, LEVELS } from '@src/domain/attentio
 import { compareNames } from '@src/domain/compareNames'
 import { useTranslations } from 'next-intl'
 import { Fragment } from 'react'
-import { SetAsideList } from './SetAsideList'
+import { DecidedList } from './DecidedList'
 
 type ToDoItem = ListItem & {
   readonly level: Level
@@ -19,10 +19,10 @@ type ToDoItem = ListItem & {
 
 type ToDoListProps = {
   readonly items: readonly ToDoItem[]
-  readonly setAsideItems: readonly ToDoItem[]
+  readonly decidedItems: readonly ToDoItem[]
 }
 
-export function ToDoList({ items, setAsideItems }: ToDoListProps) {
+export function ToDoList({ items, decidedItems }: ToDoListProps) {
   const t = useTranslations()
   const projects = new Map(
     items.flatMap((item) => item.projects).map((project) => [project.id, project]),
@@ -80,15 +80,15 @@ export function ToDoList({ items, setAsideItems }: ToDoListProps) {
       ]}
       badgeOf={({ level }, sort) => sort.key !== 'level' && <SeverityTag severity={level} />}
       secondary={{
-        items: setAsideItems,
+        items: decidedItems,
         render: (visibleItems, isSearched) => (
           <Fragment key={String(isSearched)}>
-            <SetAsideList
+            <DecidedList
               title={t('SetAside.handledTitle')}
               items={visibleItems.filter(({ isHandled }) => isHandled)}
               isSearched={isSearched}
             />
-            <SetAsideList
+            <DecidedList
               title={t('SetAside.title')}
               items={visibleItems.filter(({ isHandled }) => !isHandled)}
               isSearched={isSearched}

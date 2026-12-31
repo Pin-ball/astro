@@ -1,15 +1,15 @@
 import { AdvisoryCount } from '@src/components/security/AdvisoryCount'
 import { Tile } from '@src/components/ui/Tile'
+import type { ActionDecision, SortedActions } from '@src/domain/actionDecision'
 import type { RequiredAction } from '@src/domain/attention'
 import { environmentOf, listKeywords, packagesOf, projectsOf } from '@src/domain/attention'
 import type { ActionNews } from '@src/domain/news'
 import { countAdvisories } from '@src/domain/security'
-import type { SetAside, SortedActions } from '@src/domain/setAside'
 import { useTranslations } from 'next-intl'
 import { DevelopmentTag } from './DevelopmentTag'
 import { ToDoList } from './ToDoList'
 import { useActionDescription } from './useActionDescription'
-import { useSetAsideDescription } from './useSetAsideDescription'
+import { useDecisionDescription } from './useDecisionDescription'
 
 const MAX_NAMED_PROJECTS = 3
 
@@ -17,15 +17,10 @@ type ToDoPaneProps = SortedActions & {
   readonly news: ReadonlyMap<string, ActionNews>
 }
 
-export function ToDoPane({
-  pending,
-  setAside: setAsideActions,
-  foundAgainIds,
-  news,
-}: ToDoPaneProps) {
+export function ToDoPane({ pending, decided, foundAgainIds, news }: ToDoPaneProps) {
   const t = useTranslations()
   const describeAction = useActionDescription()
-  const describeSetAside = useSetAsideDescription()
+  const describeDecision = useDecisionDescription()
 
   function describePlace(names: readonly string[]): string {
     return names.length > MAX_NAMED_PROJECTS
@@ -44,14 +39,14 @@ export function ToDoPane({
       : t('ToDo.newFlaws', { count: actionNews.count })
   }
 
-  function createItem(action: RequiredAction, setAside?: SetAside) {
+  function createItem(action: RequiredAction, decision?: ActionDecision) {
     const { icon, title, detail } = describeAction(action)
     const projects = projectsOf(action).map(({ id, name }) => ({ id, name }))
     const names = projects.map(({ name }) => name)
     const place = describePlace(names)
     const environment = environmentOf(action)
     const status = describeStatus(action.id)
-    const summary = setAside ? describeSetAside(setAside) : detail
+    const summary = decision ? describeDecision(decision) : detail
 
     return {
       id: action.id,
@@ -75,14 +70,14 @@ export function ToDoPane({
       ),
       environment,
       projects,
-      isHandled: setAside !== undefined && setAside.handledAt !== null,
+      isHandled: decision !== undefined && decision.handledAt !== null,
     }
   }
 
   return (
     <ToDoList
       items={pending.map((action) => createItem(action))}
-      setAsideItems={setAsideActions.map(({ action, setAside }) => createItem(action, setAside))}
+      decidedItems={decided.map(({ action, decision }) => createItem(action, decision))}
     />
   )
 }

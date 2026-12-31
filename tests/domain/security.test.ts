@@ -90,10 +90,14 @@ it('shows once what two repositories share, in production first', () => {
 it('groups packages by the dependency that installs them, the worst then the largest first', () => {
   const high = [createKnownAdvisory({ severity: 'high' })]
   const vulnerablePackages = [
-    createVulnerablePackage({ name: 'qs', path: ['express', 'qs'], advisories: high }),
-    createVulnerablePackage({ name: 'send', path: ['express', 'send'], advisories: high }),
-    createVulnerablePackage({ name: 'axios', path: ['axios'], advisories: high }),
-    createVulnerablePackage({ name: 'tar', path: ['sharp', 'tar'] }),
+    createVulnerablePackage({ name: 'qs', dependencyPath: ['express', 'qs'], advisories: high }),
+    createVulnerablePackage({
+      name: 'send',
+      dependencyPath: ['express', 'send'],
+      advisories: high,
+    }),
+    createVulnerablePackage({ name: 'axios', dependencyPath: ['axios'], advisories: high }),
+    createVulnerablePackage({ name: 'tar', dependencyPath: ['sharp', 'tar'] }),
   ]
 
   const { production } = describeSecurity(
@@ -113,9 +117,13 @@ it('counts once an advisory shared by two versions of a package', () => {
   const low = createKnownAdvisory({ id: 'low', severity: 'low' })
   const high = createKnownAdvisory({ id: 'high', severity: 'high' })
   const vulnerablePackages = [
-    createVulnerablePackage({ path: ['app', 'ws'], advisories: [low, high] }),
-    createVulnerablePackage({ version: '2.0.0', path: ['app', 'ws'], advisories: [high] }),
-    createVulnerablePackage({ name: 'tar', path: ['app', 'tar'], advisories: [high] }),
+    createVulnerablePackage({ dependencyPath: ['app', 'ws'], advisories: [low, high] }),
+    createVulnerablePackage({
+      version: '2.0.0',
+      dependencyPath: ['app', 'ws'],
+      advisories: [high],
+    }),
+    createVulnerablePackage({ name: 'tar', dependencyPath: ['app', 'tar'], advisories: [high] }),
   ]
 
   const { production } = describeSecurity(

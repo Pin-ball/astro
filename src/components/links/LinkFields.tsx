@@ -1,7 +1,7 @@
 import { SelectField } from '@src/components/ui/SelectField'
 import type { SelectOption } from '@src/components/ui/SelectOptions'
 import { TextField } from '@src/components/ui/TextField'
-import { LINK_ENVIRONMENTS } from '@src/domain/link'
+import { SERVICE_ENVIRONMENTS } from '@src/domain/projectService'
 import { CircleQuestionMark, LayoutGrid, Rocket } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { Ref } from 'react'
@@ -44,7 +44,7 @@ export function LinkFields({
       />
       <SelectField
         label={t('Links.environment')}
-        options={LINK_ENVIRONMENTS.map((environment) => ({
+        options={SERVICE_ENVIRONMENTS.map((environment) => ({
           value: environment,
           label: t(`Environments.${environment}`),
           icon: ENVIRONMENT_ICONS[environment],

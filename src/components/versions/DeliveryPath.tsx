@@ -22,7 +22,7 @@ export function DeliveryPath({ project }: { project: Project }) {
   )
   const production = findProduction(environments.map(({ environment }) => environment))
   const online = production?.online
-  const siteUrl = address.value ? `https://${address.value}` : online?.address
+  const siteUrl = address.value ? `https://${address.value}` : online?.url
   const detailedEnvironments = environments.filter(
     ({ environment }) => environment !== production || hasFailedOrPendingDeployment(environment),
   )
@@ -38,13 +38,13 @@ export function DeliveryPath({ project }: { project: Project }) {
               aria-label={t('Versions.title')}
               className="divide-divider flex divide-x @max-[720px]:flex-col @max-[720px]:divide-x-0 @max-[720px]:divide-y"
             >
-              {repositories.map(({ id: repositoryId, fullName, path }) => {
+              {repositories.map(({ id: repositoryId, fullName, folder }) => {
                 const url = repositoryUrl(project, fullName)
-                const name = path ? `${fullName}/${path}` : fullName
+                const name = folder ? `${fullName}/${folder}` : fullName
 
                 return (
                   <DeliveryStep
-                    key={`${repositoryId}/${path}`}
+                    key={`${repositoryId}/${folder}`}
                     icon={<GitBranch />}
                     label={t('Usages.repository')}
                   >

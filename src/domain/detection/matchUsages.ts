@@ -11,7 +11,7 @@ type UsageReading = { readonly usage: Usage | null }
 
 export type LinkMatch<Reading extends UsageReading> = {
   readonly reading: Reading
-  readonly linkIds: readonly string[]
+  readonly projectServiceIds: readonly string[]
 }
 
 function isOpen({ isManual, detectedUsage }: LinkUsage): boolean {
@@ -39,7 +39,7 @@ export function matchUsages<Reading extends UsageReading>(
   const matches: LinkMatch<Reading>[] = []
   for (const { reading, links: directLinks } of directMatches) {
     const chosenLinks = directLinks.length > 0 ? directLinks : freeOpenLinks.splice(0, 1)
-    matches.push({ reading, linkIds: chosenLinks.map(({ id }) => id) })
+    matches.push({ reading, projectServiceIds: chosenLinks.map(({ id }) => id) })
   }
 
   return matches

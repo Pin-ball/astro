@@ -11,8 +11,8 @@ export function useStepSummary(): (step: ScanStep) => string {
 
     const changes = [
       step.resolvedActions > 0 && t('step.resolvedActions', { count: step.resolvedActions }),
-      step.newLinks > 0 && t('step.newLinks', { count: step.newLinks }),
-      step.missingLinks > 0 && t('step.missingLinks', { count: step.missingLinks }),
+      step.newServices > 0 && t('step.newServices', { count: step.newServices }),
+      step.missingServices > 0 && t('step.missingServices', { count: step.missingServices }),
       step.hasNewCode && t('step.newCode'),
       step.hasNewVersion && t('step.newVersion'),
       step.isPartial && t('step.partial'),

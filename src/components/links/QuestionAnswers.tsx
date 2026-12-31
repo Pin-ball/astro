@@ -41,7 +41,7 @@ export function QuestionAnswers({ question, links, selectRef, onOther }: Questio
     const link = links.find(({ id }) => id === value)
     if (!link) return
 
-    send(() => attachVariable({ id: question.id, linkId: value }), {
+    send(() => attachVariable({ id: question.id, projectServiceId: value }), {
       onDone: () =>
         notify(
           t('Questions.linked', { variable: question.signal, service: link.service.name }),

@@ -1,9 +1,9 @@
 import type { ActionSummary } from './actionSummary'
 import { compareNames } from './compareNames'
 import type { DeployedRepository } from './deployment'
-import type { Link } from './link'
-import { activeLinks } from './link'
 import type { ProjectColor, ProjectKind, ProjectLook } from './projectLook'
+import type { ProjectService } from './projectService'
+import { activeLinks } from './projectService'
 import type { ProjectState } from './projectState'
 import { PROJECT_STATES } from './projectState'
 import type { RepositoryHealth } from './repositoryHealth'
@@ -31,7 +31,7 @@ export type EvidenceGroup = Pick<Evidence, 'kind' | 'file'> & {
   readonly items: readonly Evidence[]
 }
 
-export type ProjectLink = Link & {
+export type ProjectLink = ProjectService & {
   readonly service: ServiceDescription & { readonly id: string }
   readonly evidence: readonly Evidence[]
 }
@@ -44,7 +44,8 @@ export type ProjectRepository = DeployedRepository &
   RepositoryHealth & {
     readonly id: string
     readonly fullName: string
-    readonly path: string
+    readonly folder: string
+    readonly isTracked: boolean
     readonly security: RepositorySecurity
   }
 
@@ -85,6 +86,10 @@ export function findServiceName(
   const link = activeLinks(links).find(({ usage }) => usage.value === chosenUsage)
 
   return link?.service.name ?? null
+}
+
+export function isScannable({ repositories }: Pick<Project, 'repositories'>): boolean {
+  return repositories.some(({ isTracked }) => isTracked)
 }
 
 export function isHosted(project: Pick<Project, 'links'>): boolean {

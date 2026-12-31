@@ -2,8 +2,8 @@ export const MAX_ENVIRONMENTS = 5
 
 const MAX_PAGES = 5
 
-export function httpsAddress(address: string | null | undefined): string | null {
-  return address?.startsWith('https://') ? address : null
+export function httpsUrl(url: string | null | undefined): string | null {
+  return url?.startsWith('https://') ? url : null
 }
 
 export async function collectProductionFirst<Item>(

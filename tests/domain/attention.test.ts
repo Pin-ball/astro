@@ -14,7 +14,7 @@ function createEnvironment(status: DeploymentStatus, isProduction = true): LiveE
     commit: 'abc',
     commitUrl: 'https://code.example/abc',
     status,
-    address: null,
+    url: null,
     createdAt: NOW,
   }
 
@@ -117,7 +117,7 @@ describe('repositories', () => {
 describe('flaws', () => {
   it('makes one action of a dependency and its packages, with the commands that fix them', () => {
     const packages = ['ws', 'qs'].map((name) =>
-      createVulnerablePackage({ name, path: ['express', name] }),
+      createVulnerablePackage({ name, dependencyPath: ['express', name] }),
     )
     const project = createProject({
       name: 'app',
@@ -143,7 +143,7 @@ describe('flaws', () => {
             vulnerablePackages: [
               createVulnerablePackage({
                 name: '@scope/ws',
-                path: ['@scope/ws'],
+                dependencyPath: ['@scope/ws'],
                 advisories: [createKnownAdvisory({ severity })],
               }),
             ],
@@ -175,8 +175,8 @@ describe('flaws', () => {
 
   it('puts production first at the same level, even in a paused project', () => {
     const vulnerablePackages = [
-      createVulnerablePackage({ name: 'a', path: ['a'], isProduction: false }),
-      createVulnerablePackage({ name: 'b', path: ['b'] }),
+      createVulnerablePackage({ name: 'a', dependencyPath: ['a'], isProduction: false }),
+      createVulnerablePackage({ name: 'b', dependencyPath: ['b'] }),
     ]
     const actions = listActions(
       [projectWith(createRepository({ vulnerablePackages }), 'paused')],

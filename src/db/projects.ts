@@ -1,9 +1,9 @@
-import { resolveLink } from '@src/domain/link'
 import type { Project } from '@src/domain/project'
 import { parseProjectAddress } from '@src/domain/projectAddress'
 import type { ProjectColor, ProjectKind } from '@src/domain/projectLook'
 import { chooseProjectColor } from '@src/domain/projectLook'
 import { projectNameRefusal } from '@src/domain/projectName'
+import { resolveProjectService } from '@src/domain/projectService'
 import type { ProjectState } from '@src/domain/projectState'
 import { RefusalError } from '@src/domain/refusal'
 import { manualText, manualValue, newManualText, resolveField } from '@src/domain/resolveField'
@@ -45,8 +45,8 @@ async function refuseUnavailableName(
 }
 
 export async function readProjects(database: DatabaseSession): Promise<Project[]> {
-  const projects = await database.orm.public.Project.include('links', (links) =>
-    links
+  const projects = await database.orm.public.Project.include('services', (services) =>
+    services
       .orderBy([(link) => link.createdAt.asc(), (link) => link.id.asc()])
       .include('service')
       .include('evidence', (evidence) =>
@@ -71,7 +71,7 @@ export async function readProjects(database: DatabaseSession): Promise<Project[]
       ),
     )
     .include('questions', (questions) =>
-      questions.orderBy((question) => question.variable.asc()).include('link'),
+      questions.orderBy((question) => question.variable.asc()).include('projectService'),
     )
     .orderBy((project) => project.name.asc())
     .all()
@@ -85,13 +85,14 @@ export async function readProjects(database: DatabaseSession): Promise<Project[]
     description: resolveField(project.detectedDescription, project.manualDescription),
     address: resolveField(project.detectedAddress, project.manualAddress),
     repositories: project.repositories
-      .flatMap(({ repository, path }) =>
+      .flatMap(({ repository, folder }) =>
         repository
           ? [
               {
                 id: repository.id,
                 fullName: repository.fullName,
-                path,
+                folder,
+                isTracked: repository.isTracked,
                 ...describeDeployedRepository(repository),
                 ...describeHealth(repository),
                 security: describeRepositorySecurity(repository),
@@ -101,10 +102,11 @@ export async function readProjects(database: DatabaseSession): Promise<Project[]
       )
       .toSorted(
         (first, second) =>
-          first.fullName.localeCompare(second.fullName) || first.path.localeCompare(second.path),
+          first.fullName.localeCompare(second.fullName) ||
+          first.folder.localeCompare(second.folder),
       ),
-    links: project.links.map((link) => ({
-      ...resolveLink(link),
+    links: project.services.map((link) => ({
+      ...resolveProjectService(link),
       service: { id: link.service.id, ...describeService(link.service) },
       evidence: link.evidence.map(({ id, repository, commit, file, line, kind, signal, url }) => ({
         id,
@@ -117,13 +119,13 @@ export async function readProjects(database: DatabaseSession): Promise<Project[]
         url,
         questionId:
           project.questions.find(
-            ({ linkId, variable }) =>
-              kind === 'variable' && linkId === link.id && variable === signal,
+            ({ projectServiceId, variable }) =>
+              kind === 'variable' && projectServiceId === link.id && variable === signal,
           )?.id ?? null,
       })),
     })),
     questions: project.questions
-      .filter(({ link }) => !isAnswered(link))
+      .filter(({ projectService }) => !isAnswered(projectService))
       .map(({ id, variable, file, line, url, dismissedAt }) => ({
         id,
         kind: 'variable',

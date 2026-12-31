@@ -23,7 +23,7 @@ function deploy(values: Partial<RecordedDeployment>): RecordedDeployment {
     commit: 'first',
     commitUrl: 'https://code.example/first',
     status: 'succeeded',
-    address: null,
+    url: null,
     createdAt: FIRST_DAY,
     ...values,
   }

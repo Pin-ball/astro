@@ -6,7 +6,7 @@ import { answerRequests } from './answerRequests'
 const API_URL = 'https://api.osv.dev/v1'
 
 function install(name: string, version: string): InstalledPackage {
-  return { manager: 'npm', name, version, isProduction: true, path: [name] }
+  return { manager: 'npm', name, version, isProduction: true, dependencyPath: [name] }
 }
 
 function advise(id: string, name: string, fixedVersions: readonly string[], severity?: string) {

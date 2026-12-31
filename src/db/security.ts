@@ -8,11 +8,11 @@ import { compareRows } from './compareRows'
 type VulnerabilityRow = Omit<VulnerablePackage, 'name' | 'advisories'> &
   Omit<Advisory, 'id'> & {
     readonly package: string
-    readonly advisory: string
+    readonly advisoryId: string
   }
 
-type ScopedRow = Omit<VulnerabilityRow, 'path'> & {
-  readonly path: string[]
+type ScopedRow = Omit<VulnerabilityRow, 'dependencyPath'> & {
+  readonly dependencyPath: string[]
   readonly repositoryId: string
   readonly isPendingFix: boolean
 }
@@ -35,7 +35,7 @@ function toRows({ name, advisories, ...installed }: VulnerablePackage): Vulnerab
     ...installed,
     ...advisory,
     package: name,
-    advisory: id,
+    advisoryId: id,
   }))
 }
 
@@ -43,9 +43,9 @@ function vulnerabilityKey({
   isPendingFix,
   package: name,
   version,
-  advisory,
-}: Pick<ScopedRow, 'isPendingFix' | 'package' | 'version' | 'advisory'>): string {
-  return JSON.stringify([isPendingFix, name, version, advisory])
+  advisoryId,
+}: Pick<ScopedRow, 'isPendingFix' | 'package' | 'version' | 'advisoryId'>): string {
+  return JSON.stringify([isPendingFix, name, version, advisoryId])
 }
 
 function toScopedRows(
@@ -55,7 +55,7 @@ function toScopedRows(
 ): ScopedRow[] {
   return packages
     .flatMap(toRows)
-    .map((row) => ({ ...row, path: [...row.path], repositoryId, isPendingFix }))
+    .map((row) => ({ ...row, dependencyPath: [...row.dependencyPath], repositoryId, isPendingFix }))
 }
 
 async function saveVulnerabilities(
@@ -77,7 +77,7 @@ async function saveVulnerabilities(
     keyOf: vulnerabilityKey,
     findOrigin: (row) =>
       knownRows
-        .filter((known) => known.package === row.package && known.advisory === row.advisory)
+        .filter((known) => known.package === row.package && known.advisoryId === row.advisoryId)
         .map(({ detectedAt }) => detectedAt)
         .toSorted((first, second) => first.getTime() - second.getTime())[0],
     now: new Date(),
@@ -128,10 +128,10 @@ function toPackages(rows: readonly SavedRow[]): KnownPackage[] {
             name: row.package,
             version: row.version,
             isProduction: row.isProduction,
-            path: row.path,
+            dependencyPath: row.dependencyPath,
             advisories: [row, ...otherRows].map(
-              ({ advisory, cve, title, severity, url, fixedVersion, detectedAt }) => ({
-                id: advisory,
+              ({ advisoryId, cve, title, severity, url, fixedVersion, detectedAt }) => ({
+                id: advisoryId,
                 cve,
                 title,
                 severity,

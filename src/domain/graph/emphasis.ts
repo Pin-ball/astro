@@ -1,4 +1,4 @@
-import type { LinkEnvironment } from '@src/domain/link'
+import type { ServiceEnvironment } from '@src/domain/projectService'
 import type { Usage } from '@src/domain/usage'
 import type { Graph, GraphLink } from './buildGraph'
 import { affectedProjectIds } from './impact'
@@ -98,7 +98,7 @@ function highlightShared({ services, links: allLinks }: Graph): HighlightedGraph
 
 function highlightEnvironment(
   { links: allLinks }: Graph,
-  environment: LinkEnvironment,
+  environment: ServiceEnvironment,
 ): HighlightedGraph {
   const links = allLinks.filter(
     ({ environments }) => environments.includes(environment) || environments.includes('all'),

@@ -7,14 +7,14 @@ import { ProjectActionRow } from './ProjectActionRow'
 
 type ToDoBlockProps = {
   readonly project: Project
-  readonly setAsideIds: readonly string[]
+  readonly decidedIds: readonly string[]
 }
 
-export function ToDoBlock({ project, setAsideIds }: ToDoBlockProps) {
+export function ToDoBlock({ project, decidedIds }: ToDoBlockProps) {
   const t = useTranslations('ToDo')
   const actions = listProjectActions(project, useNow())
     .filter(isStandalone)
-    .filter(({ id }) => !setAsideIds.includes(id))
+    .filter(({ id }) => !decidedIds.includes(id))
   if (actions.length === 0) return null
 
   return (

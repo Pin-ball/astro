@@ -1,5 +1,5 @@
 import type { Transaction } from '@src/db/client'
-import { recordRejection } from '@src/db/links'
+import { recordRejection } from '@src/db/projectServices'
 import type { QuestionAnswer } from '@src/db/questions'
 import {
   answerQuestion,
@@ -192,7 +192,7 @@ describe('questions about variables', () => {
       const { id } = await onlyQuestion(transaction)
       const projectId = await createNamedProject(transaction, 'other')
       const service = await transaction.orm.public.Service.create({ catalogKey: 'neon' })
-      const link = await transaction.orm.public.Link.create({
+      const link = await transaction.orm.public.ProjectService.create({
         projectId,
         serviceId: service.id,
         manualUsage: 'database',

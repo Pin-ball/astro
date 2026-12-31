@@ -6,12 +6,12 @@ import { AlarmClock } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { SetAsideChoices } from './SetAsideChoices'
-import { useSetAside } from './useSetAside'
+import { useDecision } from './useDecision'
 
 export function SetAsideMenu({ action }: { action: RequiredAction }) {
   const t = useTranslations('SetAside')
   const [isOpen, setIsOpen] = useState(false)
-  const { isPending, save } = useSetAside(action)
+  const { isPending, save } = useDecision(action)
 
   return (
     <Popover.Root open={isOpen} onOpenChange={setIsOpen}>

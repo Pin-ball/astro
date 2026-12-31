@@ -1,4 +1,4 @@
-import { loadProjects, loadServices, loadSetAsideIds, needsWelcome } from '@src/app/loaders'
+import { loadDecidedIds, loadProjects, loadServices, needsWelcome } from '@src/app/loaders'
 import { ProjectDetail } from '@src/components/projects/ProjectDetail'
 import { compareNames } from '@src/domain/compareNames'
 import { listKnownServices } from '@src/domain/service'
@@ -6,10 +6,10 @@ import { PATHS } from '@src/paths'
 import { redirect } from 'next/navigation'
 
 export default async function ProjectsPage() {
-  const [projects, services, setAsideIds] = await Promise.all([
+  const [projects, services, decidedIds] = await Promise.all([
     loadProjects(),
     loadServices(),
-    loadSetAsideIds(),
+    loadDecidedIds(),
   ])
   const [firstProject] = projects.toSorted(compareNames)
   if (firstProject) {
@@ -18,7 +18,7 @@ export default async function ProjectsPage() {
         key={firstProject.id}
         project={firstProject}
         services={listKnownServices(services)}
-        setAsideIds={setAsideIds}
+        decidedIds={decidedIds}
       />
     )
   }

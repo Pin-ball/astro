@@ -18,21 +18,33 @@ describe('npm lockfile', () => {
     })
 
     expect(readLockfile('package-lock.json', content)).toEqual([
-      { manager: 'npm', name: 'app', version: '1.0.0', isProduction: true, path: ['app'] },
+      {
+        manager: 'npm',
+        name: 'app',
+        version: '1.0.0',
+        isProduction: true,
+        dependencyPath: ['app'],
+      },
       {
         manager: 'npm',
         name: 'shared',
         version: '1.2.0',
         isProduction: true,
-        path: ['app', 'shared'],
+        dependencyPath: ['app', 'shared'],
       },
-      { manager: 'npm', name: 'tool', version: '3.0.0', isProduction: false, path: ['tool'] },
+      {
+        manager: 'npm',
+        name: 'tool',
+        version: '3.0.0',
+        isProduction: false,
+        dependencyPath: ['tool'],
+      },
       {
         manager: 'npm',
         name: 'shared',
         version: '2.0.0',
         isProduction: false,
-        path: ['tool', 'shared'],
+        dependencyPath: ['tool', 'shared'],
       },
     ])
   })
@@ -115,16 +127,22 @@ snapshots:
         name: '@scope/app',
         version: '1.0.0',
         isProduction: true,
-        path: ['@scope/app'],
+        dependencyPath: ['@scope/app'],
       },
       {
         manager: 'pnpm',
         name: 'real',
         version: '2.0.0',
         isProduction: true,
-        path: ['@scope/app', 'real'],
+        dependencyPath: ['@scope/app', 'real'],
       },
-      { manager: 'pnpm', name: 'types', version: '1.0.0', isProduction: false, path: ['types'] },
+      {
+        manager: 'pnpm',
+        name: 'types',
+        version: '1.0.0',
+        isProduction: false,
+        dependencyPath: ['types'],
+      },
     ])
   })
 })

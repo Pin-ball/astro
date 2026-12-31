@@ -6,12 +6,12 @@ import { ProjectIcon } from '@src/components/icons/ProjectIcon'
 import { Button } from '@src/components/ui/Button'
 import { TextTooltip } from '@src/components/ui/TextTooltip'
 import { Tile } from '@src/components/ui/Tile'
+import type { ActionDecision } from '@src/domain/actionDecision'
 import type { RequiredAction } from '@src/domain/attention'
 import { projectsOf } from '@src/domain/attention'
 import { canBeHandled } from '@src/domain/handledAction'
 import type { Project } from '@src/domain/project'
 import type { KnownService } from '@src/domain/service'
-import type { SetAside } from '@src/domain/setAside'
 import { PATHS } from '@src/paths'
 import { ExternalLink } from 'lucide-react'
 import Link from 'next/link'
@@ -23,28 +23,31 @@ import { PauseButton } from './PauseButton'
 import { RestoreButton } from './RestoreButton'
 import { SetAsideMenu } from './SetAsideMenu'
 import { useActionDescription } from './useActionDescription'
-import { useSetAsideDescription } from './useSetAsideDescription'
+import { useDecisionDescription } from './useDecisionDescription'
+import { VerifyButton } from './VerifyButton'
 
 type ActionDetailProps = {
   readonly action: RequiredAction
-  readonly setAside: SetAside | undefined
+  readonly decision: ActionDecision | undefined
   readonly isFoundAgain: boolean
   readonly project: Project | undefined
+  readonly scannableProjects: readonly Pick<Project, 'id' | 'name'>[]
   readonly services: readonly KnownService[]
 }
 
 export function ActionDetail({
   action,
-  setAside,
+  decision,
   isFoundAgain,
   project,
+  scannableProjects,
   services,
 }: ActionDetailProps) {
   const t = useTranslations('ToDo')
   const tSetAside = useTranslations('SetAside')
   const level = useTranslations('Severities')(action.level)
   const { icon, title, detail, link } = useActionDescription()(action)
-  const describeSetAside = useSetAsideDescription()
+  const describeDecision = useDecisionDescription()
   const projects = projectsOf(action)
 
   return (
@@ -67,8 +70,11 @@ export function ActionDetail({
           )}
           {action.kind === 'inactivity' && <PauseButton projectId={action.project.id} />}
           <span className="ml-auto flex flex-wrap justify-end gap-2">
-            {setAside ? (
-              <RestoreButton setAside={setAside} />
+            {decision ? (
+              <>
+                <RestoreButton decision={decision} />
+                {decision.handledAt && <VerifyButton projects={scannableProjects} />}
+              </>
             ) : (
               <>
                 {canBeHandled(action) && <HandledButton action={action} />}
@@ -115,7 +121,7 @@ export function ActionDetail({
             )}
             {projects.length > 0 && detail}
             {isFoundAgain && <span className="text-foreground">{tSetAside('foundAgain')}</span>}
-            {setAside && <span className="text-foreground">{describeSetAside(setAside)}</span>}
+            {decision && <span className="text-foreground">{describeDecision(decision)}</span>}
           </>
         }
       />

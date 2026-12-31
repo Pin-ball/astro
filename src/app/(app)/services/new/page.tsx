@@ -1,7 +1,7 @@
 import { loadProjects, loadServices } from '@src/app/loaders'
 import { NewService } from '@src/components/services/NewService'
-import { activeLinks } from '@src/domain/link'
 import { compareProjects, projectLook } from '@src/domain/project'
+import { activeLinks } from '@src/domain/projectService'
 import { listKnownServices } from '@src/domain/service'
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'

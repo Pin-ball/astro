@@ -1,14 +1,14 @@
 import { Button } from '@src/components/ui/Button'
 import { Calendar } from '@src/components/ui/Calendar'
-import type { SetAsideOutcome } from '@src/domain/setAside'
-import { IGNORE_REASONS } from '@src/domain/setAside'
+import type { DecisionOutcome } from '@src/domain/actionDecision'
+import { IGNORE_REASONS } from '@src/domain/actionDecision'
 import { addDays, addMonth, dayOf } from '@src/lib/calendar'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 type SetAsideChoicesProps = {
   readonly isPending: boolean
-  readonly onChoose: (outcome: SetAsideOutcome) => void
+  readonly onChoose: (outcome: DecisionOutcome) => void
 }
 
 export function SetAsideChoices({ isPending, onChoose }: SetAsideChoicesProps) {

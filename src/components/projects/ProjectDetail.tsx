@@ -19,15 +19,16 @@ import { Pencil } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { ProjectEditor } from './ProjectEditor'
 import { ProjectLookMenu } from './ProjectLookMenu'
+import { ScanProjectButton } from './ScanProjectButton'
 import { useProjectDraft } from './useProjectDraft'
 
 type ProjectDetailProps = {
   readonly project: Project
   readonly services: readonly KnownService[]
-  readonly setAsideIds: readonly string[]
+  readonly decidedIds: readonly string[]
 }
 
-export function ProjectDetail({ project, services, setAsideIds }: ProjectDetailProps) {
+export function ProjectDetail({ project, services, decidedIds }: ProjectDetailProps) {
   const t = useTranslations()
   const draft = useProjectDraft(project)
   const editRef = useFocusOnClose<HTMLButtonElement>(draft.isOpen)
@@ -57,14 +58,17 @@ export function ProjectDetail({ project, services, setAsideIds }: ProjectDetailP
           </>
         }
         actions={
-          <IconButton ref={editRef} label={t('Actions.edit')} onClick={edit}>
-            <Pencil />
-          </IconButton>
+          <>
+            <ScanProjectButton project={project} />
+            <IconButton ref={editRef} label={t('Actions.edit')} onClick={edit}>
+              <Pencil />
+            </IconButton>
+          </>
         }
         facts={state !== 'active' && <Tag>{t(`States.${state}`)}</Tag>}
       />
       <DeliveryPath project={project} />
-      <ToDoBlock project={project} setAsideIds={setAsideIds} />
+      <ToDoBlock project={project} decidedIds={decidedIds} />
       <SecurityBlock project={project} />
       <LinkedServices project={project} services={services} />
     </Detail>

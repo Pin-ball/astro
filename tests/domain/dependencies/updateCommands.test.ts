@@ -58,7 +58,7 @@ it.each<[PackageManager, Fix[], string[]]>([
     version,
     fixedVersion,
     isProduction: true,
-    path: ['app', name],
+    dependencyPath: ['app', name],
   }))
 
   const commands = listUpdateCommands('app', packages)
@@ -69,7 +69,12 @@ it.each<[PackageManager, Fix[], string[]]>([
 })
 
 it('keeps the commands of each package manager apart', () => {
-  const fix = { version: '1.0.0', fixedVersion: '1.1.0', isProduction: true, path: ['app'] }
+  const fix = {
+    version: '1.0.0',
+    fixedVersion: '1.1.0',
+    isProduction: true,
+    dependencyPath: ['app'],
+  }
 
   const commands = listUpdateCommands('app', [
     { ...fix, name: 'ws', manager: 'npm' },

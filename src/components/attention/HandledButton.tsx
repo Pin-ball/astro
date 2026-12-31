@@ -2,11 +2,11 @@ import { Button } from '@src/components/ui/Button'
 import type { RequiredAction } from '@src/domain/attention'
 import { Check } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useSetAside } from './useSetAside'
+import { useDecision } from './useDecision'
 
 export function HandledButton({ action }: { action: RequiredAction }) {
   const t = useTranslations('SetAside')
-  const { isPending, save } = useSetAside(action)
+  const { isPending, save } = useDecision(action)
 
   return (
     <Button

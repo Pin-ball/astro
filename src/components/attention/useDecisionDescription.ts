@@ -1,7 +1,7 @@
-import type { SetAside } from '@src/domain/setAside'
+import type { ActionDecision } from '@src/domain/actionDecision'
 import { useFormatter, useTranslations } from 'next-intl'
 
-export function useSetAsideDescription(): (setAside: SetAside) => string {
+export function useDecisionDescription(): (decision: ActionDecision) => string {
   const t = useTranslations('SetAside')
   const format = useFormatter()
 

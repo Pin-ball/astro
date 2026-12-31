@@ -177,8 +177,8 @@ describe('GitHub connector', () => {
       {
         name: 'Production',
         isProduction: true,
-        latest: { commit: 'broken', status: 'failed', address: null },
-        online: { commit: 'online', status: 'succeeded', address: 'https://app.example' },
+        latest: { commit: 'broken', status: 'failed', url: null },
+        online: { commit: 'online', status: 'succeeded', url: 'https://app.example' },
         isTruncated: false,
       },
       {

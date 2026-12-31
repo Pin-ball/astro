@@ -1,7 +1,7 @@
 import type { ScanWindow } from '@src/domain/news'
 import { RefusalError } from '@src/domain/refusal'
 import type { RepositoryReference } from '@src/domain/repositoryReading'
-import type { SavedScan, StepFailure } from '@src/domain/scan'
+import type { Rescan, SavedScan, StepFailure } from '@src/domain/scan'
 import type { DatabaseSession, Transaction } from './client'
 import { lockScans } from './lockTable'
 
@@ -19,8 +19,8 @@ export type StepOutcome = {
   readonly state: 'done' | 'failed'
   readonly failure?: StepFailure
   readonly isPartial?: boolean
-  readonly newLinks?: number
-  readonly missingLinks?: number
+  readonly newServices?: number
+  readonly missingServices?: number
   readonly resolvedActions?: number
   readonly hasNewCode?: boolean
   readonly hasNewVersion?: boolean
@@ -53,6 +53,19 @@ async function findResumableScan(transaction: Transaction, trackedIds: ReadonlyS
   return activeScans.first()
 }
 
+async function addMissingSteps(
+  transaction: Transaction,
+  scanId: string,
+  repositoryIds: readonly string[],
+): Promise<void> {
+  const steps = await transaction.orm.public.ScanStep.where({ scanId }).all()
+  const plannedIds = new Set(steps.map(({ repositoryId }) => repositoryId))
+  const missingIds = repositoryIds.filter((id) => !plannedIds.has(id))
+  await transaction.orm.public.ScanStep.createAll(
+    missingIds.map((repositoryId) => ({ scanId, repositoryId })),
+  )
+}
+
 export async function startScan(database: DatabaseSession): Promise<string> {
   return database.transaction(async (transaction) => {
     await lockScans(transaction)
@@ -66,14 +79,38 @@ export async function startScan(database: DatabaseSession): Promise<string> {
       (await findResumableScan(transaction, trackedIds)) ??
       (await transaction.orm.public.Scan.create({}))
 
-    const steps = await transaction.orm.public.ScanStep.where({ scanId }).all()
-    const plannedIds = new Set(steps.map(({ repositoryId }) => repositoryId))
-    const missingIds = [...trackedIds].filter((id) => !plannedIds.has(id))
-    await transaction.orm.public.ScanStep.createAll(
-      missingIds.map((repositoryId) => ({ scanId, repositoryId })),
-    )
+    await addMissingSteps(transaction, scanId, [...trackedIds])
 
     return scanId
+  })
+}
+
+export async function rescanProjects(
+  database: DatabaseSession,
+  projectIds: readonly string[],
+): Promise<Rescan> {
+  return database.transaction(async (transaction) => {
+    await lockScans(transaction)
+    const { ProjectRepository, Repository, Scan, ScanStep } = transaction.orm.public
+    const attachments = await ProjectRepository.where((row) => row.projectId.in(projectIds)).all()
+    const repositories = await Repository.where({ isTracked: true })
+      .where((row) => row.id.in(attachments.map(({ repositoryId }) => repositoryId)))
+      .all()
+    if (repositories.length === 0) throw new RefusalError('repository-missing')
+
+    const latestScan = await Scan.orderBy((row) => row.id.desc()).first()
+    const { id: scanId } = latestScan ?? (await Scan.create({}))
+    const repositoryIds = repositories.map(({ id }) => id)
+
+    await ScanStep.where({ scanId })
+      .where((step) => step.repositoryId.in(repositoryIds))
+      .where((step) => step.state.in(['done', 'failed']))
+      .deleteAll()
+    await addMissingSteps(transaction, scanId, repositoryIds)
+
+    await Scan.where({ id: scanId }).updateFirst({ finishedAt: null })
+
+    return { scanId, repositoryIds }
   })
 }
 
@@ -97,14 +134,15 @@ export async function readScan(
   return {
     id: scan.id,
     isFirst: scan.id === firstScan?.id,
+    startedAt: scan.startedAt.toISOString(),
     finishedAt: scan.finishedAt?.toISOString() ?? null,
     steps: scan.steps.map((step) => ({
       repositoryId: step.repositoryId,
       state: step.state,
       failure: step.failure,
       isPartial: step.isPartial,
-      newLinks: step.newLinks,
-      missingLinks: step.missingLinks,
+      newServices: step.newServices,
+      missingServices: step.missingServices,
       resolvedActions: step.resolvedActions,
       hasNewCode: step.hasNewCode,
       hasNewVersion: step.hasNewVersion,

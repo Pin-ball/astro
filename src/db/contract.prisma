@@ -49,7 +49,7 @@ enum Usage {
   other = "other"
 }
 
-enum LinkEnvironment {
+enum ServiceEnvironment {
   @@type("pg/text@1")
   all = "all"
   production = "production"
@@ -138,16 +138,16 @@ model Project {
   id                  String              @id @onCreate(uuid(7))
   name                String
   state               ProjectState        @default(active)
-  detectedKind        ProjectKind?
-  manualKind          ProjectKind?
+  detectedKind        ProjectKind?        @map("detected_kind")
+  manualKind          ProjectKind?        @map("manual_kind")
   color               ProjectColor
-  detectedDescription String?
-  manualDescription   String?
-  detectedAddress     String?
-  manualAddress       String?
-  createdAt           temporal.CreatedAt
-  updatedAt           temporal.UpdatedAt
-  links               Link[]
+  detectedDescription String?             @map("detected_description")
+  manualDescription   String?             @map("manual_description")
+  detectedAddress     String?             @map("detected_address")
+  manualAddress       String?             @map("manual_address")
+  createdAt           temporal.CreatedAt  @map("created_at")
+  updatedAt           temporal.UpdatedAt  @map("updated_at")
+  services            ProjectService[]
   repositories        ProjectRepository[]
   questions           VariableQuestion[]
 
@@ -157,58 +157,58 @@ model Project {
 
 model Service {
   id         String             @id @onCreate(uuid(7))
-  catalogKey String?            @unique
+  catalogKey String?            @unique @map("catalog_key")
   name       String?
   usage      Usage?
-  createdAt  temporal.CreatedAt
-  updatedAt  temporal.UpdatedAt
-  links      Link[]
+  createdAt  temporal.CreatedAt @map("created_at")
+  updatedAt  temporal.UpdatedAt @map("updated_at")
+  projects   ProjectService[]
 
-  @@check(expression: sql`num_nonnulls("catalogKey", name) = 1 AND (name IS NULL) = (usage IS NULL)`, name: "service_origin")
+  @@check(expression: sql`num_nonnulls("catalog_key", name) = 1 AND (name IS NULL) = (usage IS NULL)`, name: "service_origin")
   @@index(expression: sql`lower(name)`, unique: true, name: "services_name_key")
   @@map("services")
 }
 
-model Link {
-  id                  String             @id @onCreate(uuid(7))
-  projectId           String
-  serviceId           String
-  detectionKey        String?
-  detectedUsage       Usage?
-  manualUsage         Usage?
-  detectedResource    String?
-  manualResource      String?
-  detectedEnvironment LinkEnvironment?
-  manualEnvironment   LinkEnvironment?
-  rejectedAt          DateTime?
-  missingSince        DateTime?
-  createdAt           temporal.CreatedAt
-  updatedAt           temporal.UpdatedAt
-  project             Project            @relation(fields: [projectId], references: [id], onDelete: Cascade, index: false)
-  service             Service            @relation(fields: [serviceId], references: [id])
+model ProjectService {
+  id                  String              @id @onCreate(uuid(7))
+  projectId           String              @map("project_id")
+  serviceId           String              @map("service_id")
+  detectionKey        String?             @map("detection_key")
+  detectedUsage       Usage?              @map("detected_usage")
+  manualUsage         Usage?              @map("manual_usage")
+  detectedResource    String?             @map("detected_resource")
+  manualResource      String?             @map("manual_resource")
+  detectedEnvironment ServiceEnvironment? @map("detected_environment")
+  manualEnvironment   ServiceEnvironment? @map("manual_environment")
+  rejectedAt          DateTime?           @map("rejected_at")
+  missingSince        DateTime?           @map("missing_since")
+  createdAt           temporal.CreatedAt  @map("created_at")
+  updatedAt           temporal.UpdatedAt  @map("updated_at")
+  project             Project             @relation(fields: [projectId], references: [id], onDelete: Cascade, index: false)
+  service             Service             @relation(fields: [serviceId], references: [id])
   evidence            Evidence[]
   questions           VariableQuestion[]
 
-  @@check(expression: sql`"detectionKey" IS NOT NULL OR "manualUsage" IS NOT NULL`, name: "manual_link_usage")
+  @@check(expression: sql`"detection_key" IS NOT NULL OR "manual_usage" IS NOT NULL`, name: "manual_service_usage")
   @@unique([projectId, detectionKey])
-  @@map("links")
+  @@map("project_services")
 }
 
 model Repository {
   id                String              @id @onCreate(uuid(7))
   platform          String
-  externalId        String
-  fullName          String
-  defaultBranch     String
-  analyzedCommit    String?
-  unreleasedCount   Int?
-  comparisonUrl     String?
-  isAudited         Boolean             @default(false)
-  pushedAt          DateTime?
-  areWorkflowsRead  Boolean             @default(false)
-  isTracked         Boolean             @default(true)
-  createdAt         temporal.CreatedAt
-  updatedAt         temporal.UpdatedAt
+  externalId        String              @map("external_id")
+  fullName          String              @map("full_name")
+  defaultBranch     String              @map("default_branch")
+  analyzedCommit    String?             @map("analyzed_commit")
+  unreleasedCount   Int?                @map("unreleased_count")
+  comparisonUrl     String?             @map("comparison_url")
+  isAudited         Boolean             @default(false) @map("is_audited")
+  pushedAt          DateTime?           @map("pushed_at")
+  areWorkflowsRead  Boolean             @default(false) @map("are_workflows_read")
+  isTracked         Boolean             @default(true) @map("is_tracked")
+  createdAt         temporal.CreatedAt  @map("created_at")
+  updatedAt         temporal.UpdatedAt  @map("updated_at")
   projects          ProjectRepository[]
   evidence          Evidence[]
   questions         VariableQuestion[]
@@ -225,48 +225,48 @@ model Repository {
 }
 
 model ProjectRepository {
-  projectId    String
-  repositoryId String
-  path         String     @default("")
+  projectId    String     @map("project_id")
+  repositoryId String     @map("repository_id")
+  folder       String     @default("")
   project      Project    @relation(fields: [projectId], references: [id], onDelete: Cascade, index: false)
   repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 
-  @@id([projectId, repositoryId, path])
+  @@id([projectId, repositoryId, folder])
   @@map("project_repositories")
 }
 
 model Evidence {
-  id           String       @id @onCreate(uuid(7))
-  linkId       String
-  repositoryId String
-  commit       String?
-  file         String?
-  line         Int?
-  kind         EvidenceKind
-  signal       String
-  url          String
-  link         Link         @relation(fields: [linkId], references: [id], onDelete: Cascade, index: false)
-  repository   Repository   @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  id               String         @id @onCreate(uuid(7))
+  projectServiceId String         @map("project_service_id")
+  repositoryId     String         @map("repository_id")
+  commit           String?
+  file             String?
+  line             Int?
+  kind             EvidenceKind
+  signal           String
+  url              String
+  projectService   ProjectService @relation(fields: [projectServiceId], references: [id], onDelete: Cascade, index: false)
+  repository       Repository     @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 
-  @@unique([linkId, repositoryId, file, kind, signal])
+  @@unique([projectServiceId, repositoryId, file, kind, signal])
   @@map("evidence")
 }
 
 model VariableQuestion {
-  id           String             @id @onCreate(uuid(7))
-  projectId    String
-  repositoryId String
-  linkId       String?
-  variable     String
-  commit       String?
-  file         String?
-  line         Int?
-  url          String
-  dismissedAt  DateTime?
-  createdAt    temporal.CreatedAt
-  project      Project            @relation(fields: [projectId], references: [id], onDelete: Cascade, index: false)
-  repository   Repository         @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
-  link         Link?              @relation(fields: [linkId], references: [id], onDelete: SetNull)
+  id               String             @id @onCreate(uuid(7))
+  projectId        String             @map("project_id")
+  repositoryId     String             @map("repository_id")
+  projectServiceId String?            @map("project_service_id")
+  variable         String
+  commit           String?
+  file             String?
+  line             Int?
+  url              String
+  dismissedAt      DateTime?          @map("dismissed_at")
+  createdAt        temporal.CreatedAt @map("created_at")
+  project          Project            @relation(fields: [projectId], references: [id], onDelete: Cascade, index: false)
+  repository       Repository         @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  projectService   ProjectService?    @relation(fields: [projectServiceId], references: [id], onDelete: SetNull)
 
   @@unique([projectId, variable])
   @@map("variable_questions")
@@ -274,14 +274,14 @@ model VariableQuestion {
 
 model Deployment {
   id           String           @id @onCreate(uuid(7))
-  repositoryId String
+  repositoryId String           @map("repository_id")
   environment  String
-  isProduction Boolean
+  isProduction Boolean          @map("is_production")
   commit       String
-  commitUrl    String
+  commitUrl    String           @map("commit_url")
   status       DeploymentStatus
-  address      String?
-  deployedAt   DateTime
+  url          String?
+  deployedAt   DateTime         @map("deployed_at")
   repository   Repository       @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 
   @@map("deployments")
@@ -289,58 +289,60 @@ model Deployment {
 
 model UnreleasedCommit {
   id           String     @id @onCreate(uuid(7))
-  repositoryId String
+  repositoryId String     @map("repository_id")
   commit       String
   title        String?
   url          String
-  committedAt  DateTime
+  committedAt  DateTime   @map("committed_at")
   repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 
+  @@unique([repositoryId, commit])
   @@map("unreleased_commits")
 }
 
 model Vulnerability {
-  id           String             @id @onCreate(uuid(7))
-  repositoryId String
-  manager      PackageManager
-  package      String
-  version      String
-  isProduction Boolean
-  isPendingFix Boolean            @default(false)
-  path         String[]
-  advisory     String
-  cve          String?
-  title        String
-  severity     Severity
-  url          String
-  fixedVersion String?
-  detectedAt   temporal.CreatedAt
-  repository   Repository         @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  id             String             @id @onCreate(uuid(7))
+  repositoryId   String             @map("repository_id")
+  manager        PackageManager
+  package        String
+  version        String
+  isProduction   Boolean            @map("is_production")
+  isPendingFix   Boolean            @default(false) @map("is_pending_fix")
+  dependencyPath String[]           @map("dependency_path")
+  advisoryId     String             @map("advisory_id")
+  cve            String?
+  title          String
+  severity       Severity
+  url            String
+  fixedVersion   String?            @map("fixed_version")
+  detectedAt     temporal.CreatedAt @map("detected_at")
+  repository     Repository         @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 
-  @@unique([repositoryId, isPendingFix, package, version, advisory])
+  @@unique([repositoryId, isPendingFix, package, version, advisoryId])
   @@map("vulnerabilities")
 }
 
 model SupportEnd {
   id             String         @id @onCreate(uuid(7))
-  repositoryId   String
+  repositoryId   String         @map("repository_id")
   product        RuntimeProduct
   version        String
   url            String
-  endsAt         DateTime
-  advisedVersion String?
+  endsAt         DateTime       @map("ends_at")
+  advisedVersion String?        @map("advised_version")
   repository     Repository     @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 
+  @@unique([repositoryId, product, version])
   @@map("support_ends")
 }
 
 model FlaggedFile {
   id           String             @id @onCreate(uuid(7))
-  repositoryId String
+  repositoryId String             @map("repository_id")
   kind         FlaggedFileKind
   path         String
   url          String
-  detectedAt   temporal.CreatedAt
+  detectedAt   temporal.CreatedAt @map("detected_at")
   repository   Repository         @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 
   @@unique([repositoryId, kind, path])
@@ -349,12 +351,12 @@ model FlaggedFile {
 
 model FailedWorkflow {
   id           String             @id @onCreate(uuid(7))
-  repositoryId String
+  repositoryId String             @map("repository_id")
   path         String
   name         String
   url          String
-  failedAt     DateTime
-  detectedAt   temporal.CreatedAt
+  failedAt     DateTime           @map("failed_at")
+  detectedAt   temporal.CreatedAt @map("detected_at")
   repository   Repository         @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 
   @@unique([repositoryId, path])
@@ -363,49 +365,49 @@ model FailedWorkflow {
 
 model PlatformToken {
   platform  String   @id
-  expiresAt DateTime
+  expiresAt DateTime @map("expires_at")
 
   @@map("platform_tokens")
 }
 
-model SetAside {
-  actionId        String             @id
+model ActionDecision {
+  actionId        String             @id @map("action_id")
   level           ActionLevel
-  knownAdvisories String[]
+  knownAdvisories String[]           @map("known_advisories")
   until           DateTime?
   reason          IgnoreReason?
-  handledAt       DateTime?
-  isFoundAgain    Boolean            @default(false)
-  createdAt       temporal.CreatedAt
+  handledAt       DateTime?          @map("handled_at")
+  isFoundAgain    Boolean            @default(false) @map("is_found_again")
+  createdAt       temporal.CreatedAt @map("created_at")
 
-  @@check(expression: sql`num_nonnulls("until", "reason", "handledAt") = 1`, name: "set_aside_outcome")
-  @@map("set_asides")
+  @@check(expression: sql`num_nonnulls("until", "reason", "handled_at") = 1`, name: "action_decision_outcome")
+  @@map("action_decisions")
 }
 
 model Scan {
   id         String             @id @onCreate(uuid(7))
-  startedAt  temporal.CreatedAt
-  finishedAt DateTime?
+  startedAt  temporal.CreatedAt @map("started_at")
+  finishedAt DateTime?          @map("finished_at")
   steps      ScanStep[]
 
-  @@index(expression: sql`("finishedAt" IS NULL)`, where: sql`"finishedAt" IS NULL`, unique: true, name: "scans_active_key")
+  @@index(expression: sql`("finished_at" IS NULL)`, where: sql`"finished_at" IS NULL`, unique: true, name: "scans_active_key")
   @@map("scans")
 }
 
 model ScanStep {
   id              String        @id @onCreate(uuid(7))
-  scanId          String
-  repositoryId    String
+  scanId          String        @map("scan_id")
+  repositoryId    String        @map("repository_id")
   state           ScanStepState @default(pending)
   failure         StepFailure?
-  isPartial       Boolean       @default(false)
-  newLinks        Int           @default(0)
-  missingLinks    Int           @default(0)
-  resolvedActions Int           @default(0)
-  hasNewCode      Boolean       @default(false)
-  hasNewVersion   Boolean       @default(false)
-  startedAt       DateTime?
-  finishedAt      DateTime?
+  isPartial       Boolean       @default(false) @map("is_partial")
+  newServices     Int           @default(0) @map("new_services")
+  missingServices Int           @default(0) @map("missing_services")
+  resolvedActions Int           @default(0) @map("resolved_actions")
+  hasNewCode      Boolean       @default(false) @map("has_new_code")
+  hasNewVersion   Boolean       @default(false) @map("has_new_version")
+  startedAt       DateTime?     @map("started_at")
+  finishedAt      DateTime?     @map("finished_at")
   scan            Scan          @relation(fields: [scanId], references: [id], onDelete: Cascade, index: false)
   repository      Repository    @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 

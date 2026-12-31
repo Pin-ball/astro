@@ -1,5 +1,5 @@
-import { resolveLink } from '@src/domain/link'
 import { projectLook } from '@src/domain/project'
+import { resolveProjectService } from '@src/domain/projectService'
 import { RefusalError } from '@src/domain/refusal'
 import { resolveField } from '@src/domain/resolveField'
 import { refuseSecrets } from '@src/domain/secrets'
@@ -22,8 +22,8 @@ export async function findOrCreateCatalogService(transaction: Transaction, catal
 }
 
 export async function readServices(database: DatabaseSession): Promise<Service[]> {
-  const services = await database.orm.public.Service.include('links', (links) =>
-    links.orderBy([(link) => link.createdAt.asc(), (link) => link.id.asc()]).include('project'),
+  const services = await database.orm.public.Service.include('projects', (projects) =>
+    projects.orderBy([(link) => link.createdAt.asc(), (link) => link.id.asc()]).include('project'),
   )
     .orderBy([(service) => service.createdAt.asc(), (service) => service.id.asc()])
     .all()
@@ -31,8 +31,8 @@ export async function readServices(database: DatabaseSession): Promise<Service[]
   return services.map((service) => ({
     id: service.id,
     ...describeService(service),
-    links: service.links.map((link) => ({
-      ...resolveLink(link),
+    links: service.projects.map((link) => ({
+      ...resolveProjectService(link),
       project: {
         id: link.project.id,
         name: link.project.name,
@@ -68,7 +68,7 @@ export async function updateService(
     if (refusal) throw new RefusalError(refusal)
 
     await transaction.orm.public.Service.where({ id }).updateFirst({ name, usage: values.usage })
-    await transaction.orm.public.Link.where({ serviceId: id }).updateAll({
+    await transaction.orm.public.ProjectService.where({ serviceId: id }).updateAll({
       manualUsage: values.usage,
     })
   })

@@ -1,4 +1,4 @@
-import { loadProjects, loadServices, loadSetAsideIds } from '@src/app/loaders'
+import { loadDecidedIds, loadProjects, loadServices } from '@src/app/loaders'
 import { ProjectDetail } from '@src/components/projects/ProjectDetail'
 import { listKnownServices } from '@src/domain/service'
 import type { Metadata } from 'next'
@@ -15,10 +15,10 @@ export async function generateMetadata({ params }: PageProps<'/projects/[id]'>):
 }
 
 export default async function ProjectPage({ params }: PageProps<'/projects/[id]'>) {
-  const [project, services, setAsideIds] = await Promise.all([
+  const [project, services, decidedIds] = await Promise.all([
     findProject(params),
     loadServices(),
-    loadSetAsideIds(),
+    loadDecidedIds(),
   ])
   if (!project) notFound()
 
@@ -26,7 +26,7 @@ export default async function ProjectPage({ params }: PageProps<'/projects/[id]'
     <ProjectDetail
       project={project}
       services={listKnownServices(services)}
-      setAsideIds={setAsideIds}
+      decidedIds={decidedIds}
     />
   )
 }

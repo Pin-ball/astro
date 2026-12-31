@@ -11,9 +11,9 @@ import type { DetectionTarget } from './questions'
 import { saveQuestions } from './questions'
 import { findOrCreateCatalogService } from './services'
 
-export type LinkChangeCount = {
-  readonly newLinks: number
-  readonly missingLinks: number
+type ServiceChangeCount = {
+  readonly newServices: number
+  readonly missingServices: number
 }
 
 function detectionKeyOf(catalogKey: string, usage: Usage | null): string {
@@ -29,7 +29,7 @@ function withoutDuplicates(evidence: readonly EvidenceReading[]): EvidenceReadin
 }
 
 async function readProjectLinks(transaction: Transaction, { projectId }: DetectionTarget) {
-  return transaction.orm.public.Link.where({ projectId })
+  return transaction.orm.public.ProjectService.where({ projectId })
     .orderBy([(link) => link.createdAt.asc(), (link) => link.id.asc()])
     .include('service')
     .include('evidence', (evidence) => evidence.select('repositoryId', 'kind'))
@@ -63,7 +63,7 @@ async function specifyUsage(
 ): Promise<void> {
   if (detectionKey === null || detectedUsage !== null || usage === null) return
 
-  await transaction.orm.public.Link.where({ id }).updateFirst({
+  await transaction.orm.public.ProjectService.where({ id }).updateFirst({
     detectionKey: detectionKeyOf(catalogKey, usage),
     detectedUsage: usage,
   })
@@ -71,12 +71,12 @@ async function specifyUsage(
 
 async function replaceEvidence(
   transaction: Transaction,
-  linkId: string,
+  projectServiceId: string,
   repositoryId: string,
   evidence: readonly EvidenceReading[],
   isCodePartial: boolean,
 ): Promise<void> {
-  const previousEvidence = transaction.orm.public.Evidence.where({ linkId, repositoryId })
+  const previousEvidence = transaction.orm.public.Evidence.where({ projectServiceId, repositoryId })
   const keptEvidence = isCodePartial
     ? await previousEvidence.where((item) => item.file.isNotNull()).all()
     : []
@@ -85,7 +85,7 @@ async function replaceEvidence(
   await transaction.orm.public.Evidence.createAll(
     withoutDuplicates([...keptEvidence, ...evidence]).map((item) => ({
       ...item,
-      linkId,
+      projectServiceId,
       repositoryId,
     })),
   )
@@ -115,30 +115,38 @@ async function forgetEvidence(
 
   const isProvenElsewhere = link.evidence.some((item) => item.repositoryId !== repositoryId)
   if (isProvenElsewhere || link.detectionKey === null) {
-    await transaction.orm.public.Evidence.where({ linkId: link.id, repositoryId }).deleteAll()
+    await transaction.orm.public.Evidence.where({
+      projectServiceId: link.id,
+      repositoryId,
+    }).deleteAll()
     return false
   }
 
   if (link.missingSince !== null) return false
 
-  await transaction.orm.public.Link.where({ id: link.id }).updateFirst({ missingSince: new Date() })
+  await transaction.orm.public.ProjectService.where({ id: link.id }).updateFirst({
+    missingSince: new Date(),
+  })
 
   return link.rejectedAt === null
 }
 
-export async function saveDetectedLinks(
+export async function saveDetectedServices(
   transaction: Transaction,
   target: DetectionTarget,
   reading: RepositoryReading,
-): Promise<LinkChangeCount> {
+): Promise<ServiceChangeCount> {
   const { services, isCodePartial } = reading
   const links = await readProjectLinks(transaction, target)
   const linksById = new Map(links.map((link) => [link.id, link]))
   const evidenceByLink = new Map<string, EvidenceReading[]>()
-  let newLinks = 0
+  let newServices = 0
 
-  function addEvidence(linkId: string, evidence: readonly EvidenceReading[]): void {
-    evidenceByLink.set(linkId, [...(evidenceByLink.get(linkId) ?? []), ...evidence])
+  function addEvidence(projectServiceId: string, evidence: readonly EvidenceReading[]): void {
+    evidenceByLink.set(projectServiceId, [
+      ...(evidenceByLink.get(projectServiceId) ?? []),
+      ...evidence,
+    ])
   }
 
   for (const catalogKey of new Set(services.map((service) => service.catalogKey))) {
@@ -148,18 +156,18 @@ export async function saveDetectedLinks(
 
     for (const match of matches) {
       const { usage, evidence } = match.reading
-      if (match.linkIds.length === 0) {
-        const { id } = await transaction.orm.public.Link.create({
+      if (match.projectServiceIds.length === 0) {
+        const { id } = await transaction.orm.public.ProjectService.create({
           projectId: target.projectId,
           serviceId,
           detectionKey: detectionKeyOf(catalogKey, usage),
           detectedUsage: usage,
         })
         addEvidence(id, evidence)
-        newLinks += 1
+        newServices += 1
       }
 
-      for (const id of match.linkIds) {
+      for (const id of match.projectServiceIds) {
         const link = linksById.get(id)
         if (link) await specifyUsage(transaction, link, catalogKey, usage)
         addEvidence(id, evidence)
@@ -167,24 +175,32 @@ export async function saveDetectedLinks(
     }
   }
 
-  for (const { linkId, evidence } of await saveQuestions(transaction, target, reading)) {
-    addEvidence(linkId, evidence)
+  for (const { projectServiceId, evidence } of await saveQuestions(transaction, target, reading)) {
+    addEvidence(projectServiceId, evidence)
   }
 
-  for (const [linkId, evidence] of evidenceByLink) {
-    await replaceEvidence(transaction, linkId, target.repositoryId, evidence, isCodePartial)
-    await transaction.orm.public.Link.where({ id: linkId }).updateFirst({ missingSince: null })
+  for (const [projectServiceId, evidence] of evidenceByLink) {
+    await replaceEvidence(
+      transaction,
+      projectServiceId,
+      target.repositoryId,
+      evidence,
+      isCodePartial,
+    )
+    await transaction.orm.public.ProjectService.where({ id: projectServiceId }).updateFirst({
+      missingSince: null,
+    })
 
-    const link = linksById.get(linkId)
-    if (link && link.missingSince !== null && link.rejectedAt === null) newLinks += 1
+    const link = linksById.get(projectServiceId)
+    if (link && link.missingSince !== null && link.rejectedAt === null) newServices += 1
   }
 
-  let missingLinks = 0
+  let missingServices = 0
   for (const link of links) {
     if (evidenceByLink.has(link.id) || mayStillBeUsed(link, target.repositoryId, reading)) continue
 
-    if (await forgetEvidence(transaction, link, target.repositoryId)) missingLinks += 1
+    if (await forgetEvidence(transaction, link, target.repositoryId)) missingServices += 1
   }
 
-  return { newLinks, missingLinks }
+  return { newServices, missingServices }
 }

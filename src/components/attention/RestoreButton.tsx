@@ -1,19 +1,19 @@
-import { restoreAction, setAsideAction } from '@src/actions/setAsides'
+import { decideAction, restoreAction } from '@src/actions/actionDecisions'
 import { useNotify } from '@src/components/forms/useNotify'
 import { useRequest } from '@src/components/forms/useRequest'
 import { Button } from '@src/components/ui/Button'
-import type { SetAside } from '@src/domain/setAside'
+import type { ActionDecision } from '@src/domain/actionDecision'
 import { Undo2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-export function RestoreButton({ setAside }: { setAside: SetAside }) {
+export function RestoreButton({ decision }: { decision: ActionDecision }) {
   const t = useTranslations('SetAside')
   const notify = useNotify()
   const { send, isPending } = useRequest()
 
   function restore(): void {
-    send(() => restoreAction(setAside.actionId), {
-      onDone: () => notify(t('restored'), () => setAsideAction(setAside)),
+    send(() => restoreAction(decision.actionId), {
+      onDone: () => notify(t('restored'), () => decideAction(decision)),
     })
   }
 

@@ -117,7 +117,7 @@ export function countAdvisories(packages: readonly PackageAlert[]): number {
 }
 
 export function groupByDependency(alerts: readonly PackageAlert[]): DependencyAlert[] {
-  const groups = Map.groupBy(alerts, ({ name, path }) => path[0] ?? name)
+  const groups = Map.groupBy(alerts, ({ name, dependencyPath }) => dependencyPath[0] ?? name)
 
   return [...groups]
     .map(([name, packages]) => ({

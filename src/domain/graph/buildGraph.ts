@@ -4,11 +4,11 @@ import type { Level, RequiredAction } from '@src/domain/attention'
 import { LEVELS } from '@src/domain/attention'
 import type { ProductionState } from '@src/domain/deployment'
 import { describeProduction } from '@src/domain/deployment'
-import type { LinkEnvironment } from '@src/domain/link'
-import { activeLinks } from '@src/domain/link'
 import type { Project } from '@src/domain/project'
 import { countOpenQuestions, isHosted, projectLook } from '@src/domain/project'
 import type { ProjectLook } from '@src/domain/projectLook'
+import type { ServiceEnvironment } from '@src/domain/projectService'
+import { activeLinks } from '@src/domain/projectService'
 import {
   findWorstSeverity,
   listProductionAlerts,
@@ -40,7 +40,7 @@ export type GraphLink = {
   readonly projectId: string
   readonly serviceId: string
   readonly usages: readonly Usage[]
-  readonly environments: readonly LinkEnvironment[]
+  readonly environments: readonly ServiceEnvironment[]
   readonly isToCheck: boolean
   readonly severity: Severity | null
   readonly level: Level | null

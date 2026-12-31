@@ -5,7 +5,7 @@ export type InstalledPackage = {
   readonly name: string
   readonly version: string
   readonly isProduction: boolean
-  readonly path: readonly string[]
+  readonly dependencyPath: readonly string[]
 }
 
 export type LockedPackage = {
@@ -40,13 +40,21 @@ export function listInstalledPackages(lockfile: Lockfile): InstalledPackage[] {
 
       visitedKeys.add(key)
       const { name, version, isPublic, dependencies } = locked
-      const path = [...parents, name]
+      const dependencyPath = [...parents, name]
       const identity = `${name}@${version}`
       if (isPublic && !installed.has(identity)) {
-        installed.set(identity, { manager: lockfile.manager, name, version, isProduction, path })
+        installed.set(identity, {
+          manager: lockfile.manager,
+          name,
+          version,
+          isProduction,
+          dependencyPath,
+        })
       }
 
-      queue.push(...dependencies.map((dependency) => ({ key: dependency, parents: path })))
+      queue.push(
+        ...dependencies.map((dependency) => ({ key: dependency, parents: dependencyPath })),
+      )
     }
   }
 

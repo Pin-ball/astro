@@ -15,8 +15,8 @@ export type ScanStep = {
   readonly state: 'pending' | 'running' | 'done' | 'failed'
   readonly failure: StepFailure | null
   readonly isPartial: boolean
-  readonly newLinks: number
-  readonly missingLinks: number
+  readonly newServices: number
+  readonly missingServices: number
   readonly resolvedActions: number
   readonly hasNewCode: boolean
   readonly hasNewVersion: boolean
@@ -25,11 +25,17 @@ export type ScanStep = {
 export type SavedScan = {
   readonly id: string
   readonly isFirst: boolean
+  readonly startedAt: string
   readonly finishedAt: string | null
   readonly steps: readonly ScanStep[]
 }
 
 export type Scan = SavedScan & { readonly news: NewsSummary | null }
+
+export type Rescan = {
+  readonly scanId: string
+  readonly repositoryIds: readonly string[]
+}
 
 export type StepResponse = {
   readonly hasRun: boolean
@@ -42,8 +48,8 @@ export type ScanSummary = {
   readonly read: number
   readonly failed: number
   readonly partial: number
-  readonly newLinks: number
-  readonly missingLinks: number
+  readonly newServices: number
+  readonly missingServices: number
   readonly resolvedActions: number
   readonly newCode: number
   readonly newVersions: number
@@ -60,8 +66,8 @@ export function summarizeScan({ steps }: Pick<Scan, 'steps'>): ScanSummary {
     read: count((step) => step.state === 'done'),
     failed: count((step) => step.state === 'failed'),
     partial: count((step) => step.isPartial),
-    newLinks: steps.reduce((sum, step) => sum + step.newLinks, 0),
-    missingLinks: steps.reduce((sum, step) => sum + step.missingLinks, 0),
+    newServices: steps.reduce((sum, step) => sum + step.newServices, 0),
+    missingServices: steps.reduce((sum, step) => sum + step.missingServices, 0),
     resolvedActions: steps.reduce((sum, step) => sum + step.resolvedActions, 0),
     newCode: count((step) => step.hasNewCode),
     newVersions: count((step) => step.hasNewVersion),

@@ -3,34 +3,34 @@ import type { ResolvedField } from './resolveField'
 import { resolveField } from './resolveField'
 import type { Usage } from './usage'
 
-export const LINK_ENVIRONMENTS = ['all', 'production', 'preview'] as const
+export const SERVICE_ENVIRONMENTS = ['all', 'production', 'preview'] as const
 
-export type LinkEnvironment = (typeof LINK_ENVIRONMENTS)[number]
+export type ServiceEnvironment = (typeof SERVICE_ENVIRONMENTS)[number]
 
-export type LinkRecord = {
+export type ProjectServiceRecord = {
   readonly id: string
   readonly detectionKey: string | null
   readonly detectedUsage: Usage | null
   readonly manualUsage: Usage | null
   readonly detectedResource: string | null
   readonly manualResource: string | null
-  readonly detectedEnvironment: LinkEnvironment | null
-  readonly manualEnvironment: LinkEnvironment | null
+  readonly detectedEnvironment: ServiceEnvironment | null
+  readonly manualEnvironment: ServiceEnvironment | null
   readonly rejectedAt: Date | null
   readonly missingSince: Date | null
 }
 
-export type Link = {
+export type ProjectService = {
   readonly id: string
   readonly usage: ResolvedField<Usage>
   readonly resource: ResolvedField<string>
-  readonly environment: ResolvedField<LinkEnvironment>
+  readonly environment: ResolvedField<ServiceEnvironment>
   readonly isManual: boolean
   readonly isRejected: boolean
   readonly missingSince: Date | null
 }
 
-export function resolveLink(record: LinkRecord): Link {
+export function resolveProjectService(record: ProjectServiceRecord): ProjectService {
   return {
     id: record.id,
     usage: resolveField(record.detectedUsage, record.manualUsage),
@@ -42,15 +42,15 @@ export function resolveLink(record: LinkRecord): Link {
   }
 }
 
-export function activeLinks<ActiveLink extends Pick<Link, 'isRejected'>>(
+export function activeLinks<ActiveLink extends Pick<ProjectService, 'isRejected'>>(
   links: readonly ActiveLink[],
 ): ActiveLink[] {
   return links.filter((link) => !link.isRejected)
 }
 
 export function hasSameUse(
-  first: Pick<Link, 'usage' | 'resource'>,
-  second: Pick<Link, 'usage' | 'resource'>,
+  first: Pick<ProjectService, 'usage' | 'resource'>,
+  second: Pick<ProjectService, 'usage' | 'resource'>,
 ): boolean {
   return (
     first.usage.value === second.usage.value &&

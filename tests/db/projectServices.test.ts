@@ -1,6 +1,6 @@
 import type { Transaction } from '@src/db/client'
-import type { LinkChanges, NewLinks } from '@src/db/links'
-import { clearRejection, linkService, recordRejection, updateLink } from '@src/db/links'
+import type { LinkChanges, NewLinks } from '@src/db/projectServices'
+import { clearRejection, linkService, recordRejection, updateLink } from '@src/db/projectServices'
 import { readProjects } from '@src/db/projects'
 import { readServices } from '@src/db/services'
 import type { Refusal } from '@src/domain/refusal'
@@ -19,7 +19,7 @@ async function onlyLink(transaction: Transaction) {
 async function createDetectedLink(transaction: Transaction) {
   const projectId = await createNamedProject(transaction, 'astro')
   const service = await transaction.orm.public.Service.create({ catalogKey: 'supabase' })
-  const link = await transaction.orm.public.Link.create({
+  const link = await transaction.orm.public.ProjectService.create({
     projectId,
     serviceId: service.id,
     detectionKey: 'supabase:database',
@@ -173,7 +173,7 @@ describe('updateLink', () => {
         resource: 'corrected',
         environment: 'production',
       })
-      await transaction.orm.public.Link.where({ id }).updateFirst({
+      await transaction.orm.public.ProjectService.where({ id }).updateFirst({
         detectedResource: 'second-scan',
       })
 
@@ -201,7 +201,7 @@ describe('updateLink', () => {
 
       await updateLink(transaction, id, { usage: 'database', resource: 'corrected' })
 
-      expect(await transaction.orm.public.Link.where({ id }).first()).toMatchObject({
+      expect(await transaction.orm.public.ProjectService.where({ id }).first()).toMatchObject({
         manualUsage: null,
         manualResource: 'corrected',
         manualEnvironment: null,
@@ -244,7 +244,7 @@ describe('updateLink', () => {
 
       await updateLink(transaction, id, { usage: 'storage' })
 
-      expect(await transaction.orm.public.Link.where({ id }).first()).toMatchObject({
+      expect(await transaction.orm.public.ProjectService.where({ id }).first()).toMatchObject({
         manualUsage: 'storage',
       })
     }),

@@ -28,7 +28,7 @@ export function createVulnerablePackage(values: Partial<KnownPackage> = {}): Kno
     name,
     version: '1.0.0',
     isProduction: true,
-    path: [name],
+    dependencyPath: [name],
     advisories: [createKnownAdvisory()],
     ...values,
   }
@@ -38,7 +38,8 @@ export function createRepository(security: Partial<RepositorySecurity> = {}): Pr
   return {
     id: 'repository',
     fullName: 'owner/app',
-    path: '',
+    folder: '',
+    isTracked: true,
     lastCommit: null,
     environments: [],
     unreleased: null,

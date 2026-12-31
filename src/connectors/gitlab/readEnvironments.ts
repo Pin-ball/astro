@@ -1,5 +1,5 @@
 import { ConnectorError } from '@src/connectors/ConnectorError'
-import { collectProductionFirst, httpsAddress, MAX_ENVIRONMENTS } from '@src/connectors/deployments'
+import { collectProductionFirst, httpsUrl, MAX_ENVIRONMENTS } from '@src/connectors/deployments'
 import type { RequestAccess } from '@src/connectors/request'
 import { requestJson, requestPages } from '@src/connectors/request'
 import type { DeployedEnvironment, Deployment, DeploymentStatus } from '@src/domain/deployment'
@@ -52,7 +52,7 @@ async function listDeployments(
       {
         commit: sha,
         status: deploymentStatus,
-        address: httpsAddress(external_url),
+        url: httpsUrl(external_url),
         createdAt: created_at,
       },
     ]

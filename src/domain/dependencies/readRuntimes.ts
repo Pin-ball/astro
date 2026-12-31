@@ -32,6 +32,9 @@ export function readNodeEngine(manifest: string): DeclaredRuntime[] {
 
 export function findNextVersions(packages: readonly InstalledPackage[]): DeclaredRuntime[] {
   return packages
-    .filter(({ name, path, isProduction }) => name === 'next' && path.length === 1 && isProduction)
+    .filter(
+      ({ name, dependencyPath, isProduction }) =>
+        name === 'next' && dependencyPath.length === 1 && isProduction,
+    )
     .flatMap(({ version }) => describeRuntime('nextjs', version.split('-', 1)[0] ?? ''))
 }

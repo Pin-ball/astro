@@ -3,7 +3,7 @@ export type DeploymentStatus = 'pending' | 'succeeded' | 'failed' | 'replaced'
 export type Deployment = {
   readonly commit: string
   readonly status: DeploymentStatus
-  readonly address: string | null
+  readonly url: string | null
   readonly createdAt: Date
 }
 

@@ -11,7 +11,7 @@ function vulnerableProject(name: string, severities: Readonly<Record<string, Sev
   const vulnerablePackages = Object.entries(severities).map(([packageName, severity]) =>
     createVulnerablePackage({
       name: packageName,
-      path: [packageName],
+      dependencyPath: [packageName],
       advisories: [createKnownAdvisory({ severity })],
     }),
   )

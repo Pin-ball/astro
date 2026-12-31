@@ -1,9 +1,9 @@
 import { isSameText } from '@src/lib/isSameText'
 import { CATALOG } from './catalog'
 import { compareNames } from './compareNames'
-import type { Link } from './link'
-import { activeLinks } from './link'
 import type { ProjectLook } from './projectLook'
+import type { ProjectService } from './projectService'
+import { activeLinks } from './projectService'
 import type { ProjectState } from './projectState'
 import type { Usage } from './usage'
 import { USAGES } from './usage'
@@ -21,7 +21,7 @@ export type ServiceDescription = {
   readonly isManual: boolean
 }
 
-export type ServiceLink = Link & {
+export type ServiceLink = ProjectService & {
   readonly project: {
     readonly id: string
     readonly name: string

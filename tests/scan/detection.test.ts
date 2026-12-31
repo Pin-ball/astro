@@ -15,8 +15,8 @@ function lockfileWith(version: string): string {
 }
 
 function readFlaws(transaction: Transaction) {
-  return transaction.orm.public.Vulnerability.orderBy((row) => row.advisory.asc())
-    .select('id', 'advisory', 'version', 'severity', 'detectedAt')
+  return transaction.orm.public.Vulnerability.orderBy((row) => row.advisoryId.asc())
+    .select('id', 'advisoryId', 'version', 'severity', 'detectedAt')
     .all()
 }
 
@@ -30,9 +30,11 @@ it(
         packages.map((installed) => ({ ...installed, advisories })),
       findSupportEnds: async () => [],
     })
-    await transaction.orm.public.Vulnerability.where((row) => row.advisory.isNotNull()).updateAll({
-      detectedAt: LONG_AGO,
-    })
+    await transaction.orm.public.Vulnerability.where((row) => row.advisoryId.isNotNull()).updateAll(
+      {
+        detectedAt: LONG_AGO,
+      },
+    )
     const [kept] = await readFlaws(transaction)
 
     advisories = [
@@ -43,7 +45,7 @@ it(
     const [updated, added, ...others] = await readFlaws(transaction)
 
     expect(updated).toEqual({ ...kept, severity: 'low' })
-    expect(added).toMatchObject({ advisory: 'GHSA-c' })
+    expect(added).toMatchObject({ advisoryId: 'GHSA-c' })
     expect(added?.detectedAt.getTime()).toBeGreaterThan(LONG_AGO.getTime())
     expect(others).toEqual([])
 
@@ -51,8 +53,8 @@ it(
     await scanAgain()
 
     expect(await readFlaws(transaction)).toMatchObject([
-      { advisory: 'GHSA-a', version: '1.0.1', detectedAt: LONG_AGO },
-      { advisory: 'GHSA-c', version: '1.0.1', detectedAt: added?.detectedAt },
+      { advisoryId: 'GHSA-a', version: '1.0.1', detectedAt: LONG_AGO },
+      { advisoryId: 'GHSA-c', version: '1.0.1', detectedAt: added?.detectedAt },
     ])
   }),
 )
